@@ -1,0 +1,39 @@
+# Architecture
+
+## Boundaries
+
+The first milestone has three layers:
+
+| Layer | Responsibility |
+| --- | --- |
+| React interface | Project selection, history, three-way review, explicit conflict choices |
+| TypeScript GIL core | Lossless parsing, supported semantic comparison, narrow writes, post-merge validation |
+| Rust desktop/storage | Native dialogs, immutable local snapshots, stable reads, file monitoring, verified reads and protected exports |
+
+The renderer does not receive a general filesystem API. Native commands select files through dialogs and address stored data using project/revision IDs. The preview adapter is a separate in-memory implementation for browser QA; it does not imply desktop persistence or monitoring.
+
+## A merge is a new artifact
+
+A project retains an original source path and immutable snapshots. A teammate copy is another snapshot, rather than a replacement for the source. The creator explicitly selects the common starting version. Matching object IDs do not prove ancestry, so the interface asks the creator to confirm the selected origin.
+
+The engine compares supported position/rotation/scale vectors against that origin. Each complete vector is one conflict unit. It does not combine separate axes from competing position edits. Different supported fields may be combined; conflicting fields require a choice.
+
+All unaccounted byte changes are surfaced. Unsupported structural edits block the merge. The only opaque exception is a deliberate choice of a single complete source envelope when the observed native roots 40/46 differ. Those values are not decoded as timestamps or identifiers, independently mixed across sources, or silently discarded. The output is reparsed and compared against the resolved plan before export.
+
+The native exporter refuses the original working path and existing destinations. It writes a new file and records a merge revision after successful export. Restoring history also means exporting a separate copy; replacing a native active session is outside the application.
+
+## Persistence and monitoring
+
+Snapshots are content-addressed by SHA-256. Manifests retain revision identity, provenance, label, creation time, size, and hash. Reads verify the stored content before returning it. An operating-system lock prevents multiple application instances from mutating one history concurrently; one process mutex serializes commands with the watcher.
+
+Manifest generations are written as new files rather than replacing an existing file. This supports Windows without assuming POSIX rename-overwrite behavior. Incomplete writes are not published as the newest valid history. Corrupt published data is reported instead of silently reverting to an older view. After publishing a durable generation, redundant metadata is compacted to the three newest manifests; each contains the complete revision history.
+
+File capture is bounded to 64 MiB and checks source stability. Monitoring runs on the native side while the application is open, rather than relying on browser timers. Unchanged exports are deduplicated. Incoming snapshots retain their role even if their bytes equal another revision. Source-read errors are visible in the interface.
+
+No snapshot-retention pruning is implemented yet. Local storage grows with unique saved content, while redundant manifest copies are compacted. All saved revision records and snapshot bytes are retained. The history-size display describes revisions, not necessarily the deduplicated bytes on disk. A retention setting belongs in a later milestone with explicit recovery rules.
+
+## Online collaboration later
+
+The eventual cloud transport should exchange immutable snapshots and explicit ancestry, with a server-checked project head. Uploading a blob and moving that head must be separate operations so competing uploads cannot overwrite history. Authentication, invite permissions, resumable transfers, and storage limits belong to that phase.
+
+Cloud transport does not expand GIL merge correctness. Additions, deletion, identity remapping, and dependencies require their own native evidence and tests before being enabled. Native in-editor reload behavior remains unverified. The desktop application should continue to export reviewed new files until a supported reload workflow is demonstrated.

@@ -1,0 +1,23 @@
+# MiliSync development
+
+Build a Windows-first desktop companion for Miliastra Wonderland, with simple project history and reviewed collaboration. Use Tauri 2, React and TypeScript. The merge core must remain independent of the desktop shell.
+
+## Workflow
+
+- Work on `develop`. Do not push to `main` unless the owner explicitly requests it.
+- Do not add or run GitHub Actions as part of this milestone. Use local validation and document Windows checks separately.
+- Preserve existing user files. Capture immutable snapshots and export results to a new file. Never overwrite the native editor's active save.
+- Keep project content local unless the user explicitly chooses a future sharing feature. No telemetry, account or cloud dependency in the first milestone.
+- Use descriptive English names in code. Do not add fake controls, fake project activity, or invented collaborators to the normal application.
+
+## GIL correctness
+
+- Reuse evidence-backed binary parsing and retain unknown bytes, original field order and unmodified container metadata.
+- Distinguish local byte validation from successful import into the native editor.
+- Gate semantic merge support by verified field and identity rules. Unsupported changes must remain visible and must block unsafe export; never silently discard them.
+- Keep source provenance and hashes for any copied format modules and fixtures. Never copy whole private projects, assets or secrets into this public repository.
+- Export only after conflict resolution and validation. Keep the common ancestor, local copy and incoming copy available for recovery.
+
+## Verification
+
+Run the merge and storage tests, TypeScript checks, production frontend build, and applicable native checks before pushing. Inspect the actual application layout at desktop and compact widths. Clearly record tests that require Windows or the official editor and have not been run.

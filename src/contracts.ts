@@ -1,0 +1,37 @@
+export interface RevisionSummary {
+  revisionId: string;
+  contentHash: string;
+  createdAt: string;
+  label: string;
+  kind: 'baseline' | 'checkpoint' | 'automatic' | 'incoming' | 'merge';
+  byteLength: number;
+}
+
+export interface ProjectSummary {
+  projectId: string;
+  name: string;
+  sourcePath: string;
+  createdAt: string;
+  updatedAt: string;
+  monitoring: boolean;
+  revisions: RevisionSummary[];
+  sourceStatus?: string;
+}
+
+export interface WorkspaceState {
+  projects: ProjectSummary[];
+  storagePath: string;
+}
+
+export interface DesktopBridge {
+  readonly mode: 'desktop' | 'preview';
+  getWorkspace(): Promise<WorkspaceState>;
+  createProject(): Promise<ProjectSummary | null>;
+  captureRevision(projectId: string, label: string): Promise<ProjectSummary>;
+  importRevision(projectId: string): Promise<ProjectSummary | null>;
+  readRevision(projectId: string, revisionId: string): Promise<Uint8Array>;
+  exportRevision(projectId: string, revisionId: string): Promise<string | null>;
+  exportMerge(projectId: string, bytes: Uint8Array, label: string): Promise<string | null>;
+  setMonitoring(projectId: string, monitoring: boolean): Promise<ProjectSummary>;
+  subscribe(listener: () => void): Promise<() => void>;
+}

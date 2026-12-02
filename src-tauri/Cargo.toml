@@ -1,0 +1,27 @@
+[package]
+name = "milisync"
+version = "0.1.0"
+description = "Local history and reviewed collaboration for Miliastra Wonderland"
+edition = "2021"
+publish = false
+
+[lib]
+name = "milisync_desktop"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.22"
+milisync-store = { path = "../crates/milisync-store" }
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,21 @@
+import { invoke, isTauri } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import type { DesktopBridge, ProjectSummary, WorkspaceState } from './contracts.ts';
+import { decodeBytes, encodeBytes } from './encoding.ts';
+import { createPreviewBridge } from './preview.ts';
+
+export function createDesktopBridge(): DesktopBridge {
+  if (!isTauri()) return createPreviewBridge();
+  return {
+    mode: 'desktop',
+    getWorkspace: () => invoke<WorkspaceState>('get_workspace'),
+    createProject: () => invoke<ProjectSummary | null>('create_project'),
+    captureRevision: (projectId, label) => invoke<ProjectSummary>('capture_revision', { projectId, label }),
+    importRevision: projectId => invoke<ProjectSummary | null>('import_revision', { projectId }),
+    readRevision: async (projectId, revisionId) => decodeBytes(await invoke<string>('read_revision', { projectId, revisionId })),
+    exportRevision: (projectId, revisionId) => invoke<string | null>('export_revision', { projectId, revisionId }),
+    exportMerge: (projectId, bytes, label) => invoke<string | null>('export_merge', { projectId, bytesBase64: encodeBytes(bytes), label }),
+    setMonitoring: (projectId, monitoring) => invoke<ProjectSummary>('set_monitoring', { projectId, monitoring }),
+    subscribe: listener => listen('workspace-changed', listener),
+  };
+}

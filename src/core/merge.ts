@@ -1,0 +1,272 @@
+import { writeContainer } from './vendor/binary/container.ts';
+import { bytesEqual, concatenateBytes, replaceLengthDelimitedPayload } from './vendor/binary/wire.ts';
+import type { WireField } from './vendor/binary/wire.ts';
+import { isNativeObjectIdentity } from './vendor/scene/identifiers.ts';
+import { replaceFieldBytes, rewritePaths } from './vendor/scene/fields.ts';
+import type { LocatedObject } from './vendor/scene/fields.ts';
+import { SceneFormatError } from './vendor/scene/types.ts';
+import { collectionStructure, entityStructure, envelopesEqual, metadataBytes, metadataRootFields, parseGil, transformProperties, vectorsEqual } from './gil.ts';
+import type { ParsedGil } from './gil.ts';
+import type { GilChange, GilComparison, MergeChange, MergeConflict, MergeIssue, MergePlan, MergeResolutions, MergeSource, TransformProperty } from './types.ts';
+
+interface PlanState {
+  sources: Record<MergeSource, ParsedGil>;
+  changes: MergeChange[];
+  conflicts: MergeConflict[];
+  blockers: MergeIssue[];
+}
+
+const planStates = new WeakMap<MergePlan, PlanState>();
+const metadataWarning = 'Save sections 40 and 46 are not fully understood. Selecting a source keeps its complete save envelope and discards envelope changes from the other versions. All three original files remain available; test the new file in the native editor.';
+
+function entityLabel(entity: LocatedObject): string {
+  return entity.object.name?.trim() || `Object ${entity.object.entityId}`;
+}
+
+function fieldGroup(parsed: ParsedGil, fieldNumber: number): Uint8Array {
+  return concatenateBytes(parsed.rootFields.filter(field => field.fieldNumber === fieldNumber).map(field => field.encoded));
+}
+
+function reconstructChangedCollection(base: ParsedGil, changedEntities: ReadonlyMap<string, LocatedObject>): Uint8Array {
+  if (!base.collection) return new Uint8Array();
+  const replacements = new Map<WireField, Uint8Array>();
+  for (const baseEntity of base.entities) {
+    const changedEntity = changedEntities.get(baseEntity.object.entityId);
+    if (!baseEntity.object.transform || !changedEntity?.object.transform || !changedEntity.transformLocation) continue;
+    const vectors = new Map<TransformProperty, WireField>();
+    for (const property of transformProperties) {
+      if (!vectorsEqual(baseEntity.object.transform[property], changedEntity.object.transform[property])) {
+        vectors.set(property, changedEntity.transformLocation.vectors[property]);
+      }
+    }
+    if (!vectors.size) continue;
+    const record = baseEntity.path.at(-1)!.field;
+    replacements.set(record, replaceLengthDelimitedPayload(record, replaceVectors(baseEntity, vectors)));
+  }
+  const payload = concatenateBytes(base.collectionFields.map(field => replacements.get(field) ?? field.encoded));
+  return replaceLengthDelimitedPayload(base.collection, payload);
+}
+
+function compareParsed(base: ParsedGil, changed: ParsedGil): GilComparison {
+  const changes: GilChange[] = [];
+  const blockers: MergeIssue[] = [];
+  const recordBlocker = (issue: MergeIssue, label: string) => {
+    blockers.push(issue);
+    changes.push({ id: issue.id, kind: 'unsupported', label, description: issue.message,
+      ...(issue.entityId ? { entityId: issue.entityId } : {}), ...(issue.rootFields ? { rootFields: issue.rootFields } : {}) });
+  };
+  const baseEntities = new Map(base.entities.map(entity => [entity.object.entityId, entity]));
+  const changedEntities = new Map(changed.entities.map(entity => [entity.object.entityId, entity]));
+  for (const entity of base.entities) {
+    if (!changedEntities.has(entity.object.entityId)) {
+      recordBlocker({ id: `deleted:${entity.object.entityId}`, code: 'entity-deleted', entityId: entity.object.entityId,
+        message: `${entityLabel(entity)} was deleted. This version cannot merge object deletion or its dependent references.` }, `${entityLabel(entity)} · deleted`);
+    }
+  }
+  for (const entity of changed.entities) {
+    if (!baseEntities.has(entity.object.entityId)) {
+      recordBlocker({ id: `added:${entity.object.entityId}`, code: 'entity-added', entityId: entity.object.entityId,
+        message: `${entityLabel(entity)} was added. Object creation, registry updates and ID collision resolution are not supported yet.` }, `${entityLabel(entity)} · added`);
+    }
+  }
+  for (const [entityId, baseEntity] of baseEntities) {
+    const changedEntity = changedEntities.get(entityId);
+    if (!changedEntity) continue;
+    if (!bytesEqual(entityStructure(baseEntity), entityStructure(changedEntity))) {
+      recordBlocker({ id: `record:${entityId}`, code: 'entity-structure', entityId,
+        message: `${entityLabel(baseEntity)} has changes outside supported transform values. Names, references, components and unknown fields must remain unchanged.` }, `${entityLabel(baseEntity)} · unsupported object data`);
+    }
+    if (!baseEntity.object.transform || !changedEntity.object.transform || !baseEntity.transformLocation || !changedEntity.transformLocation) continue;
+    for (const property of transformProperties) {
+      const before = baseEntity.object.transform[property];
+      const after = changedEntity.object.transform[property];
+      const vectorBytesChanged = !bytesEqual(baseEntity.transformLocation.vectors[property].encoded, changedEntity.transformLocation.vectors[property].encoded);
+      if (vectorsEqual(before, after)) {
+        if (vectorBytesChanged) {
+          recordBlocker({ id: `encoding:${entityId}:${property}`, code: 'transform-encoding', entityId,
+            message: `${entityLabel(baseEntity)} has a different ${property} representation without a numeric change. This version does not normalize or discard those bytes.` }, `${entityLabel(baseEntity)} · ${property} encoding`);
+        }
+        continue;
+      }
+      if (!isNativeObjectIdentity(BigInt(entityId))) {
+        recordBlocker({ id: `system:${entityId}:${property}`, code: 'system-transform', entityId,
+          message: `${entityLabel(baseEntity)} is outside the verified placed-object identity namespace. Its transform cannot be merged.` }, `${entityLabel(baseEntity)} · unsupported transform`);
+        continue;
+      }
+      changes.push({ id: `transform:${entityId}:${property}`, kind: 'transform', entityId, property,
+        label: `${entityLabel(baseEntity)} · ${property}`, description: `Changed the complete ${property} vector.`, before: { ...before }, after: { ...after } });
+    }
+  }
+  if (baseEntities.size === changedEntities.size && [...baseEntities.keys()].every(identity => changedEntities.has(identity))) {
+    const bodyStructureChanged = base.entities.some(entity => !bytesEqual(entityStructure(entity), entityStructure(changedEntities.get(entity.object.entityId)!)));
+    if (!bodyStructureChanged && !bytesEqual(collectionStructure(base), collectionStructure(changed))) {
+      recordBlocker({ id: 'entity-collection', code: 'entity-collection', rootFields: [5],
+        message: 'The entity collection changed order, framing or other opaque data. This version preserves the original collection structure.' }, 'Object collection changed');
+    } else if (!bodyStructureChanged && !bytesEqual(reconstructChangedCollection(base, changedEntities), changed.collection?.encoded ?? new Uint8Array())) {
+      recordBlocker({ id: 'transform-framing', code: 'transform-framing', rootFields: [5],
+        message: 'The object collection contains byte changes beyond the selected transform vectors and required length updates. This version does not discard or normalize those framing changes.' }, 'Object encoding changed');
+    }
+  }
+  const baseRoots = base.rootFields.filter(field => !metadataRootFields.includes(field.fieldNumber));
+  const changedRoots = changed.rootFields.filter(field => !metadataRootFields.includes(field.fieldNumber));
+  const sameRootLayout = baseRoots.length === changedRoots.length
+    && baseRoots.every((field, index) => field.fieldNumber === changedRoots[index]!.fieldNumber && field.wireType === changedRoots[index]!.wireType);
+  if (!sameRootLayout) {
+    recordBlocker({ id: 'root-layout', code: 'root-layout', message: 'Save sections were added, removed or reordered outside the supported metadata envelope.' }, 'Save structure changed');
+  } else {
+    for (const [index, field] of baseRoots.entries()) {
+      if (field.fieldNumber === 5 || bytesEqual(field.encoded, changedRoots[index]!.encoded)) continue;
+      recordBlocker({ id: `root:${field.fieldNumber}:${index}`, code: 'opaque-root', rootFields: [field.fieldNumber],
+        message: `Save section ${field.fieldNumber} changed. Its content and dependencies are not supported for merging.` }, `Unsupported save section ${field.fieldNumber}`);
+    }
+  }
+  if (!envelopesEqual(base, changed) && sameRootLayout) {
+    const changedFields = metadataRootFields.filter(fieldNumber => !bytesEqual(fieldGroup(base, fieldNumber), fieldGroup(changed, fieldNumber)));
+    const rootFields = changedFields.length ? changedFields : [...metadataRootFields];
+    changes.push({ id: 'save-envelope', kind: 'metadata', label: 'Other save data', rootFields,
+      description: 'Opaque save metadata changed. A merge requires one explicit source for the complete save envelope.' });
+  }
+  return { base: structuredClone(base.summary), changed: structuredClone(changed.summary), changes, blockers, hasChanges: !bytesEqual(base.bytes, changed.bytes) };
+}
+
+export function compareGil(base: Uint8Array, changed: Uint8Array): GilComparison {
+  return compareParsed(parseGil(base), parseGil(changed));
+}
+
+export function planMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomingBytes: Uint8Array): MergePlan {
+  const sources = { base: parseGil(baseBytes), local: parseGil(localBytes), incoming: parseGil(incomingBytes) };
+  const localComparison = compareParsed(sources.base, sources.local);
+  const incomingComparison = compareParsed(sources.base, sources.incoming);
+  const blockers: MergeIssue[] = [
+    ...localComparison.blockers.map(issue => ({ ...issue, id: `local:${issue.id}`, message: `Your copy: ${issue.message}` })),
+    ...incomingComparison.blockers.map(issue => ({ ...issue, id: `incoming:${issue.id}`, message: `Incoming copy: ${issue.message}` })),
+  ];
+  if (!sources.base.collection) blockers.push({ id: 'missing-collection', code: 'missing-collection', message: 'Choose an initialized GIL save with an entity collection as the common ancestor.' });
+  const localEntities = new Map(sources.local.entities.map(entity => [entity.object.entityId, entity]));
+  const incomingEntities = new Map(sources.incoming.entities.map(entity => [entity.object.entityId, entity]));
+  const changes: MergeChange[] = [];
+  const conflicts: MergeConflict[] = [];
+  for (const baseEntity of sources.base.entities) {
+    const entityId = baseEntity.object.entityId;
+    const localEntity = localEntities.get(entityId);
+    const incomingEntity = incomingEntities.get(entityId);
+    if (!isNativeObjectIdentity(BigInt(entityId)) || !baseEntity.object.transform || !localEntity?.object.transform || !incomingEntity?.object.transform) continue;
+    for (const property of transformProperties) {
+      const base = { ...baseEntity.object.transform[property] };
+      const local = { ...localEntity.object.transform[property] };
+      const incoming = { ...incomingEntity.object.transform[property] };
+      const localChanged = !vectorsEqual(base, local);
+      const incomingChanged = !vectorsEqual(base, incoming);
+      if (!localChanged && !incomingChanged) continue;
+      const id = `transform:${entityId}:${property}`;
+      const label = `${entityLabel(baseEntity)} · ${property}`;
+      const conflict = localChanged && incomingChanged && !vectorsEqual(local, incoming);
+      if (localChanged && incomingChanged && !conflict
+        && !bytesEqual(localEntity.transformLocation!.vectors[property].encoded, incomingEntity.transformLocation!.vectors[property].encoded)) {
+        blockers.push({ id: `concurrent-encoding:${entityId}:${property}`, code: 'concurrent-transform-encoding', entityId,
+          message: `${label} has equal numeric edits with different raw encodings. This version cannot choose one encoding without discarding the other.` });
+      }
+      const source = conflict ? 'conflict' : localChanged && incomingChanged ? 'both' : localChanged ? 'local' : 'incoming';
+      changes.push({ id, label, entityId, property, base, local, incoming, result: conflict ? null : { ...(localChanged ? local : incoming) }, source });
+      if (conflict) conflicts.push({ id, kind: 'transform', label, entityId, property, base, local, incoming,
+        description: `Both copies changed this object's ${property}. Choose one complete vector; the tool never averages or combines individual axes.` });
+    }
+  }
+  if (!envelopesEqual(sources.base, sources.local) || !envelopesEqual(sources.base, sources.incoming)) {
+    const changedFields = metadataRootFields.filter(fieldNumber => !bytesEqual(fieldGroup(sources.base, fieldNumber), fieldGroup(sources.local, fieldNumber))
+      || !bytesEqual(fieldGroup(sources.base, fieldNumber), fieldGroup(sources.incoming, fieldNumber)));
+    const rootFields = changedFields.length ? changedFields : [...metadataRootFields];
+    conflicts.push({ id: 'save-envelope', kind: 'metadata', label: 'Choose the save envelope', description: metadataWarning, rootFields,
+      base: `Common ancestor · ${metadataBytes(sources.base).byteLength} metadata bytes`,
+      local: `Your copy · ${metadataBytes(sources.local).byteLength} metadata bytes`,
+      incoming: `Incoming copy · ${metadataBytes(sources.incoming).byteLength} metadata bytes` });
+  }
+  const plan: MergePlan = {
+    base: structuredClone(sources.base.summary), local: structuredClone(sources.local.summary), incoming: structuredClone(sources.incoming.summary),
+    localChanges: localComparison.changes, incomingChanges: incomingComparison.changes, changes, conflicts, blockers,
+    warnings: ['This merge supports existing placed-object transforms only. Additions, deletion, decorations, scripts, terrain and other structural changes block export.',
+      'Export creates a new file. Import it into a disposable native-editor copy and check it before using it as a shared baseline.',
+      ...(conflicts.some(conflict => conflict.kind === 'metadata') ? [metadataWarning] : [])],
+    status: blockers.length ? 'blocked' : conflicts.length ? 'conflicts' : 'ready',
+  };
+  planStates.set(plan, { sources, changes: structuredClone(changes), conflicts: structuredClone(conflicts), blockers: structuredClone(blockers) });
+  return plan;
+}
+
+function replaceVectors(entity: LocatedObject, replacements: Map<TransformProperty, WireField>): Uint8Array {
+  const location = entity.transformLocation;
+  if (!location) throw new SceneFormatError(`Entity ${entity.object.entityId} no longer has a complete transform`);
+  const targetFields = new Map<WireField, WireField>();
+  for (const [property, field] of replacements) targetFields.set(location.vectors[property], field);
+  const transformBytes = concatenateBytes(location.fields.map(field => targetFields.get(field)?.encoded ?? field.encoded));
+  const componentBytes = replaceFieldBytes(location.component.fields, location.field, replaceLengthDelimitedPayload(location.field, transformBytes));
+  return replaceFieldBytes(entity.fields, location.component.field, replaceLengthDelimitedPayload(location.component.field, componentBytes));
+}
+
+export function resolveMerge(plan: MergePlan, resolutions: MergeResolutions): Uint8Array {
+  const state = planStates.get(plan);
+  if (!state) throw new TypeError('This merge plan is no longer available. Compare the three source files again.');
+  if (state.blockers.length) throw new SceneFormatError('This merge contains unsupported changes and cannot be exported');
+  if (!resolutions || typeof resolutions !== 'object' || Array.isArray(resolutions)
+    || ![Object.prototype, null].includes(Object.getPrototypeOf(resolutions))) throw new TypeError('Merge choices must be an object of explicit source selections');
+  const validSources: readonly MergeSource[] = ['base', 'local', 'incoming'];
+  const conflictIds = new Set(state.conflicts.map(conflict => conflict.id));
+  const ownedResolutions = new Map<string, MergeSource>();
+  for (const key of Reflect.ownKeys(resolutions)) {
+    if (typeof key !== 'string' || !conflictIds.has(key)) throw new TypeError(`Unknown merge choice ${String(key)}`);
+    const descriptor = Object.getOwnPropertyDescriptor(resolutions, key)!;
+    if (descriptor.get || descriptor.set || !validSources.includes(descriptor.value)) throw new TypeError(`Choose the common ancestor, your copy or the incoming copy for ${key}`);
+    ownedResolutions.set(key, descriptor.value);
+  }
+  for (const conflict of state.conflicts) {
+    if (!ownedResolutions.has(conflict.id)) throw new SceneFormatError(`Resolve “${conflict.label}” before exporting`);
+  }
+  const envelopeSource = ownedResolutions.get('save-envelope') ?? 'base';
+  const envelope = state.sources[envelopeSource];
+  const entitiesBySource = Object.fromEntries(validSources.map(source => [source,
+    new Map(state.sources[source].entities.map(entity => [entity.object.entityId, entity]))])) as Record<MergeSource, Map<string, LocatedObject>>;
+  const selectedVectors = new Map<string, Map<TransformProperty, WireField>>();
+  const expectedChanges = new Map<string, { source: MergeSource; change: MergeChange }>();
+  for (const change of state.changes) {
+    const source: MergeSource = change.source === 'conflict' ? ownedResolutions.get(change.id)!
+      : change.source === 'both' ? 'local' : change.source;
+    const vector = entitiesBySource[source].get(change.entityId)!.transformLocation!.vectors[change.property];
+    const replacements = selectedVectors.get(change.entityId) ?? new Map<TransformProperty, WireField>();
+    replacements.set(change.property, vector);
+    selectedVectors.set(change.entityId, replacements);
+    expectedChanges.set(change.id, { source, change });
+  }
+  const rewrites = envelope.entities.flatMap(entity => {
+    const replacements = selectedVectors.get(entity.object.entityId);
+    return replacements ? [{ path: entity.path, payload: replaceVectors(entity, replacements) }] : [];
+  });
+  const payload = rewrites.length ? rewritePaths(envelope.rootFields, rewrites) : envelope.container.payload;
+  const output = writeContainer(envelope.container, payload);
+  const verified = parseGil(output);
+  const verifiedEntities = new Map(verified.entities.map(entity => [entity.object.entityId, entity]));
+  if (!bytesEqual(collectionStructure(envelope), collectionStructure(verified))) throw new SceneFormatError('Merge verification failed: object structure changed');
+  if (envelope.rootFields.length !== verified.rootFields.length) throw new SceneFormatError('Merge verification failed: the save section count changed');
+  for (const [index, field] of envelope.rootFields.entries()) {
+    const outputField = verified.rootFields[index];
+    if (!outputField || field.fieldNumber !== outputField.fieldNumber || field.wireType !== outputField.wireType
+      || (field.fieldNumber !== 5 && !bytesEqual(field.encoded, outputField.encoded))) {
+      throw new SceneFormatError('Merge verification failed: an unselected save section changed');
+    }
+  }
+  for (const { source, change } of expectedChanges.values()) {
+    const selectedVector = entitiesBySource[source].get(change.entityId)!.transformLocation!.vectors[change.property];
+    const outputVector = verifiedEntities.get(change.entityId)?.transformLocation?.vectors[change.property];
+    if (!outputVector || !bytesEqual(selectedVector.encoded, outputVector.encoded)) throw new SceneFormatError(`Merge verification failed for ${change.label}`);
+  }
+  for (const entity of envelope.entities) {
+    if (!entity.transformLocation) continue;
+    const outputEntity = verifiedEntities.get(entity.object.entityId)!;
+    for (const property of transformProperties) {
+      if (selectedVectors.get(entity.object.entityId)?.has(property)) continue;
+      if (!bytesEqual(entity.transformLocation.vectors[property].encoded, outputEntity.transformLocation!.vectors[property].encoded)) {
+        throw new SceneFormatError('Merge verification failed: an untouched transform changed');
+      }
+    }
+  }
+  return output;
+}

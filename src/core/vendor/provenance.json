@@ -1,0 +1,67 @@
+{
+  "repository": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool",
+  "commit": "8cb508d9c18f9358e8ed3b598594fc8fbbaf85ca",
+  "license": "UNLICENSED",
+  "reuse": "Owner-authorized reuse between projects owned by MyPingO. No relicensing. No game assets or private project files included.",
+  "files": [
+    {
+      "source": "src/binary/wire.ts",
+      "destination": "binary/wire.ts",
+      "sha256": "1442f9e9516497787dbb8e2b03f10d29d49e0cfb10b04cc12395fa7b4cbe6ca7",
+      "modified": true,
+      "changes": "Adds a shared 100,000-field budget for each wire message, including nested legacy groups, to bound hostile input allocation. Other wire behavior is unchanged.",
+      "destination_sha256": "1b7e2871a007442fc63e13c4074fb021b32138703c8a13ed493b188389fde0b7"
+    },
+    {
+      "source": "src/binary/container.ts",
+      "destination": "binary/container.ts",
+      "sha256": "db5722c98d5129cf5e4084096180f5b549de050232c061cd2fd4d3a962aba7d2",
+      "modified": false
+    },
+    {
+      "source": "src/binary/fingerprint.ts",
+      "destination": "binary/fingerprint.ts",
+      "sha256": "eb73deba508af8c3278969497bf1767cad57670d6e9e219ba2d040d1eb8fb151",
+      "modified": false
+    },
+    {
+      "source": "src/scene/types.ts",
+      "destination": "scene/types.ts",
+      "sha256": "808fb7ca5aaa2dadd0b3b9341a48e3f600f7bddb831c88ac6b05bf7c7b2ec01b",
+      "modified": false
+    },
+    {
+      "source": "src/scene/fields.ts",
+      "destination": "scene/fields.ts",
+      "sha256": "b9a7a9f2fa762f6447c2ea151b4b5061142b3ba061593c871ffedc534e10862f",
+      "modified": true,
+      "changes": "Removes a redundant trailing blank line; executable code is unchanged.",
+      "destination_sha256": "8d8c7d71dd397d258033cd4ff1e1ac62987d229535e09d1eb7848d4d3ada4849"
+    },
+    {
+      "source": "src/scene/transforms.ts",
+      "destination": "scene/transforms.ts",
+      "sha256": "a90c518fbfa6261cbf8627f8640f0f5d8e792f920b7eca03994daacd0b6d968b",
+      "modified": false
+    },
+    {
+      "source": "src/scene/identifiers.ts",
+      "destination": "scene/identifiers.ts",
+      "sha256": "dd827b3cdf9269ee05f07a1e16f4acc899068f6c7440a71ccc40087acab53fb7",
+      "modified": false
+    }
+  ],
+  "adapted_sources": [
+    {
+      "source": "src/scene/document.ts",
+      "source_sha256": "fe6784b09c594aa41be71aa3505c7f80aa8cc171b7b57afbd18c94a951940de6",
+      "destination": "../gil.ts",
+      "adapted_functions": [
+        "readObjectName",
+        "readObject",
+        "locateObjects"
+      ],
+      "changes": "GIL-only reader, local inspection summaries, bounded inputs, opaque-structure comparison and no source scene-editor dependencies."
+    }
+  ]
+}

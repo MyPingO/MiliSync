@@ -1,0 +1,39 @@
+{
+  "name": "milisync",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "Local history and reviewed GIL merges for Miliastra Wonderland creators.",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 1420 --strictPort",
+    "desktop": "tauri dev",
+    "desktop:build": "tauri build",
+    "tauri": "tauri",
+    "test": "node --test tests/*.test.ts",
+    "test:storage": "cargo test --manifest-path crates/milisync-store/Cargo.toml",
+    "check": "npm test && npm run build",
+    "test:browser": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tauri-apps/cli": "2.13.0",
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.0"
+  }
+}
