@@ -1,5 +1,13 @@
 # Validation checkpoint
 
+## Resource-index checkpoint — December 2, 2026
+
+The read-only resource index passed all 22 focused regression tests and inspected all ten retained originals without changing their hashes. The complete integrated Node suite passed 60 tests; the one optional official-editor re-export-pair test remained skipped because its two explicit input paths were not configured. The retained native torch fixture test passed. TypeScript checking, the production frontend build and whitespace validation passed. The Rust storage implementation is unchanged from the 33-test checkpoint below.
+
+The [index receipt](../validation/resource-index-corpus.json) records 31,322 records and opaque collection entries, 194,737 components and 78,969 dependency edges in the complete save. All 30,530 root-27 entries are retained, but 5,596 field-1 entries remain opaque. Consequently 52,688 decoration relationships remain unresolved; this is a coverage limitation, not evidence of broken game data. All nine GIA packages completed with zero index diagnostics. The API always reports partial reference coverage and no complete dependency closure. See [coverage, bounds and source provenance](resource-index.md).
+
+This checkpoint adds a development API and an aggregate-only command-line inspector. No UI, desktop command or merge-admission rule changes. No new native-editor import, Windows execution or browser verification was performed.
+
 ## Production-core and retained-corpus checkpoint — December 2, 2026
 
 The complete private save and nine distinct GIA packages passed the actual production-core regression. The memory ownership change retains exact parsing and merge gates while reducing peak memory in the same full harness by approximately 25%; see [the detailed receipt](../validation/private-corpus/production-core-2026-12-02.json) and [corpus audit](private-corpus-audit.md). Node core/package tests passed 38 cases with the original native torch fixtures enabled; the separate official-editor re-export-pair test was not supplied and remained skipped. All 33 Rust storage/package tests, TypeScript checking and the production frontend build passed.

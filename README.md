@@ -77,6 +77,8 @@ Development takes place on `develop`. GitHub Actions are not required or configu
 
 The owner's complete private regression corpus is retained separately, with original filenames, version notes, checksums and a recovery script. See [private reference retrieval](docs/private-reference-corpus.md) and the [production corpus audit](docs/private-corpus-audit.md).
 
+The [read-only resource and dependency index](docs/resource-index.md) inventories supported identities, declared relationships, components and opaque records. It has been exercised on the complete private save and all nine related GIA packages. Coverage remains partial, and this development API does not enable additional merge categories or certify safe deletion.
+
 ## Source and licensing
 
 The file-format core reuses the owner's existing Miliastra Scene Editor modules. Exact upstream paths, commit and content hashes are recorded under `src/core/vendor/provenance.json`. No public licence has been granted by this repository; `UNLICENSED` is intentional. This is an independent tool and is not an official HoYoverse product.

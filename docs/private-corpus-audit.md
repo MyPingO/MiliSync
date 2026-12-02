@@ -53,6 +53,8 @@ The sanitized [validation receipt](../validation/private-corpus/production-core-
 
 ## Implications for the merge engine
 
+The subsequent [production resource index](resource-index.md) retains all 30,530 root-27 entries but decodes only the 24,934 field-2 decorations supported by retained source evidence. The remaining 5,596 field-1 entries stay opaque. Earlier structural integer matches do not establish complete identity or ownership semantics; the production index therefore leaves all 52,688 full-save decoration membership/parent relationships unresolved. This does not diagnose corruption. All nine GIA packages have zero index diagnostics for their supported descriptor and ownership paths, while internal graph, UI, Lua and other unknown references remain outside coverage. See the [aggregate receipt](../validation/resource-index-corpus.json).
+
 - Treat top-level entities, decorations, prefab definitions, graphs, UI, environment and other save sections as separate resource categories with typed identity namespaces.
 - Preserve every untouched opaque root. The size of one project is small enough for the existing 64 MiB save cap, but memory and IPC measurements are still needed for a three-file comparison.
 - A GIA import can remap parent and decoration identifiers. Do not infer sameness or deletions from raw ID equality alone, and do not blindly rewrite every occurrence of a number.
