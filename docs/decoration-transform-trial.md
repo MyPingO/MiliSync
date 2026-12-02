@@ -1,6 +1,6 @@
 # Controlled decoration-transform merge trial
 
-This developer-only path combines local transform edits on a verified subset of existing GIL decorations. Its controlled native import/displayed-transform and re-export check passed on December 2, 2026. It remains isolated from the normal desktop merge workflow; ordinary `compareGil` and `planMerge` continue to block root-27 changes while integration remains open.
+This strict developer path combines local transform edits on a verified subset of existing GIL decorations. Its controlled native import/displayed-transform and re-export check passed on December 2, 2026. The same collection rules now support the [ordinary comparison, conflict and export workflow](decoration-merging.md), which also admits unrelated object transforms and the existing save-envelope choice. The strict trial retains its separate API and requires every non-27 section to remain exact.
 
 The explicit APIs are `planDecorationTransformTrial` and `resolveDecorationTransformTrial` in `src/core/decoration-transform-trial.ts`. They are not exported through the ordinary core barrel or connected to a desktop control. Trial outputs belong in a separate private folder and must not replace a working save.
 
@@ -32,7 +32,7 @@ Export writes from the ancestor, reparses the result, and verifies the selected 
 node scripts/verify-decoration-trial.ts "C:\private\scene.gil"
 ```
 
-The harness builds independent branches and runs the actual trial merger in memory. One branch changes a candidate's local position; the other changes its local rotation and scale. It checks preservation, conflicting vectors and the normal merger's continuing root-27 blocker. It emits aggregate counts and fingerprints only and writes no game files. `createDecorationTrialCases` is available from that script for controlled private artifact preparation; its returned target metadata is private and must not be published.
+The harness builds independent branches and runs both the strict trial and ordinary merger in memory. One branch changes a candidate's local position; the other changes its local rotation and scale. Schema version 2 checks that both outputs are byte-identical, that each API refuses unresolved conflicts and unsupported edits, and that all three explicit conflict choices retain their selected source. It emits aggregate counts and fingerprints only and writes no game files. `createDecorationTrialCases` is available from that script for controlled private artifact preparation; its returned target metadata is private and must not be published.
 
 ## Native import and re-export gate
 
@@ -46,7 +46,7 @@ node scripts/verify-decoration-reexport.ts --expected "C:\private\merged.gil" --
 
 The report separates decoration-record, vector and child-ownership payload preservation from unrelated native rewrites. Its preservation gate also requires unchanged placed-entity and optional prefab owner collections, decoration order, root layout and non-length container metadata. It contains fingerprints, counts and ordinals, without names, identities, private paths or payloads. Report files are new-only; existing files and either input cannot be overwritten. Matching a returned file is binary evidence and still requires separate owner confirmation of successful native import and appearance. Native rewrites are reported without granting new merge permissions.
 
-Keep this path isolated until its desktop integration has been implemented and validated. The first native result establishes only its documented controlled case. Prefab-definition editing, inherited instance mapping, creation/deletion, ID rewriting and general collaboration compatibility remain open.
+Keep this strict API's extra invariants and private plan state separate from normal merging. The normal implementation calls the shared collection checks directly; it does not filter the strict trial's blockers. The first native result establishes only its documented controlled case. Prefab-definition editing, inherited instance mapping, creation/deletion, ID rewriting and general collaboration compatibility remain open.
 
 ## Native return result — December 2, 2026
 
@@ -75,9 +75,9 @@ The optional test pins both file hashes and reproduces the complete recorded com
 
 ## Executed checkpoint — December 2, 2026
 
-All 46 focused decoration tests passed: ten source-eligibility cases, 21 merger cases, six harness cases and nine independent re-export-verifier cases. The final complete Node suite passed 113 tests with one optional historical re-export-pair check not configured; the retained torch-fixture regression passed. TypeScript and the production frontend build passed. The normal merge API, desktop UI and native/storage implementation are unchanged.
+At the pre-import checkpoint, all 46 focused decoration tests passed: ten source-eligibility cases, 21 merger cases, six harness cases and nine independent re-export-verifier cases. That complete Node suite passed 113 tests with one optional historical re-export-pair check not configured; the retained torch-fixture regression passed. TypeScript and the production frontend build passed. The normal merge API, desktop UI and native/storage implementation were unchanged at that checkpoint. Current integration results are recorded in [validation.md](validation.md).
 
-The actual merger passed on both the retained 23,273-byte native two-decoration source and the complete 21,832,332-byte private save. Each case selected one eligible instance, independently changed its position and its rotation/scale, then combined three complete vectors. Both also passed unresolved-conflict refusal, all three explicit conflict choices, unsupported-root rejection, loss-of-eligibility rejection and the normal merger's continued blocker.
+The original strict merger passed on both the retained 23,273-byte native two-decoration source and the complete 21,832,332-byte private save. Each case selected one eligible instance, independently changed its position and its rotation/scale, then combined three complete vectors. Both also passed unresolved-conflict refusal, all three explicit conflict choices, unsupported-root rejection and loss-of-eligibility rejection. The historical schema-version-1 receipt additionally records the ordinary merger's root-27 blocker as it existed before integration.
 
 | Evidence | Small native source | Complete private save |
 | --- | ---: | ---: |
@@ -103,4 +103,4 @@ The locator's transform and ownership readers are adapted from the owner's retai
 | `src/scene/decorations.ts` | `5be8b16613c9458cb89e4404614a27a14e4f380fd3b0d8be814950f6438fd07f` | Parent-local transform locations and ownership paths |
 | `src/scene/decoration-operations.ts` | `bdd689ebaefe8d04b4b0dca91779fbb52b830972abab31e7b59f7f22885e58de` | Decoration identity bounds |
 
-The trial eligibility policy is deliberately narrower than those readers. No original saves, project names, resource identities or game payloads are included in the public source or receipts. Normal merge admission and updater release gates remain unchanged.
+The shared eligibility policy is deliberately narrower than those readers. No original saves, project names, resource identities or game payloads are included in the public source or receipts. Normal merge admission now uses the documented verified subset; updater release gates are unchanged.

@@ -19,14 +19,18 @@ MiliSync does not modify the running game or overwrite your selected working fil
 
 ## What can merge today?
 
-| Change | First build behavior |
+| Change | Current source behavior |
 | --- | --- |
 | One creator moves an existing object; another rotates it | Combine both edits |
 | Creators edit transforms of different existing objects | Combine supported edits |
+| Creators edit local position, rotation or scale of eligible attached decorations | Combine independent complete vectors; identify each child and its parent in review |
+| One copy edits a decoration and the other edits an unrelated object | Combine supported edits |
+| Either copy also changes an edited decoration's parent | Show a parent-context blocker |
 | Both make the identical transform edit | Keep that edit once |
 | Both change the same position, rotation, or scale differently | Ask which complete vector to keep |
 | Native save-envelope fields 40 or 46 differ | Require one explicit source for the complete opaque envelope |
 | Objects added/deleted, identity sets changed, references changed | Show blockers; do not export a partial merge |
+| Decoration definitions, inherited metadata, unsupported owners or structural decoration edits | Preserve unchanged bytes; block edits |
 | Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs | Preserve in snapshots; block an unsupported merge |
 
 The metadata choice is experimental. These fields' meanings are not established; selecting a source preserves its complete values but does not semantically combine them. All three original snapshots remain available. The completed native trial preserved the merged objects, but the editor rewrote other sections that the merge core still blocks. Retain the returned export as a new, explicitly shared baseline for another controlled round; later exports remain subject to the same blockers. A successful parser round trip alone does not prove native acceptance.
@@ -79,7 +83,7 @@ The owner's complete private regression corpus is retained separately, with orig
 
 The [read-only resource and dependency index](docs/resource-index.md) inventories supported identities, declared relationships, components and opaque records. It has been exercised on the complete private save and all nine related GIA packages. Coverage remains partial, and this development API does not enable additional merge categories or certify safe deletion.
 
-An isolated [decoration-transform trial](docs/decoration-transform-trial.md) combines complete local position, rotation and scale vectors on existing decorations with verified ownership. The owner returned its native re-export and an inspector screenshot: both decoration records, all six vectors and their owner collections remained exact, and all displayed transform values matched. This validates the controlled case. Desktop integration remains separate, and the ordinary workflow continues to block decoration changes.
+The verified [decoration-transform subset](docs/decoration-merging.md) is integrated into normal comparison, conflict review and export in the current source. It combines eligible parent-local decoration vectors with unrelated object transforms. An edited child's complete parent record must remain unchanged in both copies. The normal API reproduces the exact [controlled native trial](docs/decoration-transform-trial.md) output whose decoration records, six vectors, owner collections and displayed values were preserved. Current browser layout and Windows runtime checks remain pending; this source update does not replace the previously built installer.
 
 ## Source and licensing
 

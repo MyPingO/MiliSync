@@ -24,6 +24,18 @@ All unaccounted byte changes are surfaced. Unsupported structural edits block th
 
 The native exporter refuses the original working path and existing destinations. It writes a new file and records a merge revision after successful export. Restoring history also means exporting a separate copy; replacing a native active session is outside the application.
 
+## Decoration transforms in the ordinary merger
+
+The ordinary `compareGil`, `planMerge` and `resolveMerge` APIs admit the [verified decoration subset](decoration-merging.md). Entity and decoration changes retain distinct typed targets and conflict identities. Review receives a child's name and identity, its parent context and the explicit `parent-local` coordinate space. The existing revision, package and native export contracts are unchanged.
+
+`decoration-merge.ts` owns collection-only eligibility comparisons, whole-vector planning, raw-vector replacement and preservation checks. The normal merger uses those checks directly. The strict developer trial uses the same checks and additionally requires every non-27 root and container detail to remain identical. No normal merge is enabled by suppressing a trial blocker.
+
+The normal path first compares the raw root-27 occurrences. If they are identical in the relevant sources, it skips the decoration locator and resource index entirely; unchanged opaque or malformed decoration content retains the prior object-only behavior. Changed root-27 data must pass the bounded locator and index in every source. `locateDecorationTrialSource` reuses the already-owned GIL parse, avoiding a second `parseGil` pass; the resource index still performs its own bounded parse and copy. Import summaries do not build a decoration index merely to show a count.
+
+A decoration's local values depend on its parent. If either branch numerically edits the child, the complete encoded parent entity record must equal the ancestor in both branches, including unknown fields and framing. This blocks cross-branch parent/child interactions even when a conflict choice selects the child's ancestor vector. An unrelated object's transform can still merge normally.
+
+Resolution starts from the explicitly selected envelope source, rewrites both supported collections as needed, then reparses the actual combined file. It verifies selected raw vectors, every untouched record and field, identity order, containing lengths, root placement and container metadata. Decoration eligibility and reciprocal ownership are checked against that final file, and the parent invariant is checked again. Public plan summaries and caller buffers cannot alter privately retained authoritative decisions.
+
 ## Persistence and monitoring
 
 Snapshots are content-addressed by SHA-256. Manifests retain revision identity, provenance, label, creation time, size, and hash. Reads verify the stored content before returning it. An operating-system lock prevents multiple application instances from mutating one history concurrently; one process mutex serializes commands with the watcher.

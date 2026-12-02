@@ -2,7 +2,7 @@
 
 `buildResourceIndex(bytes)` inventories a version-1 GIL or GIA without changing its bytes. It records typed identities, exact root/record/component fingerprints, supported relationships, ambiguous identities, and unknown coverage. `summarizeResourceIndex(index)` produces counts and fingerprints suitable for a public regression receipt. The full index includes private identities and paths inside the binary and should remain local with the corresponding save.
 
-This is a foundation for broader merge work. It does not enable object creation, deletion, ID rewriting, decoration merging, or new merge categories. Every result explicitly contains `referenceCoverage: "partial"` and `completeDependencyClosure: false`. A resolved relationship means the indexed evidence establishes that particular relationship; it does not certify that all incoming references have been discovered or that an object is safe to delete.
+This is a read-only foundation for broader merge work. Indexing alone does not authorize object creation, deletion, ID rewriting or any new merge category. The separate [decoration-transform adapter](decoration-merging.md) uses a narrow set of these verified relationships with its own profile, parent and raw-byte checks. Every index result explicitly contains `referenceCoverage: "partial"` and `completeDependencyClosure: false`. A resolved relationship means the indexed evidence establishes that particular relationship; it does not certify that all incoming references have been discovered or that an object is safe to delete.
 
 ## Evidence-backed coverage
 

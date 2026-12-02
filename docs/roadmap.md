@@ -22,7 +22,7 @@ This closes only this specific import/re-export case. Further trials need the ga
 
 The owner returned the isolated decoration trial's native re-export and an inspector screenshot on December 2. Both decoration records, all six stored transform vectors, all 12 entities, the prefab owner collection and the registry remained byte-identical. All nine displayed components matched the expected merged values after display rounding. The screenshot covers the inspector, not the whole scene; the editor version was not supplied. Roots 1, 2, 29, 40 and 46 changed without adding merge permissions: the normal core blocks 1/2/29 and retains the explicit 40/46 envelope choice; the trial blocks all five. See the [controlled trial and receipt](decoration-transform-trial.md#native-return-result--december-2-2026).
 
-This closes the controlled import/displayed-transform preservation check. Normal desktop integration, broader profiles and repeated native rounds remain open.
+This closes the controlled import/displayed-transform preservation check. The verified subset is now integrated into normal comparison, conflict review and export in source. Browser interaction/layout and Windows runtime checks for this integration remain open, alongside broader profiles and repeated native rounds.
 
 ## Milestone 2: smoother local collaboration — in progress
 
@@ -35,9 +35,10 @@ This closes the controlled import/displayed-transform preservation check. Normal
 
 ## Milestone 3: richer GIL merges
 
-- Implemented foundation: a bounded, read-only [resource and dependency index](resource-index.md), exercised against the complete save and all nine GIA packages. It retains unknown entries and reports incomplete identity namespaces explicitly; no additional merge categories are enabled.
+- Implemented foundation: a bounded, read-only [resource and dependency index](resource-index.md), exercised against the complete save and all nine GIA packages. It retains unknown entries and reports incomplete identity namespaces explicitly. Index coverage alone does not authorize writes or deletion.
 - Implemented: the verified decoration-definition profile at root 27 field 1. All 5,596 records in the complete save have reciprocal prefab ownership; shared-namespace collision checks and unsupported-profile blockers are retained. See [native evidence and limits](decoration-definitions.md).
-- Implemented developer trial: [whole-vector decoration-transform merging](decoration-transform-trial.md) for existing instances with unique reciprocal placed-entity ownership and verified empty metadata. Parents, definitions, references and all other save sections remain exact. Its controlled native import/displayed-transform and re-export check passed; the next integration step is to expose the verified subset through the normal comparison, conflict and export workflow with the same blockers.
+- Implemented in the ordinary source workflow: [whole-vector decoration-transform merging](decoration-merging.md) for existing instances with unique reciprocal placed-entity ownership and verified empty metadata. Independent edits can combine with unrelated entity transforms and the explicit save-envelope choice. Edited children's complete parents must remain unchanged in both copies. Definitions, references, unsupported profiles and structural edits remain blocked. The strict trial remains available for controlled evidence checks.
+- Remaining integration gates: execute the prepared desktop/compact browser workflows and Windows smoke test before describing an installer as validated for this feature. The completed controlled native case is retained; no duplicate owner trial is required.
 - Next evidence gaps: 2,776 decoration records reference 67 owners outside the indexed owner collections, and field-12 metadata semantics remain unverified. Establish the relevant rules before dependency-based removal or reference rewriting.
 - Independent object creation after verified identity allocation and registry handling.
 - Explicit add/add identity collision review; no blind global replacement of integers.

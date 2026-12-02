@@ -1,5 +1,31 @@
 # Validation checkpoint
 
+## Ordinary decoration integration — December 2, 2026
+
+The verified decoration subset is now implemented in ordinary comparison, conflict review and export. It combines eligible parent-local vectors with unrelated object transforms and the existing explicit save-envelope choice. The complete parent of an edited decoration must remain byte-identical to the ancestor in both branches. The review shows the child's name, stable identity and parent context, including the case where only one of several same-name siblings changes. See the [scope and implementation guide](decoration-merging.md) and [source-hashed receipt](../validation/decoration-integration/2026-12-02.json).
+
+| Check | Current result |
+| --- | --- |
+| Complete Node suite with native torch fixtures and decoration re-export pair configured | 140 passed, zero failures; one historical torch re-export-pair test not configured |
+| New normal-core integration cases | 18 passed, included in the complete suite |
+| Server-rendered review component checks | Seven passed, included in the complete suite; no browser or HTTP listener |
+| TypeScript and production frontend build | Passed |
+| Both decoration CLI harnesses' standalone strict TypeScript check | Passed |
+| Prepared browser scenarios | 11 discovered and typechecked: five new decoration scenarios and six existing workflows; none executed in this pass |
+| Normal API reproduction of the accepted native trial | Exact 23,278-byte output with SHA-256 `02f07916a3b6d88eaf2cd13bf9c3fc89dedc48ef54a58c7d78a8627dc5870f90`; retained native re-export preservation check passed |
+| Full-save strict/ordinary equivalence and refusal harness | Passed through both APIs, including all three explicit conflict choices |
+| Mixed object/decoration integration and actual sharing-format round trip | Passed on the complete save and a retained 25,264-byte native source |
+| Existing production-core and nine GIA regression | Passed; all ten original file hashes unchanged |
+| Rust storage and native source | Unchanged; prior 33-test storage result retained at tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b`, not rerun |
+
+The complete save still has 24,934 instance decorations, of which 12,584 meet the current eligibility policy, plus 5,596 immutable definition records. The normal and strict mergers produced byte-identical outputs for the isolated three-vector case. The mixed case combined one unrelated object's position and one decoration's position, rotation and scale, preserving the other 530 entity records, 30,529 decoration records and all 40 root sections outside those two collections. Its complete output matched independently constructed expected writes. A separate parent-only edit remained supported, while combining that edit with the child change correctly blocked export.
+
+The full strict/ordinary harness took 120.346 seconds and peaked at 1,871,828 KiB resident memory. The mixed integration harness took 43.912 seconds and peaked at 1,715,640 KiB. These are different multi-case harnesses, with repeated parsing, comparisons and refusal checks; neither is a single-merge benchmark. The expanded schema-version-2 trial harness is not directly comparable to the earlier trial-only timing. Large-project responsiveness and memory optimization remain open.
+
+The seven component checks execute React server markup and establish labels, vector choices, escaping and export gating only. Browser execution and visual inspection were not performed: an earlier environment browser/URL policy rejection prevented access, and no alternate browser route was attempted. The prepared browser tests cover interaction, invalidation, downloads and wide/compact layout, but their discovery does not close those gates. The repository's application-layout verification requirement remains outstanding for this integration.
+
+The normal API's exact reproduction reuses the completed owner test; no new native import or whole-scene acceptance is claimed. No Windows application, installer, updater release or signed artifact was built in this pass. The earlier installer does not contain this source change. Browser/Windows validation, broader decoration profiles, repeated native rounds, complete dependency coverage and updater build/signing requirements remain open.
+
 ## Controlled decoration native return — December 2, 2026
 
 The owner returned the native export from the isolated decoration trial and a cropped inspector screenshot. The entire root-27 collection, both decoration records, all six stored vectors and both child ownership payloads are byte-identical to the merged output. All 12 entities, both prefab records and the complete registry also remain exact. All nine displayed transform components match after display rounding, and the parent shows the expected two children. This closes the controlled import/displayed-transform preservation check. The crop does not establish whole-scene appearance; the editor version and explicit verbal appearance confirmation were not supplied.
@@ -8,11 +34,11 @@ The production verifier and a separate Python container/wire reader agree. Forty
 
 The configured native-pair regression passed all ten verifier tests. The complete Node suite passed 114 tests with one optional historical torch re-export-pair check not configured; the original native torch-fixture test and new decoration pair both ran. TypeScript and the production frontend build passed. The new test pins both native file hashes and reproduces the exact public binary report. The private archive retains the returned file and original screenshot without replacing the trial inputs.
 
-The ordinary desktop merger remains unchanged and still blocks decoration edits. Its integration, broader profiles, repeated native rounds and updater release requirements remain open. Native/storage source and desktop UI are unchanged; the prior 33-test storage result remains attached to identical tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b`. No browser or Windows run was repeated for this evidence/test update.
+At this evidence checkpoint, the ordinary desktop merger was unchanged and still blocked decoration edits. Integration was completed subsequently in the source checkpoint above. Native/storage source and desktop UI were unchanged for this evidence/test update; the prior 33-test storage result remained attached to identical tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b`. No browser or Windows run was repeated for that update.
 
 ## Pre-import decoration-transform trial — December 2, 2026
 
-The explicit developer trial now combines complete parent-local position, rotation and scale vectors on eligible existing decorations. It remains separate from normal desktop merge admission. All 46 focused decoration tests and 113 complete-suite Node tests passed; one optional historical native re-export-pair check was not configured. The retained native torch-fixture regression, TypeScript and production frontend build passed.
+At this pre-import checkpoint, the explicit developer trial combined complete parent-local position, rotation and scale vectors on eligible existing decorations, separately from normal desktop merge admission. All 46 focused decoration tests and 113 complete-suite Node tests passed; one optional historical native re-export-pair check was not configured. The retained native torch-fixture regression, TypeScript and production frontend build passed.
 
 The actual trial merger passed against a 23,273-byte retained native scene and the complete 21,832,332-byte private save. The latter has 12,584 eligible instances out of 24,934. The executed merge changed one instance's three vectors while preserving all 30,529 other decoration records, including 5,596 definitions, and all 41 other root sections. Both sources also passed the conflict, raw-preservation and refusal checks. The full multi-case harness took 72.582 seconds with 1,724,924 KiB peak resident memory; this is not a single-merge benchmark or a performance-completion claim.
 
@@ -107,7 +133,8 @@ The UI's matched-starting-version message refers only to the package's declared 
 - **Windows execution:** final 0.2.0 x64 compilation and NSIS packaging succeeded on Linux. No application or installer has been run on Windows. Both are unsigned. The [Windows build guide](windows-build.md) separates packaging from runtime checks.
 - **Broader official-editor compatibility:** the torch move/rotation case and the separate controlled decoration position/rotation/scale case passed their documented native checks. Independent placed-object scale edits, broader asset profiles, whole-scene visual coverage for the decoration case, repeated collaboration rounds and known editor versions remain open. Opaque import rewrites remain blocked.
 - **Windows filesystem and dialog behavior:** Rust tests ran on Linux; Windows-specific path normalization, file-lock behavior, dialogs and minimized monitoring still need a Windows smoke test.
-- **General project coverage:** only the documented transform subset is enabled. Creation/deletion, ID remapping, terrain, scripts, node graphs, UI, decorations and prefab/component edits remain blocked.
+- **Current integration layout/runtime:** the decoration workflow has local core and component verification; its browser interaction, wide/compact visual inspection and Windows runtime checks remain pending.
+- **General project coverage:** only the documented object and decoration transform subsets are enabled. Creation/deletion, ID remapping, terrain, scripts, node graphs, UI, unsupported decoration profiles and prefab/component edits remain blocked.
 - **Cloud and live native editing:** not implemented. Files are exchanged manually; monitoring observes exported files while MiliSync is open.
 
 The desktop application remains a development preview while the Windows runtime and broader compatibility gates are open.

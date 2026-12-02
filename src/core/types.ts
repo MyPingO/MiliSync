@@ -7,6 +7,23 @@ export interface Vector3 {
 export type TransformProperty = 'position' | 'rotation' | 'scale';
 export type MergeSource = 'base' | 'local' | 'incoming';
 
+export interface EntityTransformTarget {
+  kind: 'entity';
+  entityId: string;
+  name: string | null;
+}
+
+export interface DecorationTransformTarget {
+  kind: 'decoration';
+  decorationId: string;
+  name: string | null;
+  parentEntityId: string;
+  parentName: string | null;
+  coordinateSpace: 'parent-local';
+}
+
+export type TransformTarget = EntityTransformTarget | DecorationTransformTarget;
+
 export interface GilEntitySummary {
   entityId: string;
   assetId: string | null;
@@ -32,6 +49,8 @@ export interface GilChange {
   label: string;
   description: string;
   entityId?: string;
+  decorationId?: string;
+  target?: TransformTarget;
   property?: TransformProperty;
   before?: Vector3;
   after?: Vector3;
@@ -43,6 +62,8 @@ export interface MergeIssue {
   code: string;
   message: string;
   entityId?: string;
+  decorationId?: string;
+  target?: TransformTarget;
   rootFields?: number[];
 }
 
@@ -54,10 +75,9 @@ export interface GilComparison {
   hasChanges: boolean;
 }
 
-export interface MergeChange {
+interface TransformMergeValues {
   id: string;
   label: string;
-  entityId: string;
   property: TransformProperty;
   base: Vector3;
   local: Vector3;
@@ -66,12 +86,40 @@ export interface MergeChange {
   source: MergeSource | 'both' | 'conflict';
 }
 
+export interface EntityMergeChange extends TransformMergeValues {
+  entityId: string;
+  decorationId?: never;
+  target?: EntityTransformTarget;
+}
+
+export interface DecorationMergeChange extends TransformMergeValues {
+  entityId?: never;
+  decorationId: string;
+  target: DecorationTransformTarget;
+}
+
+export type MergeChange = EntityMergeChange | DecorationMergeChange;
+
 export interface TransformConflict {
   id: string;
   kind: 'transform';
   label: string;
   description: string;
   entityId: string;
+  target?: EntityTransformTarget;
+  property: TransformProperty;
+  base: Vector3;
+  local: Vector3;
+  incoming: Vector3;
+}
+
+export interface DecorationTransformConflict {
+  id: string;
+  kind: 'decoration-transform';
+  label: string;
+  description: string;
+  decorationId: string;
+  target: DecorationTransformTarget;
   property: TransformProperty;
   base: Vector3;
   local: Vector3;
@@ -89,7 +137,7 @@ export interface MetadataConflict {
   incoming: string;
 }
 
-export type MergeConflict = TransformConflict | MetadataConflict;
+export type MergeConflict = TransformConflict | DecorationTransformConflict | MetadataConflict;
 export type MergeResolutions = Record<string, MergeSource>;
 
 export interface MergePlan {

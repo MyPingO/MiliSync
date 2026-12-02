@@ -1,4 +1,5 @@
 import { parseGil } from './gil.ts';
+import type { ParsedGil } from './gil.ts';
 import { buildResourceIndex } from './resource-index.ts';
 import type { ResourceDependency } from './resource-index.ts';
 import type { MiliastraContainer } from './vendor/binary/container.ts';
@@ -101,7 +102,11 @@ function readCompleteTransform(fields: readonly WireField[]): {
 
 /** Locates a bounded, experimental local-transform subset; it never writes or grants general merge support. */
 export function parseDecorationTrialSource(input: Uint8Array): ParsedDecorationTrialSource {
-  const parsed = parseGil(input);
+  return locateDecorationTrialSource(parseGil(input));
+}
+
+/** Reuses the owned GIL parse; callers must keep the parsed source private and immutable. */
+export function locateDecorationTrialSource(parsed: ParsedGil): ParsedDecorationTrialSource {
   const collection = uniqueField(parsed.rootFields, 27, 2, 'GIL decoration collection');
   const collectionFields = collection ? parseWireMessage(collection.value) : [];
   const index = buildResourceIndex(parsed.bytes);

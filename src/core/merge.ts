@@ -7,10 +7,16 @@ import type { LocatedObject } from './vendor/scene/fields.ts';
 import { SceneFormatError } from './vendor/scene/types.ts';
 import { collectionStructure, entityStructure, envelopesEqual, metadataBytes, metadataRootFields, parseGil, transformProperties, vectorsEqual } from './gil.ts';
 import type { ParsedGil } from './gil.ts';
-import type { GilChange, GilComparison, MergeChange, MergeConflict, MergeIssue, MergePlan, MergeResolutions, MergeSource, TransformProperty } from './types.ts';
+import { locateDecorationTrialSource } from './decoration-trial-source.ts';
+import type { LocatedTrialDecoration, ParsedDecorationTrialSource } from './decoration-trial-source.ts';
+import { compareDecorationCollections, containerMetadataEqual, planDecorationVectors, replaceDecorationVectors,
+  verifyDecorationCollection, verifyPreservedFields, verifyTransformRecord } from './decoration-merge.ts';
+import type { DecorationTransformTarget, EntityTransformTarget, GilChange, GilComparison, MergeChange, MergeConflict,
+  MergeIssue, MergePlan, MergeResolutions, MergeSource, TransformProperty } from './types.ts';
 
 interface PlanState {
   sources: Record<MergeSource, ParsedGil>;
+  decorations: Record<MergeSource, ParsedDecorationTrialSource> | null;
   changes: MergeChange[];
   conflicts: MergeConflict[];
   blockers: MergeIssue[];
@@ -18,9 +24,57 @@ interface PlanState {
 
 const planStates = new WeakMap<MergePlan, PlanState>();
 const metadataWarning = 'Save sections 40 and 46 are not fully understood. Selecting a source keeps its complete save envelope and discards envelope changes from the other versions. All three original files remain available; test the new file in the native editor.';
+const decorationParseIssue: MergeIssue = { id: 'decoration-data', code: 'unsupported-decoration-data', rootFields: [27],
+  message: 'The changed decoration collection could not be validated within the supported format and inspection limits. Export is blocked; the original files are unchanged.' };
 
 function entityLabel(entity: LocatedObject): string {
   return entity.object.name?.trim() || `Object ${entity.object.entityId}`;
+}
+
+function entityTarget(entity: LocatedObject): EntityTransformTarget {
+  return { kind: 'entity', entityId: entity.object.entityId, name: entity.object.name };
+}
+
+function decorationTarget(decoration: LocatedTrialDecoration,
+  parents: ReadonlyMap<string, LocatedObject>): DecorationTransformTarget | undefined {
+  const parent = decoration.parentEntityId === null ? undefined : parents.get(decoration.parentEntityId);
+  if (!parent) return undefined;
+  return { kind: 'decoration', decorationId: decoration.decorationId, name: decoration.name,
+    parentEntityId: parent.object.entityId, parentName: parent.object.name, coordinateSpace: 'parent-local' };
+}
+
+function decorationLabel(target: DecorationTransformTarget): string {
+  return target.name?.trim() || `Decoration ${target.decorationId}`;
+}
+
+function decorationCollectionsEqual(first: ParsedGil, second: ParsedGil): boolean {
+  const firstCollections = first.rootFields.filter(field => field.fieldNumber === 27);
+  const secondCollections = second.rootFields.filter(field => field.fieldNumber === 27);
+  return firstCollections.length === secondCollections.length
+    && firstCollections.every((field, ordinal) => bytesEqual(field.encoded, secondCollections[ordinal]!.encoded));
+}
+
+function parentContextIssues(base: ParsedGil, changedSources: readonly ParsedGil[],
+  decorations: readonly LocatedTrialDecoration[], editedIdentities: Iterable<string>): MergeIssue[] {
+  const baseParents = new Map(base.entities.map(entity => [entity.object.entityId, entity]));
+  const changedParents = changedSources.map(source => new Map(source.entities.map(entity => [entity.object.entityId, entity])));
+  const decorationsByIdentity = new Map(decorations.map(decoration => [decoration.decorationId, decoration]));
+  const issues: MergeIssue[] = [];
+  for (const decorationId of new Set(editedIdentities)) {
+    const decoration = decorationsByIdentity.get(decorationId);
+    if (!decoration || decoration.parentEntityId === null) continue;
+    const parent = baseParents.get(decoration.parentEntityId);
+    const changed = !parent || changedParents.some(parents => {
+      const candidate = parents.get(decoration.parentEntityId!);
+      return !candidate || !bytesEqual(parent.path.at(-1)!.field.encoded, candidate.path.at(-1)!.field.encoded);
+    });
+    if (!changed) continue;
+    const target = decorationTarget(decoration, baseParents);
+    issues.push({ id: `decoration-parent-context:${decorationId}`, code: 'decoration-parent-context', decorationId,
+      rootFields: [5, 27], ...(target ? { target } : {}),
+      message: 'An edited decoration requires its complete parent record to remain unchanged in both copies. Parent transforms, record data and framing cannot change alongside this child edit.' });
+  }
+  return issues;
 }
 
 function fieldGroup(parsed: ParsedGil, fieldNumber: number): Uint8Array {
@@ -47,13 +101,15 @@ function reconstructChangedCollection(base: ParsedGil, changedEntities: Readonly
   return replaceLengthDelimitedPayload(base.collection, payload);
 }
 
-function compareParsed(base: ParsedGil, changed: ParsedGil): GilComparison {
+function compareParsed(base: ParsedGil, changed: ParsedGil,
+  decorations?: { base: ParsedDecorationTrialSource; changed: ParsedDecorationTrialSource }): GilComparison {
   const changes: GilChange[] = [];
   const blockers: MergeIssue[] = [];
   const recordBlocker = (issue: MergeIssue, label: string) => {
     blockers.push(issue);
     changes.push({ id: issue.id, kind: 'unsupported', label, description: issue.message,
-      ...(issue.entityId ? { entityId: issue.entityId } : {}), ...(issue.rootFields ? { rootFields: issue.rootFields } : {}) });
+      ...(issue.entityId ? { entityId: issue.entityId } : {}), ...(issue.decorationId ? { decorationId: issue.decorationId } : {}),
+      ...(issue.target ? { target: issue.target } : {}), ...(issue.rootFields ? { rootFields: issue.rootFields } : {}) });
   };
   const baseEntities = new Map(base.entities.map(entity => [entity.object.entityId, entity]));
   const changedEntities = new Map(changed.entities.map(entity => [entity.object.entityId, entity]));
@@ -93,8 +149,36 @@ function compareParsed(base: ParsedGil, changed: ParsedGil): GilComparison {
           message: `${entityLabel(baseEntity)} is outside the verified placed-object identity namespace. Its transform cannot be merged.` }, `${entityLabel(baseEntity)} · unsupported transform`);
         continue;
       }
-      changes.push({ id: `transform:${entityId}:${property}`, kind: 'transform', entityId, property,
+      changes.push({ id: `transform:${entityId}:${property}`, kind: 'transform', entityId, target: entityTarget(baseEntity), property,
         label: `${entityLabel(baseEntity)} · ${property}`, description: `Changed the complete ${property} vector.`, before: { ...before }, after: { ...after } });
+    }
+  }
+  if (decorations) {
+    const comparison = compareDecorationCollections(decorations.base, decorations.changed);
+    const baseDecorations = new Map(decorations.base.decorations.map(decoration => [decoration.decorationId, decoration]));
+    const changedDecorations = new Map(decorations.changed.decorations.map(decoration => [decoration.decorationId, decoration]));
+    function targetFor(decorationId: string | undefined): DecorationTransformTarget | undefined {
+      if (decorationId === undefined) return undefined;
+      const original = baseDecorations.get(decorationId);
+      const current = changedDecorations.get(decorationId);
+      return original ? decorationTarget(original, baseEntities) : current ? decorationTarget(current, changedEntities) : undefined;
+    }
+    for (const change of comparison.changes) {
+      const target = targetFor(change.decorationId);
+      changes.push({ ...change, id: change.kind === 'transform' ? change.id : `decoration:${change.id}`,
+        ...(target ? { target, label: `${decorationLabel(target)} · ${change.property ?? 'unsupported decoration data'}` } : {}) });
+    }
+    for (const issue of comparison.blockers) {
+      const target = targetFor(issue.decorationId);
+      blockers.push({ ...issue, id: `decoration:${issue.id}`, ...(target ? { target } : {}) });
+    }
+    const editedIdentities = comparison.changes.filter(change => change.kind === 'transform').map(change => change.decorationId!);
+    for (const issue of parentContextIssues(base, [changed], decorations.base.decorations, editedIdentities)) {
+      recordBlocker(issue, 'Decoration parent changed');
+    }
+    if (!containerMetadataEqual(base, changed)) {
+      recordBlocker({ id: 'container-metadata', code: 'container-metadata',
+        message: 'Container metadata changed beyond the two required length words.' }, 'Container metadata changed');
     }
   }
   if (baseEntities.size === changedEntities.size && [...baseEntities.keys()].every(identity => changedEntities.has(identity))) {
@@ -115,7 +199,8 @@ function compareParsed(base: ParsedGil, changed: ParsedGil): GilComparison {
     recordBlocker({ id: 'root-layout', code: 'root-layout', message: 'Save sections were added, removed or reordered outside the supported metadata envelope.' }, 'Save structure changed');
   } else {
     for (const [index, field] of baseRoots.entries()) {
-      if (field.fieldNumber === 5 || bytesEqual(field.encoded, changedRoots[index]!.encoded)) continue;
+      if (field.fieldNumber === 5 || (field.fieldNumber === 27 && decorations)
+        || bytesEqual(field.encoded, changedRoots[index]!.encoded)) continue;
       recordBlocker({ id: `root:${field.fieldNumber}:${index}`, code: 'opaque-root', rootFields: [field.fieldNumber],
         message: `Save section ${field.fieldNumber} changed. Its content and dependencies are not supported for merging.` }, `Unsupported save section ${field.fieldNumber}`);
     }
@@ -130,17 +215,43 @@ function compareParsed(base: ParsedGil, changed: ParsedGil): GilComparison {
 }
 
 export function compareGil(base: Uint8Array, changed: Uint8Array): GilComparison {
-  return compareParsed(parseGil(base), parseGil(changed));
+  const original = parseGil(base);
+  const current = parseGil(changed);
+  if (decorationCollectionsEqual(original, current)) return compareParsed(original, current);
+  let decorations: { base: ParsedDecorationTrialSource; changed: ParsedDecorationTrialSource };
+  try {
+    decorations = { base: locateDecorationTrialSource(original), changed: locateDecorationTrialSource(current) };
+  } catch {
+    const comparison = compareParsed(original, current);
+    comparison.blockers.push(structuredClone(decorationParseIssue));
+    comparison.changes.push({ ...structuredClone(decorationParseIssue), kind: 'unsupported', label: 'Unsupported decoration data',
+      description: decorationParseIssue.message });
+    return comparison;
+  }
+  return compareParsed(original, current, decorations);
 }
 
 export function planMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomingBytes: Uint8Array): MergePlan {
   const sources = { base: parseGil(baseBytes), local: parseGil(localBytes), incoming: parseGil(incomingBytes) };
-  const localComparison = compareParsed(sources.base, sources.local);
-  const incomingComparison = compareParsed(sources.base, sources.incoming);
+  let decorations: PlanState['decorations'] = null;
+  let decorationFailure = false;
+  if (!decorationCollectionsEqual(sources.base, sources.local) || !decorationCollectionsEqual(sources.base, sources.incoming)) {
+    try {
+      decorations = { base: locateDecorationTrialSource(sources.base), local: locateDecorationTrialSource(sources.local),
+        incoming: locateDecorationTrialSource(sources.incoming) };
+    } catch {
+      decorationFailure = true;
+    }
+  }
+  const localComparison = compareParsed(sources.base, sources.local,
+    decorations ? { base: decorations.base, changed: decorations.local } : undefined);
+  const incomingComparison = compareParsed(sources.base, sources.incoming,
+    decorations ? { base: decorations.base, changed: decorations.incoming } : undefined);
   const blockers: MergeIssue[] = [
     ...localComparison.blockers.map(issue => ({ ...issue, id: `local:${issue.id}`, message: `Your copy: ${issue.message}` })),
     ...incomingComparison.blockers.map(issue => ({ ...issue, id: `incoming:${issue.id}`, message: `Incoming copy: ${issue.message}` })),
   ];
+  if (decorationFailure) blockers.push(structuredClone(decorationParseIssue));
   if (!sources.base.collection) blockers.push({ id: 'missing-collection', code: 'missing-collection', message: 'Choose an initialized GIL save with an entity collection as the common ancestor.' });
   const localEntities = new Map(sources.local.entities.map(entity => [entity.object.entityId, entity]));
   const incomingEntities = new Map(sources.incoming.entities.map(entity => [entity.object.entityId, entity]));
@@ -167,9 +278,41 @@ export function planMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomin
           message: `${label} has equal numeric edits with different raw encodings. This version cannot choose one encoding without discarding the other.` });
       }
       const source = conflict ? 'conflict' : localChanged && incomingChanged ? 'both' : localChanged ? 'local' : 'incoming';
-      changes.push({ id, label, entityId, property, base, local, incoming, result: conflict ? null : { ...(localChanged ? local : incoming) }, source });
-      if (conflict) conflicts.push({ id, kind: 'transform', label, entityId, property, base, local, incoming,
+      changes.push({ id, label, entityId, target: entityTarget(baseEntity), property, base, local, incoming, result: conflict ? null : { ...(localChanged ? local : incoming) }, source });
+      if (conflict) conflicts.push({ id, kind: 'transform', label, entityId, target: entityTarget(baseEntity), property, base, local, incoming,
         description: `Both copies changed this object's ${property}. Choose one complete vector; the tool never averages or combines individual axes.` });
+    }
+  }
+  if (decorations) {
+    const vectorPlan = planDecorationVectors(decorations);
+    const baseDecorations = new Map(decorations.base.decorations.map(decoration => [decoration.decorationId, decoration]));
+    const baseParents = new Map(sources.base.entities.map(entity => [entity.object.entityId, entity]));
+    function targetFor(decorationId: string): DecorationTransformTarget {
+      const decoration = baseDecorations.get(decorationId)!;
+      const target = decorationTarget(decoration, baseParents);
+      if (!target) throw new SceneFormatError('A supported decoration has no verified parent context');
+      return target;
+    }
+    for (const change of vectorPlan.changes) {
+      const target = targetFor(change.decorationId);
+      changes.push({ id: change.id, label: `${decorationLabel(target)} · ${change.property}`, decorationId: change.decorationId,
+        target, property: change.property, base: change.base, local: change.local, incoming: change.incoming,
+        result: change.result, source: change.source });
+    }
+    for (const conflict of vectorPlan.conflicts) {
+      const target = targetFor(conflict.decorationId);
+      conflicts.push({ id: conflict.id, kind: 'decoration-transform', label: `${decorationLabel(target)} · ${conflict.property}`,
+        decorationId: conflict.decorationId, target, property: conflict.property, base: conflict.base, local: conflict.local,
+        incoming: conflict.incoming, description: `Both copies changed this decoration's parent-local ${conflict.property}. Choose one complete vector; individual axes are not combined or averaged.` });
+    }
+    for (const issue of vectorPlan.blockers) {
+      blockers.push({ ...issue, id: `decoration:${issue.id}`,
+        ...(issue.decorationId ? { target: targetFor(issue.decorationId) } : {}) });
+    }
+    const editedIdentities = [...localComparison.changes, ...incomingComparison.changes]
+      .filter(change => change.kind === 'transform' && change.decorationId !== undefined).map(change => change.decorationId!);
+    for (const issue of parentContextIssues(sources.base, [sources.local, sources.incoming], decorations.base.decorations, editedIdentities)) {
+      if (!blockers.some(existing => existing.code === issue.code && existing.decorationId === issue.decorationId)) blockers.push(issue);
     }
   }
   if (!envelopesEqual(sources.base, sources.local) || !envelopesEqual(sources.base, sources.incoming)) {
@@ -184,12 +327,12 @@ export function planMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomin
   const plan: MergePlan = {
     base: structuredClone(sources.base.summary), local: structuredClone(sources.local.summary), incoming: structuredClone(sources.incoming.summary),
     localChanges: localComparison.changes, incomingChanges: incomingComparison.changes, changes, conflicts, blockers,
-    warnings: ['This merge supports existing placed-object transforms only. Additions, deletion, decorations, scripts, terrain and other structural changes block export.',
+    warnings: ['This merge supports existing placed-object transforms and eligible parent-local decoration transforms. Decoration parents must remain unchanged; definitions, inherited decorations, additions, deletion, scripts, terrain and other structural changes block export.',
       'Export creates a new file. Import it into a disposable native-editor copy and check it before using it as a shared baseline.',
       ...(conflicts.some(conflict => conflict.kind === 'metadata') ? [metadataWarning] : [])],
     status: blockers.length ? 'blocked' : conflicts.length ? 'conflicts' : 'ready',
   };
-  planStates.set(plan, { sources, changes: structuredClone(changes), conflicts: structuredClone(conflicts), blockers: structuredClone(blockers) });
+  planStates.set(plan, { sources, decorations, changes: structuredClone(changes), conflicts: structuredClone(conflicts), blockers: structuredClone(blockers) });
   return plan;
 }
 
@@ -201,6 +344,26 @@ function replaceVectors(entity: LocatedObject, replacements: Map<TransformProper
   const transformBytes = concatenateBytes(location.fields.map(field => targetFields.get(field)?.encoded ?? field.encoded));
   const componentBytes = replaceFieldBytes(location.component.fields, location.field, replaceLengthDelimitedPayload(location.field, transformBytes));
   return replaceFieldBytes(entity.fields, location.component.field, replaceLengthDelimitedPayload(location.component.field, componentBytes));
+}
+
+function verifyEntityCollection(original: ParsedGil, output: ParsedGil,
+  selectedVectors: ReadonlyMap<string, ReadonlyMap<TransformProperty, WireField>>): void {
+  if (!original.collection || !output.collection) throw new SceneFormatError('Merge verification failed: entity collection is absent');
+  if (original.entities.length !== output.entities.length
+    || original.entities.some((entity, ordinal) => entity.object.entityId !== output.entities[ordinal]!.object.entityId)
+    || !bytesEqual(collectionStructure(original), collectionStructure(output))) {
+    throw new SceneFormatError('Merge verification failed: object identities, order or structure changed');
+  }
+  const selectedRecords = new Set(original.entities.filter(entity => selectedVectors.has(entity.object.entityId)).map(entity => entity.path.at(-1)!.field));
+  verifyPreservedFields(original.collectionFields, output.collectionFields, selectedRecords, 'entity collection');
+  const outputEntities = new Map(output.entities.map(entity => [entity.object.entityId, entity]));
+  for (const entity of original.entities) {
+    const replacements = selectedVectors.get(entity.object.entityId);
+    if (!replacements) continue;
+    const actual = outputEntities.get(entity.object.entityId);
+    if (!entity.transformLocation || !actual?.transformLocation) throw new SceneFormatError('Merge verification failed: a selected object lost its transform');
+    verifyTransformRecord(entity.fields, entity.transformLocation, actual.fields, actual.transformLocation, replacements);
+  }
 }
 
 export function resolveMerge(plan: MergePlan, resolutions: MergeResolutions): Uint8Array {
@@ -225,47 +388,50 @@ export function resolveMerge(plan: MergePlan, resolutions: MergeResolutions): Ui
   const envelope = state.sources[envelopeSource];
   const entitiesBySource = Object.fromEntries(validSources.map(source => [source,
     new Map(state.sources[source].entities.map(entity => [entity.object.entityId, entity]))])) as Record<MergeSource, Map<string, LocatedObject>>;
-  const selectedVectors = new Map<string, Map<TransformProperty, WireField>>();
-  const expectedChanges = new Map<string, { source: MergeSource; change: MergeChange }>();
+  const decorationsBySource = state.decorations ? Object.fromEntries(validSources.map(source => [source,
+    new Map(state.decorations![source].decorations.map(decoration => [decoration.decorationId, decoration]))])) as Record<MergeSource, Map<string, LocatedTrialDecoration>> : null;
+  const selectedEntityVectors = new Map<string, Map<TransformProperty, WireField>>();
+  const selectedDecorationVectors = new Map<string, Map<TransformProperty, WireField>>();
   for (const change of state.changes) {
     const source: MergeSource = change.source === 'conflict' ? ownedResolutions.get(change.id)!
       : change.source === 'both' ? 'local' : change.source;
-    const vector = entitiesBySource[source].get(change.entityId)!.transformLocation!.vectors[change.property];
-    const replacements = selectedVectors.get(change.entityId) ?? new Map<TransformProperty, WireField>();
-    replacements.set(change.property, vector);
-    selectedVectors.set(change.entityId, replacements);
-    expectedChanges.set(change.id, { source, change });
+    if (change.decorationId !== undefined) {
+      const vector = decorationsBySource![source].get(change.decorationId)!.transformLocation!.vectors[change.property];
+      const replacements = selectedDecorationVectors.get(change.decorationId) ?? new Map<TransformProperty, WireField>();
+      replacements.set(change.property, vector);
+      selectedDecorationVectors.set(change.decorationId, replacements);
+    } else {
+      const vector = entitiesBySource[source].get(change.entityId)!.transformLocation!.vectors[change.property];
+      const replacements = selectedEntityVectors.get(change.entityId) ?? new Map<TransformProperty, WireField>();
+      replacements.set(change.property, vector);
+      selectedEntityVectors.set(change.entityId, replacements);
+    }
   }
   const rewrites = envelope.entities.flatMap(entity => {
-    const replacements = selectedVectors.get(entity.object.entityId);
+    const replacements = selectedEntityVectors.get(entity.object.entityId);
     return replacements ? [{ path: entity.path, payload: replaceVectors(entity, replacements) }] : [];
   });
+  const decorationEnvelope = state.decorations?.[envelopeSource];
+  if (decorationEnvelope) {
+    for (const decoration of decorationEnvelope.decorations) {
+      const replacements = selectedDecorationVectors.get(decoration.decorationId);
+      if (replacements) rewrites.push({ path: decoration.path, payload: replaceDecorationVectors(decoration, replacements) });
+    }
+  }
   const payload = rewrites.length ? rewritePaths(envelope.rootFields, rewrites) : envelope.container.payload;
   const output = writeContainer(envelope.container, payload);
   const verified = parseGil(output);
-  const verifiedEntities = new Map(verified.entities.map(entity => [entity.object.entityId, entity]));
-  if (!bytesEqual(collectionStructure(envelope), collectionStructure(verified))) throw new SceneFormatError('Merge verification failed: object structure changed');
-  if (envelope.rootFields.length !== verified.rootFields.length) throw new SceneFormatError('Merge verification failed: the save section count changed');
-  for (const [index, field] of envelope.rootFields.entries()) {
-    const outputField = verified.rootFields[index];
-    if (!outputField || field.fieldNumber !== outputField.fieldNumber || field.wireType !== outputField.wireType
-      || (field.fieldNumber !== 5 && !bytesEqual(field.encoded, outputField.encoded))) {
-      throw new SceneFormatError('Merge verification failed: an unselected save section changed');
-    }
-  }
-  for (const { source, change } of expectedChanges.values()) {
-    const selectedVector = entitiesBySource[source].get(change.entityId)!.transformLocation!.vectors[change.property];
-    const outputVector = verifiedEntities.get(change.entityId)?.transformLocation?.vectors[change.property];
-    if (!outputVector || !bytesEqual(selectedVector.encoded, outputVector.encoded)) throw new SceneFormatError(`Merge verification failed for ${change.label}`);
-  }
-  for (const entity of envelope.entities) {
-    if (!entity.transformLocation) continue;
-    const outputEntity = verifiedEntities.get(entity.object.entityId)!;
-    for (const property of transformProperties) {
-      if (selectedVectors.get(entity.object.entityId)?.has(property)) continue;
-      if (!bytesEqual(entity.transformLocation.vectors[property].encoded, outputEntity.transformLocation!.vectors[property].encoded)) {
-        throw new SceneFormatError('Merge verification failed: an untouched transform changed');
-      }
+  if (!containerMetadataEqual(envelope, verified)) throw new SceneFormatError('Merge verification failed: container metadata changed');
+  const changedRoots = new Set<WireField>();
+  if (selectedEntityVectors.size && envelope.collection) changedRoots.add(envelope.collection);
+  if (selectedDecorationVectors.size && decorationEnvelope?.collection) changedRoots.add(decorationEnvelope.collection);
+  verifyPreservedFields(envelope.rootFields, verified.rootFields, changedRoots, 'save sections');
+  verifyEntityCollection(envelope, verified, selectedEntityVectors);
+  if (decorationEnvelope) {
+    const verifiedDecorations = locateDecorationTrialSource(verified);
+    verifyDecorationCollection(decorationEnvelope, verifiedDecorations, selectedDecorationVectors);
+    if (parentContextIssues(state.sources.base, [verified], state.decorations!.base.decorations, selectedDecorationVectors.keys()).length) {
+      throw new SceneFormatError('Merge verification failed: an edited decoration parent changed');
     }
   }
   return output;

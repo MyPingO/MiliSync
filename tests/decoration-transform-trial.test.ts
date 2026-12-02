@@ -363,14 +363,14 @@ test('conflict choices require explicit known data properties and cannot bypass 
   assert.deepEqual(resolveDecorationTransformTrial(plan, valid), base);
 });
 
-test('the default merge remains blocked and plan capabilities cannot cross APIs', () => {
+test('ordinary and trial merges produce identical bytes while plan capabilities cannot cross APIs', () => {
   const base = fixture();
   const local = fixture({ children: [{ position: { x: 7 } }] });
   const ordinary = planMerge(base, local, base);
-  assert.equal(ordinary.status, 'blocked');
-  assert.ok(ordinary.blockers.some(issue => issue.rootFields?.includes(27)));
-  assert.throws(() => resolveMerge(ordinary, {}), /unsupported changes/);
+  assert.equal(ordinary.status, 'ready');
+  assert.equal(ordinary.blockers.length, 0);
   const trial = planDecorationTransformTrial(base, local, base);
+  assert.deepEqual(resolveMerge(ordinary, {}), resolveDecorationTransformTrial(trial, {}));
   assert.throws(() => resolveDecorationTransformTrial(ordinary as unknown as Parameters<typeof resolveDecorationTransformTrial>[0], {}), /no longer available/);
   assert.throws(() => resolveMerge(trial as unknown as Parameters<typeof resolveMerge>[0], {}), /no longer available/);
 });

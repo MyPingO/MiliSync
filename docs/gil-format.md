@@ -1,6 +1,6 @@
 # GIL merge scope and evidence
 
-MiliSync 0.1 merges the position, rotation and scale of existing placed objects in supported GIL saves. It compares three complete files: an explicitly chosen common ancestor, your copy, and an incoming copy. It does not establish ancestry from the binary alone.
+MiliSync merges the position, rotation and scale of existing placed objects and the verified [parent-local decoration subset](decoration-merging.md) in supported GIL saves. It compares three complete files: an explicitly chosen common ancestor, your copy, and an incoming copy. It does not establish ancestry from the binary alone.
 
 The complete **vector** is the conflict unit. Moving an object in one copy and rotating it in another combines automatically. Different changes to the same position require a choice between the ancestor, your copy, and the incoming copy. The merger does not average values or independently combine coordinate axes.
 
@@ -33,7 +33,7 @@ The original format work used controlled owner exports and the [Protocol Buffers
 | Position / rotation / scale | Transform fields `1` / `2` / `3` |
 | Vector axes | Vector fields `1` / `2` / `3`, little-endian float32 |
 
-Only the established placed-object identity range `0x40400001..0x407fffff` is writable. Identities remain decimal strings/bigints. An absent axis inside an existing vector represents zero in the controlled evidence. An absent complete vector is unsupported.
+The entity adapter writes only the established placed-object identity range `0x40400001..0x407fffff`. The separate decoration adapter admits the narrower verified instance profile described in its [scope guide](decoration-merging.md). Identities remain decimal strings/bigints. An absent axis inside an existing vector represents zero in the controlled evidence. An absent complete vector is unsupported.
 
 The application limits a file to 64 MiB, a message to 100,000 wire fields, and nested legacy groups to 64. These are application limits, not claimed native editor limits. GIA and other container formats are outside this workflow.
 
@@ -51,14 +51,16 @@ All changes outside the supported vectors and the explicitly selected envelope b
 
 - Added or deleted objects, competing new IDs, changed entity order or collection structure.
 - Names, asset/prefab references, other components and unknown object/vector fields.
-- Changed registry entries, decoration records, terrain, scripts, graphs, variables and every root outside the envelope.
+- Changed registry entries, terrain, scripts, graphs, variables and every root outside the supported collections and envelope.
+- Decoration definitions, unsupported instance profiles, names, models, ownership, nonempty or missing field-12 metadata, additions/deletions and other structural decoration changes.
+- A change in either branch to the complete parent record of a numerically edited decoration, including parent framing-only changes.
 - Numeric-equivalent but byte-different transform representations, including simultaneous equal numeric edits encoded differently by the two copies.
 - Parent message framing changes that cannot be reproduced by copying the changed vectors and updating their required containing lengths.
 - Duplicate identities, ambiguous singular fields/components, incomplete changed transforms, nonfinite values, invalid wire data, framing, markers or versions.
 
 Unknown bytes that do not change are retained exactly. Protobuf field order, repeated fields, tags, unknown values, and noncanonical representations are preserved. Applying a merge copies each chosen complete vector's encoded bytes and rewrites only necessary containing lengths. No broad object reserialization or guessed reference remapping occurs.
 
-Comparison also reconstructs each changed entity collection from the ancestor and the declared vector edits, then requires byte-for-byte equality with that branch. This detects otherwise equivalent framing changes that a normalized structural comparison could conceal. Unchanged noncanonical lengths remain valid; unrelated normalization is blocked, while length updates required by an actual vector edit are admitted.
+Comparison also reconstructs each changed entity or decoration collection from the ancestor and the declared vector edits, then requires byte-for-byte equality with that branch. This detects otherwise equivalent framing changes that a normalized structural comparison could conceal. Unchanged noncanonical lengths remain valid; unrelated normalization is blocked, while length updates required by an actual vector edit are admitted.
 
 ## Public core API
 
@@ -73,11 +75,13 @@ resolveMerge(plan, resolutions): Uint8Array
 
 `MergePlan.status` is `ready`, `conflicts`, or `blocked`. A blocked plan cannot be exported. `resolutions` maps each conflict ID to `base`, `local`, or `incoming`. `save-envelope` is the single envelope conflict ID. Missing choices, unknown IDs, invalid sources and accessor/inherited choices are rejected.
 
+Entity conflicts retain `kind: 'transform'`; decoration conflicts use `kind: 'decoration-transform'` and a typed decoration target containing the child and parent context. Both branch comparisons retain `kind: 'transform'` for supported numeric edits. A decoration is not represented as an entity. The strict trial APIs are separate and not exported through the normal barrel.
+
 Plans own copies of their inputs. Internal source state is private to the returned plan object; changing its public summary cannot alter the authorized byte operations, remove blockers or substitute files. Serialized/cloned plans must be rebuilt from their three snapshots. Resolution reparses the output and verifies selected vector bytes, unchanged object structure, complete root order, all untouched sections, and untouched vectors before returning a new byte array. The desktop layer exports those bytes to a new file.
 
 ## Executed verification
 
-The implementation and independent-review fixes passed 19 focused Node tests, including an optional external native-fixture check enabled for local development. The tests cover independent object/vector changes, competing vector edits, identical edits, coherent envelope selection, unsupported changes, input mutation and plan tampering, malformed framing, duplicate IDs, hostile field/group counts, noncanonical opaque bytes, 64-bit values, equal numeric edits with differing encodings, and unaccounted containing-length changes.
+The original entity implementation and independent-review fixes passed 19 focused Node tests, including an optional external native-fixture check enabled for local development. The tests cover independent object/vector changes, competing vector edits, identical edits, coherent envelope selection, unsupported changes, input mutation and plan tampering, malformed framing, duplicate IDs, hostile field/group counts, noncanonical opaque bytes, 64-bit values, equal numeric edits with differing encodings, and unaccounted containing-length changes. The current mixed entity/decoration checks and complete-suite result are recorded in [validation.md](validation.md).
 
 The tracked fixtures under `tests/fixtures/` are **artificial native-format test data** generated by `gil-fixtures.ts`. Their hashes are in `manifest.json`. They contain no native save content and are not intended for official-editor import.
 

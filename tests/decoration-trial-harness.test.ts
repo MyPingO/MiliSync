@@ -8,7 +8,8 @@ import test from 'node:test';
 import { createDecorationTrialCases } from '../scripts/verify-decoration-trial.ts';
 import { parseDecorationTrialSource } from '../src/core/decoration-trial-source.ts';
 import { maximumGilBytes } from '../src/core/gil.ts';
-import { concatenateBytes, encodeBytesField, encodeFloat32Field, encodeUnsignedField, encodeUnsignedVarint } from '../src/core/vendor/binary/wire.ts';
+import { readContainer, writeContainer } from '../src/core/vendor/binary/container.ts';
+import { concatenateBytes, encodeBytesField, encodeFloat32Field, encodeUnsignedField, encodeUnsignedVarint, parseWireMessage } from '../src/core/vendor/binary/wire.ts';
 import { syntheticContainer } from './fixtures/gil-fixtures.ts';
 
 const entityIdentity = 0x40400001n;
@@ -68,7 +69,15 @@ test('trial harness constructs three vector edits, proves preservation and exerc
   assert.equal(cases.report.selectedDecorations, 1);
   assert.equal(cases.report.unresolvedConflictRefusals, 1);
   assert.equal(cases.report.explicitConflictChoicesVerified, 3);
-  assert.ok(cases.report.defaultMergeBlockers > 0);
+  assert.equal(cases.report.schemaVersion, 2);
+  assert.equal('defaultMergeBlockers' in cases.report, false);
+  assert.equal(cases.report.ordinaryMerge.mergeChecks, 'passed');
+  assert.equal(cases.report.ordinaryMerge.mergedWholeVectors, 3);
+  assert.equal(cases.report.ordinaryMerge.byteIdenticalToTrial, true);
+  assert.equal(cases.report.ordinaryMerge.unresolvedConflictRefusals, 1);
+  assert.equal(cases.report.ordinaryMerge.explicitConflictChoicesVerified, 3);
+  assert.ok(cases.report.ordinaryMerge.opaqueRootBlockers > 0);
+  assert.ok(cases.report.ordinaryMerge.ineligibleRecordBlockers > 0);
   assert.ok(cases.report.opaqueRootBlockers > 0);
   assert.ok(cases.report.ineligibleRecordBlockers > 0);
   assert.equal(cases.report.definitionDecorationsPreserved, 1);
@@ -78,6 +87,20 @@ test('trial harness constructs three vector edits, proves preservation and exerc
   assert.equal(cases.report.readOnly, true);
   input.fill(0);
   assert.deepEqual(cases.base, original);
+});
+
+test('the opaque refusal check does not mistake selectable save metadata for an unsupported root', () => {
+  const container = readContainer(fixture());
+  const rootFields = parseWireMessage(container.payload).filter(field => field.fieldNumber !== 100);
+  const input = writeContainer(container, concatenateBytes([
+    ...rootFields.map(field => field.encoded),
+    encodeBytesField(40, Uint8Array.from([9, 11, 13])),
+    encodeBytesField(46, Uint8Array.from([17, 19, 23])),
+  ]));
+  const cases = createDecorationTrialCases(input);
+  assert.equal(cases.report.ordinaryMerge.byteIdenticalToTrial, true);
+  assert.ok(cases.report.opaqueRootBlockers > 0);
+  assert.ok(cases.report.ordinaryMerge.opaqueRootBlockers > 0);
 });
 
 test('an explicit second target retains the first child and never enters the public receipt', () => {
@@ -120,6 +143,9 @@ test('CLI is read-only and prints only its aggregate receipt', () => {
     assert.equal(report.mergeChecks, 'passed');
     assert.equal(report.nativeImport, 'not performed');
     assert.equal(report.mergedWholeVectors, 3);
+    assert.equal(report.schemaVersion, 2);
+    assert.equal(report.ordinaryMerge.mergeChecks, 'passed');
+    assert.equal(report.ordinaryMerge.byteIdenticalToTrial, true);
     assert.ok(!result.stdout.includes(sourcePath));
     assert.ok(!result.stdout.includes('Artificial'));
     assert.ok(!result.stdout.includes(firstDecorationIdentity.toString()));

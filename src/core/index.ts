@@ -8,5 +8,6 @@ export type {
 } from './resource-index.ts';
 export type {
   Vector3, TransformProperty, MergeSource, GilEntitySummary, GilSummary, GilChange, MergeIssue,
-  GilComparison, MergeChange, TransformConflict, MetadataConflict, MergeConflict, MergeResolutions, MergePlan,
+  EntityTransformTarget, DecorationTransformTarget, TransformTarget, EntityMergeChange, DecorationMergeChange,
+  GilComparison, MergeChange, TransformConflict, DecorationTransformConflict, MetadataConflict, MergeConflict, MergeResolutions, MergePlan,
 } from './types.ts';

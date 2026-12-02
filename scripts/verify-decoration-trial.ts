@@ -5,8 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { parseDecorationTrialSource } from '../src/core/decoration-trial-source.ts';
 import type { LocatedTrialDecoration, ParsedDecorationTrialSource } from '../src/core/decoration-trial-source.ts';
 import { planDecorationTransformTrial, resolveDecorationTransformTrial } from '../src/core/decoration-transform-trial.ts';
-import { maximumGilBytes, transformProperties } from '../src/core/gil.ts';
-import { planMerge } from '../src/core/merge.ts';
+import { maximumGilBytes, metadataRootFields, transformProperties } from '../src/core/gil.ts';
+import { planMerge, resolveMerge } from '../src/core/merge.ts';
 import type { MergeSource, TransformProperty } from '../src/core/types.ts';
 import { readContainer, writeContainer } from '../src/core/vendor/binary/container.ts';
 import { sha256Fingerprint } from '../src/core/vendor/binary/fingerprint.ts';
@@ -140,6 +140,21 @@ function verifyConflicts(base: Uint8Array, local: Uint8Array, conflicting: Uint8
   return 3;
 }
 
+function verifyOrdinaryConflicts(base: Uint8Array, local: Uint8Array, conflicting: Uint8Array): number {
+  const plan = planMerge(base, local, conflicting);
+  assert.equal(plan.status, 'conflicts', 'The ordinary merger must expose conflicting decoration vectors.');
+  assert.equal(plan.conflicts.length, 1, 'The ordinary position merge requires exactly one conflict.');
+  assert.equal(plan.blockers.length, 0, 'The eligible ordinary conflict unexpectedly has blockers.');
+  assert.throws(() => resolveMerge(plan, {}), 'An unresolved ordinary vector conflict was exported.');
+  const conflict = plan.conflicts[0]!;
+  const choices: Record<MergeSource, Uint8Array> = { base, local, incoming: conflicting };
+  for (const choice of ['base', 'local', 'incoming'] as const) {
+    const output = resolveMerge(plan, { [conflict.id]: choice });
+    assert.ok(bytesEqual(output, choices[choice]), 'The ordinary conflict choice did not retain the chosen raw source vector.');
+  }
+  return 3;
+}
+
 function assertTrialBlocked(base: Uint8Array, local: Uint8Array, incoming: Uint8Array, context: string): number {
   const plan = planDecorationTransformTrial(base, local, incoming);
   assert.equal(plan.status, 'blocked', context);
@@ -148,9 +163,17 @@ function assertTrialBlocked(base: Uint8Array, local: Uint8Array, incoming: Uint8
   return plan.blockers.length;
 }
 
+function assertOrdinaryBlocked(base: Uint8Array, local: Uint8Array, incoming: Uint8Array, context: string): number {
+  const plan = planMerge(base, local, incoming);
+  assert.equal(plan.status, 'blocked', context);
+  assert.ok(plan.blockers.length > 0, 'A blocked ordinary merge requires a visible blocker.');
+  assert.throws(() => resolveMerge(plan, {}), 'A blocked ordinary merge was exported.');
+  return plan.blockers.length;
+}
+
 function makeOpaqueBranch(source: ParsedDecorationTrialSource): Uint8Array {
   const opaqueRoot = source.rootFields.find(field => field.wireType === 2 && field.value.length > 0
-    && ![4, 5, 6, 15, 27].includes(field.fieldNumber));
+    && ![4, 5, 6, 15, 27, ...metadataRootFields].includes(field.fieldNumber));
   if (!opaqueRoot) return writeContainer(source.container,
     concatenateBytes([...source.rootFields.map(field => field.encoded), encodeBytesField(100, Uint8Array.from([1]))]));
   const payload = opaqueRoot.value.slice();
@@ -171,12 +194,14 @@ function makeIneligibleBranch(incoming: Uint8Array, collectionRecordIndex: numbe
   ], payload: recordPayload }]));
 }
 
-function defaultMergeBlockers(base: Uint8Array, local: Uint8Array, incoming: Uint8Array): number {
+function verifyOrdinaryMerge(base: Uint8Array, local: Uint8Array, incoming: Uint8Array, trialOutput: Uint8Array): number {
   const plan = planMerge(base, local, incoming);
-  assert.equal(plan.status, 'blocked', 'The default merge workflow must still block root-27 changes.');
-  assert.ok(plan.blockers.some(blocker => blocker.code === 'opaque-root' && blocker.rootFields?.includes(27)),
-    'The default workflow did not expose the unsupported decoration section.');
-  return plan.blockers.length;
+  assert.equal(plan.status, 'ready', 'The ordinary merger rejected independent eligible decoration transforms.');
+  assert.equal(plan.changes.length, 3, 'The ordinary merger must select exactly three complete vectors.');
+  assert.equal(plan.conflicts.length, 0, 'The ordinary independent vector edits unexpectedly conflicted.');
+  assert.equal(plan.blockers.length, 0, 'The eligible ordinary merge unexpectedly has blockers.');
+  assert.ok(bytesEqual(resolveMerge(plan, {}), trialOutput), 'The ordinary output differs from the strictly verified trial output.');
+  return plan.changes.length;
 }
 
 function transformed(source: ObjectTransform, patch: ObjectTransformPatch): ObjectTransform {
@@ -212,11 +237,18 @@ export function createDecorationTrialCases(inputBytes: Uint8Array, decorationIde
     assert.ok(bytesEqual(mergedVectors[property], (property === 'position' ? localVectors : incomingVectors)[property]),
       'The merged vector does not exactly match its selected branch encoding.');
   }
-  const defaultBlockers = defaultMergeBlockers(base, local, incoming);
-  const conflictChoices = verifyConflicts(base, local, makeBranch(source, selected, edits.conflict));
-  const opaqueBlockers = assertTrialBlocked(base, local, makeOpaqueBranch(source), 'An opaque-root change must block the trial.');
-  const ineligibleBlockers = assertTrialBlocked(base, local, makeIneligibleBranch(incoming, collectionRecordIndex),
+  const ordinaryMergedWholeVectors = verifyOrdinaryMerge(base, local, incoming, merged);
+  const conflicting = makeBranch(source, selected, edits.conflict);
+  const conflictChoices = verifyConflicts(base, local, conflicting);
+  const ordinaryConflictChoices = verifyOrdinaryConflicts(base, local, conflicting);
+  const opaque = makeOpaqueBranch(source);
+  const opaqueBlockers = assertTrialBlocked(base, local, opaque, 'An opaque-root change must block the trial.');
+  const ordinaryOpaqueBlockers = assertOrdinaryBlocked(base, local, opaque, 'An opaque-root change must block the ordinary merger.');
+  const ineligible = makeIneligibleBranch(incoming, collectionRecordIndex);
+  const ineligibleBlockers = assertTrialBlocked(base, local, ineligible,
     'A transformed record that loses eligibility must block the trial.');
+  const ordinaryIneligibleBlockers = assertOrdinaryBlocked(base, local, ineligible,
+    'A transformed record that loses eligibility must block the ordinary merger.');
   assert.equal(sha256Fingerprint(base), inputFingerprint, 'The owned baseline changed during trial construction.');
   assert.equal(sha256Fingerprint(inputBytes), inputFingerprint, 'The caller input changed during trial construction.');
   const target: TrialTarget = { decorationId: selected.decorationId, parentEntityId: selected.parentEntityId,
@@ -225,7 +257,7 @@ export function createDecorationTrialCases(inputBytes: Uint8Array, decorationIde
     incomingTransform: transformed(selected.transform!, edits.incoming), mergedTransform: transformed(selected.transform!, edits.combined) };
   const fingerprint = (bytes: Uint8Array) => ({ byteLength: bytes.byteLength, sha256: sha256Fingerprint(bytes) });
   const report = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     readOnly: true,
     nativeImport: 'not performed',
     mergeChecks: 'passed',
@@ -238,9 +270,17 @@ export function createDecorationTrialCases(inputBytes: Uint8Array, decorationIde
     mergedWholeVectors: result.mergedWholeVectors,
     unresolvedConflictRefusals: 1,
     explicitConflictChoicesVerified: conflictChoices,
-    defaultMergeBlockers: defaultBlockers,
     opaqueRootBlockers: opaqueBlockers,
     ineligibleRecordBlockers: ineligibleBlockers,
+    ordinaryMerge: {
+      mergeChecks: 'passed',
+      mergedWholeVectors: ordinaryMergedWholeVectors,
+      byteIdenticalToTrial: true,
+      unresolvedConflictRefusals: 1,
+      explicitConflictChoicesVerified: ordinaryConflictChoices,
+      opaqueRootBlockers: ordinaryOpaqueBlockers,
+      ineligibleRecordBlockers: ordinaryIneligibleBlockers,
+    },
     sources: { base: fingerprint(base), local: fingerprint(local), incoming: fingerprint(incoming), merged: fingerprint(merged) },
   };
   return { base, local, incoming, merged, target, report };
