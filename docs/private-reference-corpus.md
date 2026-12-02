@@ -27,7 +27,9 @@ When using GitHub tools instead of a local checkout, begin with the private READ
 
 The private repository also retains the [controlled decoration-transform test package](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/develop/references/milisync/trials/decoration-transform-2026-12-02). Its README and manifest identify the public implementation commit, the retained native baseline, exact generated file hashes, private target details and expected owner checks. The ZIP contains the single merged import file, instructions, and the ancestor/local/incoming inputs for later verification.
 
-This package is generated test evidence, separate from the ten original corpus files. The merged file is 23,278 bytes with SHA-256 `02f07916a3b6d88eaf2cd13bf9c3fc89dedc48ef54a58c7d78a8627dc5870f90`. Native import and re-export are pending. Retrieve and verify this package before requesting the same inputs again; retain any returned native export as new evidence rather than replacing the originals. See the [public trial scope and verifier](decoration-transform-trial.md).
+This package is generated test evidence, separate from the ten original corpus files. The merged file is 23,278 bytes with SHA-256 `02f07916a3b6d88eaf2cd13bf9c3fc89dedc48ef54a58c7d78a8627dc5870f90`. The owner-returned 23,323-byte native export has SHA-256 `0e437b8c759ff447082a8005fc1c231e2b4f26707cfa0bb956f2681ab63c3036`; it and the original inspector screenshot are retained separately under that folder's `native-return/` directory. The manifest records exact hashes and the narrowly verified result. The original ZIP and branch inputs remain immutable.
+
+Retrieve and verify this evidence before requesting the same files again. The controlled import/displayed-transform and re-export check passed; broader compatibility and desktop integration remain separate. See the [public trial scope and verifier](decoration-transform-trial.md) and [aggregate native receipt](../validation/native-editor/decoration-merge-reexport.json).
 
 ## Public/private boundary
 

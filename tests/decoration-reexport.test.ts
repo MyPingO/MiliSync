@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { linkSync, mkdtempSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -273,4 +274,61 @@ test('CLI rejects oversized and nonregular inputs without exposing input paths o
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+const nativeDecorationInputPath = process.env.MILISYNC_DECORATION_MERGE_INPUT;
+const nativeDecorationReturnedPath = process.env.MILISYNC_DECORATION_MERGE_REEXPORT;
+
+test('retained official-editor decoration re-export reproduces the public binary receipt', {
+  skip: !nativeDecorationInputPath && !nativeDecorationReturnedPath
+    ? 'Set both decoration re-export paths to verify the privately retained pair.' : false,
+}, () => {
+  assert.ok(nativeDecorationInputPath && nativeDecorationReturnedPath,
+    'Both MILISYNC_DECORATION_MERGE_INPUT and MILISYNC_DECORATION_MERGE_REEXPORT must be provided.');
+  const expectedBytes = new Uint8Array(readFileSync(nativeDecorationInputPath));
+  const returnedBytes = new Uint8Array(readFileSync(nativeDecorationReturnedPath));
+  assert.equal(expectedBytes.byteLength, 23278);
+  assert.equal(returnedBytes.byteLength, 23323);
+  assert.equal(createHash('sha256').update(expectedBytes).digest('hex'),
+    '02f07916a3b6d88eaf2cd13bf9c3fc89dedc48ef54a58c7d78a8627dc5870f90');
+  assert.equal(createHash('sha256').update(returnedBytes).digest('hex'),
+    '0e437b8c759ff447082a8005fc1c231e2b4f26707cfa0bb956f2681ab63c3036');
+  const receipt = JSON.parse(readFileSync(new URL('../validation/native-editor/decoration-merge-reexport.json', import.meta.url), 'utf8'));
+  const report = compareDecorationReexport(expectedBytes, returnedBytes);
+  assert.deepEqual(report, receipt.binaryComparison);
+  assert.equal(report.preservationCheckPassed, true);
+  assert.equal(report.entireFileByteIdentical, false);
+  assert.equal(report.byteLengthDifference, 45);
+  assert.equal(report.decorationCollection.expectedInstances, 2);
+  assert.equal(report.decorationCollection.returnedInstances, 2);
+  assert.equal(report.decorationCollection.expectedDefinitions, 0);
+  assert.equal(report.decorationCollection.returnedDefinitions, 0);
+  assert.equal(report.decorationCollection.byteIdentical, true);
+  assert.equal(report.decorationCollection.allRecordsByteIdentical, true);
+  assert.equal(report.decorationCollection.identitySetUnchanged, true);
+  assert.equal(report.decorationCollection.identityOrderUnchanged, true);
+  assert.equal(report.transforms.completeMatchedPairs, 2);
+  assert.equal(report.transforms.allCompleteVectorsByteIdentical, true);
+  for (const vector of Object.values(report.transforms.vectors)) {
+    assert.equal(vector.byteIdenticalPairs, 2);
+    assert.equal(vector.changedPairs, 0);
+  }
+  assert.equal(report.ownership.allFieldsByteIdentical, true);
+  assert.equal(report.entityCollection.byteIdentical, true);
+  assert.equal(report.prefabCollection.unchanged, true);
+  assert.equal(report.roots.expectedCount, 45);
+  assert.equal(report.roots.returnedCount, 45);
+  assert.equal(report.roots.byteIdenticalCount, 40);
+  assert.equal(report.roots.layoutUnchanged, true);
+  assert.deepEqual(report.roots.changedRootFields, [1, 2, 29, 40, 46]);
+  assert.deepEqual(report.container.changedHeaderWordOffsets, [0, 16]);
+  assert.equal(report.container.nonLengthHeaderUnchanged, true);
+  assert.equal(report.container.footerByteIdentical, true);
+  assert.deepEqual(report.mergeAuthorization, { granted: false, rootRewritesWhitelisted: false });
+  assert.equal(report.nativeAcceptance.status, 'pending-owner-confirmation');
+  const comparison = compareGil(expectedBytes, returnedBytes);
+  const blockedRootFields = [...new Set(comparison.blockers.filter(blocker => blocker.code === 'opaque-root')
+    .flatMap(blocker => blocker.rootFields ?? []))];
+  assert.deepEqual(blockedRootFields, [1, 2, 29]);
+  assert.ok(comparison.changes.some(change => change.kind === 'metadata'));
 });

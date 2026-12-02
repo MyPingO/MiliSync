@@ -293,7 +293,7 @@ export function planDecorationTransformTrial(baseBytes: Uint8Array, localBytes: 
     warnings: [
       'This developer trial merges stored parent-local transforms on eligible existing GIL decoration instances only.',
       'All parents, definitions, references, metadata and unknown bytes must remain unchanged.',
-      'Native-editor import and re-export validation for this merge path is pending; use a disposable native-editor copy.',
+      'This trial output has not been validated in the native editor; use a disposable native-editor copy.',
     ],
     status: blockers.length ? 'blocked' : conflicts.length ? 'conflicts' : 'ready',
   };

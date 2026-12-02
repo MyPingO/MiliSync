@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "verifiedDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "case": "Controlled existing-decoration position, rotation and scale merge",
+  "implementation": {
+    "repository": "MyPingO/MiliSync",
+    "branch": "develop",
+    "commit": "7fc9057d97324c0945c11b43895364fc32e46972",
+    "preImportReceipt": "validation/decoration-trial/2026-12-02.json",
+    "verifier": "scripts/verify-decoration-reexport.ts",
+    "verifierSha256": "a7a0f109328f243760311b3cb8cf179b1c8aa7ea187211691d464468ec1c4e28"
+  },
+  "nativeEvidence": {
+    "status": "passed for this controlled import and transform-preservation case",
+    "ownerReturnedNativeExport": true,
+    "ownerProvidedInspectorScreenshot": true,
+    "screenshotSha256": "612fca667633aae51d248129ac612b46e5a63b9c2e41c52fab13b33385459c1b",
+    "matchingDisplayedTransformComponents": 9,
+    "expectedDisplayedParentChildCount": 2,
+    "displayedParentChildCountMatched": true,
+    "visualScope": "Selected-decoration inspector values and parent child count. The screenshot is a crop, not a whole-scene visual review.",
+    "explicitVerbalAppearanceConfirmation": false,
+    "wholeSceneAppearanceVerified": false,
+    "editorVersion": null,
+    "exactStoredTransforms": "All six vectors across both decoration records remain byte-identical to the merged trial output."
+  },
+  "binaryComparison": {
+    "schemaVersion": 1,
+    "expected": {
+      "byteLength": 23278,
+      "sha256": "02f07916a3b6d88eaf2cd13bf9c3fc89dedc48ef54a58c7d78a8627dc5870f90",
+      "decorationCount": 2
+    },
+    "returned": {
+      "byteLength": 23323,
+      "sha256": "0e437b8c759ff447082a8005fc1c231e2b4f26707cfa0bb956f2681ab63c3036",
+      "decorationCount": 2
+    },
+    "byteLengthDifference": 45,
+    "entireFileByteIdentical": false,
+    "container": {
+      "changedHeaderWordOffsets": [
+        0,
+        16
+      ],
+      "nonLengthHeaderUnchanged": true,
+      "footerByteIdentical": true,
+      "expectedLosslessRoundTrip": true,
+      "returnedLosslessRoundTrip": true
+    },
+    "roots": {
+      "expectedCount": 45,
+      "returnedCount": 45,
+      "layoutUnchanged": true,
+      "byteIdenticalCount": 40,
+      "changedRootFields": [
+        1,
+        2,
+        29,
+        40,
+        46
+      ],
+      "changedOccurrences": [
+        {
+          "ordinal": 0,
+          "expected": {
+            "fieldNumber": 1,
+            "wireType": 0,
+            "byteLength": 6,
+            "sha256": "928241412e07477f4822a3fc98b216cd09eef59942ffcf811e589b78c5eccadf"
+          },
+          "returned": {
+            "fieldNumber": 1,
+            "wireType": 0,
+            "byteLength": 6,
+            "sha256": "fe1377222e5b88870598ec65e715df4d107fa03d0b9ddab9761cd009b6e827cd"
+          }
+        },
+        {
+          "ordinal": 1,
+          "expected": {
+            "fieldNumber": 2,
+            "wireType": 2,
+            "byteLength": 10,
+            "sha256": "e1f2f7bb7714dc079fa5de2651d6d4ffd1b936642e32f0e85a9afd4f2db00de7"
+          },
+          "returned": {
+            "fieldNumber": 2,
+            "wireType": 2,
+            "byteLength": 33,
+            "sha256": "be0fefe8829949ff6e5c2defd931a0e6a7726473bbc2791fa56e2d0fe90f2191"
+          }
+        },
+        {
+          "ordinal": 24,
+          "expected": {
+            "fieldNumber": 29,
+            "wireType": 2,
+            "byteLength": 58,
+            "sha256": "d675bfd0959dd656fd82144bc7ffa7845ebc887ac6c2040d37ce54b0adb5482d"
+          },
+          "returned": {
+            "fieldNumber": 29,
+            "wireType": 2,
+            "byteLength": 58,
+            "sha256": "39262dcc0511466545b479dd4673881c446105a1d80f11c3eecdb6443ec7053d"
+          }
+        },
+        {
+          "ordinal": 34,
+          "expected": {
+            "fieldNumber": 40,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "8f9ea460fefec84de10ae322a21872d9aa682d783a0ff98963f0ae243878d5c3"
+          },
+          "returned": {
+            "fieldNumber": 40,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "71c1e07b92df36bfb50203f1447f548bf63de7706d5a63aa7b9cb00d7bfacdc7"
+          }
+        },
+        {
+          "ordinal": 39,
+          "expected": {
+            "fieldNumber": 46,
+            "wireType": 2,
+            "byteLength": 47,
+            "sha256": "1a5757a37c525c76491a5bf3c1be85fd5edbb264870fccdac4eb5a17ccc9b190"
+          },
+          "returned": {
+            "fieldNumber": 46,
+            "wireType": 2,
+            "byteLength": 69,
+            "sha256": "ceb8c1e85118255710a643c89e2121b2fd0470bf63969fb3515427028ee4ef03"
+          }
+        }
+      ],
+      "omittedChangedOccurrenceCount": 0
+    },
+    "decorationCollection": {
+      "expectedCollectionCount": 1,
+      "returnedCollectionCount": 1,
+      "expected": {
+        "fieldNumber": 27,
+        "wireType": 2,
+        "byteLength": 296,
+        "sha256": "378976e122bc79299d3ab6c4c678d0a1013aca823fde3bfbc509ff1cb9bf84a7"
+      },
+      "returned": {
+        "fieldNumber": 27,
+        "wireType": 2,
+        "byteLength": 296,
+        "sha256": "378976e122bc79299d3ab6c4c678d0a1013aca823fde3bfbc509ff1cb9bf84a7"
+      },
+      "byteIdentical": true,
+      "identitySetUnchanged": true,
+      "identityOrderUnchanged": true,
+      "expectedDefinitions": 0,
+      "returnedDefinitions": 0,
+      "expectedInstances": 2,
+      "returnedInstances": 2,
+      "expectedUnknownEntries": 0,
+      "returnedUnknownEntries": 0,
+      "expectedInvalidIdentities": 0,
+      "returnedInvalidIdentities": 0,
+      "expectedDuplicateIdentities": 0,
+      "returnedDuplicateIdentities": 0,
+      "expectedInvalidKnownRecords": 0,
+      "returnedInvalidKnownRecords": 0,
+      "matchedIdentityCount": 2,
+      "missingIdentityCount": 0,
+      "addedIdentityCount": 0,
+      "ambiguousIdentityCount": 0,
+      "byteIdenticalRecordCount": 2,
+      "allRecordsByteIdentical": true,
+      "reorderedRecordCount": 0,
+      "changedExpectedRecords": {
+        "ordinals": [],
+        "omittedCount": 0
+      },
+      "changedReturnedRecords": {
+        "ordinals": [],
+        "omittedCount": 0
+      }
+    },
+    "transforms": {
+      "expectedCompleteCount": 2,
+      "returnedCompleteCount": 2,
+      "expectedAbsentCount": 0,
+      "returnedAbsentCount": 0,
+      "expectedInvalidCount": 0,
+      "returnedInvalidCount": 0,
+      "completeMatchedPairs": 2,
+      "byteIdenticalCompletePairs": 2,
+      "allCompleteVectorsByteIdentical": true,
+      "vectors": {
+        "position": {
+          "comparablePairs": 2,
+          "byteIdenticalPairs": 2,
+          "changedPairs": 0
+        },
+        "rotation": {
+          "comparablePairs": 2,
+          "byteIdenticalPairs": 2,
+          "changedPairs": 0
+        },
+        "scale": {
+          "comparablePairs": 2,
+          "byteIdenticalPairs": 2,
+          "changedPairs": 0
+        }
+      }
+    },
+    "ownership": {
+      "scope": "Child ownership payloads at component 4/type 40/field 50; owner collections are compared separately.",
+      "expectedPresentCount": 2,
+      "returnedPresentCount": 2,
+      "expectedAbsentCount": 0,
+      "returnedAbsentCount": 0,
+      "expectedInvalidCount": 0,
+      "returnedInvalidCount": 0,
+      "presentMatchedPairs": 2,
+      "byteIdenticalPresentPairs": 2,
+      "changedPresentPairs": 0,
+      "absentOnBothPairs": 0,
+      "allFieldsByteIdentical": true
+    },
+    "entityCollection": {
+      "expectedCollectionCount": 1,
+      "returnedCollectionCount": 1,
+      "expected": {
+        "fieldNumber": 5,
+        "wireType": 2,
+        "byteLength": 3842,
+        "sha256": "a365ba8fcd2f455e44c78960828f07fb0bc892f3f63a76afce21d6a033cffa20"
+      },
+      "returned": {
+        "fieldNumber": 5,
+        "wireType": 2,
+        "byteLength": 3842,
+        "sha256": "a365ba8fcd2f455e44c78960828f07fb0bc892f3f63a76afce21d6a033cffa20"
+      },
+      "byteIdentical": true
+    },
+    "prefabCollection": {
+      "expectedCollectionCount": 1,
+      "returnedCollectionCount": 1,
+      "expected": {
+        "fieldNumber": 4,
+        "wireType": 2,
+        "byteLength": 1244,
+        "sha256": "1bd99d718df4949dcd48d0b43756d06272500648295cab90df4b01171bc7e30a"
+      },
+      "returned": {
+        "fieldNumber": 4,
+        "wireType": 2,
+        "byteLength": 1244,
+        "sha256": "1bd99d718df4949dcd48d0b43756d06272500648295cab90df4b01171bc7e30a"
+      },
+      "absentOnBoth": false,
+      "unchanged": true
+    },
+    "mergeAuthorization": {
+      "granted": false,
+      "rootRewritesWhitelisted": false
+    },
+    "preservationCheckPassed": true,
+    "nativeAcceptance": {
+      "status": "pending-owner-confirmation",
+      "requiredConfirmation": "Official-editor import and visual inspection of the intended result must be confirmed separately."
+    }
+  },
+  "coreCompatibility": {
+    "expectedEntityCount": 12,
+    "returnedEntityCount": 12,
+    "entityIdentityOrderUnchanged": true,
+    "allEntityRecordsByteIdentical": true,
+    "registryByteIdentical": true,
+    "registryEntryCount": 44,
+    "ordinaryMerge": {
+      "status": "blocked",
+      "blockers": [
+        {
+          "code": "opaque-root",
+          "rootFields": [
+            1
+          ]
+        },
+        {
+          "code": "opaque-root",
+          "rootFields": [
+            2
+          ]
+        },
+        {
+          "code": "opaque-root",
+          "rootFields": [
+            29
+          ]
+        }
+      ]
+    },
+    "decorationTrial": {
+      "status": "blocked",
+      "blockers": [
+        {
+          "code": "immutable-root",
+          "rootFields": [
+            1
+          ]
+        },
+        {
+          "code": "immutable-root",
+          "rootFields": [
+            2
+          ]
+        },
+        {
+          "code": "immutable-root",
+          "rootFields": [
+            29
+          ]
+        },
+        {
+          "code": "immutable-root",
+          "rootFields": [
+            40
+          ]
+        },
+        {
+          "code": "immutable-root",
+          "rootFields": [
+            46
+          ]
+        }
+      ]
+    },
+    "rootRewritesWhitelisted": false
+  },
+  "independentReview": {
+    "implementation": "Separate Python container and wire parser, without production merger, index, locator or verifier imports",
+    "agreesWithProductionVerifier": true,
+    "reciprocalEntityMembershipsPreserved": true,
+    "prefabRecordCount": 2,
+    "checkedDecorationRecordCount": 2
+  },
+  "scope": {
+    "ordinaryDesktopDecorationMergeEnabled": false,
+    "opaqueRootRewritesWhitelisted": false,
+    "generalDecorationCompatibilityEstablished": false,
+    "prefabDefinitionEditingEstablished": false,
+    "inheritedInstanceMappingEstablished": false,
+    "creationDeletionOrIdentityRemappingEstablished": false,
+    "repeatedNativeRoundTripsEstablished": false,
+    "updaterReleaseGatesChanged": false
+  },
+  "interpretation": [
+    "The owner-returned save and matching inspector screenshot close the import/displayed-transform preservation check for this one controlled case.",
+    "The standalone binary verifier always leaves nativeAcceptance pending owner confirmation; this outer receipt records the separate supplied evidence without changing that generic verifier result.",
+    "The editor rewrote roots 1, 2, 29, 40 and 46. Both merge paths still reject incompatible inputs against the pre-import output.",
+    "Use an exact shared copy of a chosen post-import baseline for another controlled editing round, while retaining all original trial inputs and normal blockers."
+  ],
+  "privacy": "Game binaries and the original inspector screenshot are retained only in the private reference repository; this receipt contains counts, hashes and schema field numbers.",
+  "automatedValidation": {
+    "completeNodeSuite": {
+      "passed": 114,
+      "failed": 0,
+      "skipped": 1,
+      "skippedCase": "historical torch re-export pair not configured"
+    },
+    "decorationVerifierTests": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "retainedNativePair": "passed"
+    },
+    "retainedNativeTorchFixtures": "passed",
+    "typecheck": "passed",
+    "productionFrontendBuild": "passed",
+    "regressionTest": "tests/decoration-reexport.test.ts",
+    "regressionTestSha256": "9f7fa7ecedfe73f705b3f5c7b7c883c1560ef0ae445520ef259248a3b5da2129",
+    "storage": {
+      "status": "unchanged, prior 33-test result retained; not rerun",
+      "gitTree": "21db73fe0d94fcc2a3f82e102d6923109e8dae0b"
+    },
+    "ordinaryMergeAdmissionChanged": false,
+    "trialWarningScope": "Each newly generated output remains unvalidated until its own native evidence is supplied; this wording does not change merge behavior."
+  }
+}

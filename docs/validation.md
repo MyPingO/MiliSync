@@ -1,12 +1,22 @@
 # Validation checkpoint
 
-## Isolated decoration-transform trial — December 2, 2026
+## Controlled decoration native return — December 2, 2026
+
+The owner returned the native export from the isolated decoration trial and a cropped inspector screenshot. The entire root-27 collection, both decoration records, all six stored vectors and both child ownership payloads are byte-identical to the merged output. All 12 entities, both prefab records and the complete registry also remain exact. All nine displayed transform components match after display rounding, and the parent shows the expected two children. This closes the controlled import/displayed-transform preservation check. The crop does not establish whole-scene appearance; the editor version and explicit verbal appearance confirmation were not supplied.
+
+The production verifier and a separate Python container/wire reader agree. Forty of 45 root occurrences remain exact; roots 1, 2, 29, 40 and 46 changed. The returned file grew from 23,278 to 23,323 bytes, with only the two length words changed in its header. Both merge paths retain their unsupported-root blockers. See the [native receipt](../validation/native-editor/decoration-merge-reexport.json) and [scope and reproduction instructions](decoration-transform-trial.md#native-return-result--december-2-2026).
+
+The configured native-pair regression passed all ten verifier tests. The complete Node suite passed 114 tests with one optional historical torch re-export-pair check not configured; the original native torch-fixture test and new decoration pair both ran. TypeScript and the production frontend build passed. The new test pins both native file hashes and reproduces the exact public binary report. The private archive retains the returned file and original screenshot without replacing the trial inputs.
+
+The ordinary desktop merger remains unchanged and still blocks decoration edits. Its integration, broader profiles, repeated native rounds and updater release requirements remain open. Native/storage source and desktop UI are unchanged; the prior 33-test storage result remains attached to identical tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b`. No browser or Windows run was repeated for this evidence/test update.
+
+## Pre-import decoration-transform trial — December 2, 2026
 
 The explicit developer trial now combines complete parent-local position, rotation and scale vectors on eligible existing decorations. It remains separate from normal desktop merge admission. All 46 focused decoration tests and 113 complete-suite Node tests passed; one optional historical native re-export-pair check was not configured. The retained native torch-fixture regression, TypeScript and production frontend build passed.
 
 The actual trial merger passed against a 23,273-byte retained native scene and the complete 21,832,332-byte private save. The latter has 12,584 eligible instances out of 24,934. The executed merge changed one instance's three vectors while preserving all 30,529 other decoration records, including 5,596 definitions, and all 41 other root sections. Both sources also passed the conflict, raw-preservation and refusal checks. The full multi-case harness took 72.582 seconds with 1,724,924 KiB peak resident memory; this is not a single-merge benchmark or a performance-completion claim.
 
-The [trial guide](decoration-transform-trial.md) and [source-hashed receipt](../validation/decoration-trial/2026-12-02.json) give the exact scope. An independent re-export reader checks decoration order, raw vectors, child ownership, entity and prefab owner collections, framing and unrelated root rewrites. Its generated-output checks passed; the actual native import, visual result and returned file are pending. The controlled owner package is retained privately.
+The [trial guide](decoration-transform-trial.md) and [source-hashed receipt](../validation/decoration-trial/2026-12-02.json) give the exact scope. An independent re-export reader checks decoration order, raw vectors, child ownership, entity and prefab owner collections, framing and unrelated root rewrites. Its generated-output checks passed; at this checkpoint, the actual native import and returned file were pending. The subsequent native result is recorded above. The controlled owner package is retained privately.
 
 The normal merge API, desktop UI and native/storage source are unchanged. The storage crate retains its prior 33-test result with identical Git tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b`; it was not rerun for this isolated TypeScript path. No new browser, Windows, updater-release or native-editor acceptance result is claimed.
 
@@ -68,7 +78,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The default Node run skips two optional native tests. Enable the original native-fixture case with `MILISYNC_NATIVE_FIXTURE_DIRECTORY=/path/to/retained/native/fixtures`. Enable the exact native re-export receipt check with both `MILISYNC_NATIVE_MERGE_INPUT=/private/merged.gil` and `MILISYNC_NATIVE_MERGE_REEXPORT=/private/reexport.gil`. This executed checkpoint included both, with no skipped tests. Fixture provenance is documented in [gil-format.md](gil-format.md) and [native-editor-validation.md](native-editor-validation.md).
+The historical Node suite had two optional native tests. Enable the original native-fixture case with `MILISYNC_NATIVE_FIXTURE_DIRECTORY=/path/to/retained/native/fixtures`. Enable the exact torch re-export receipt check with both `MILISYNC_NATIVE_MERGE_INPUT=/private/merged.gil` and `MILISYNC_NATIVE_MERGE_REEXPORT=/private/reexport.gil`. This historical checkpoint included both, with no skipped tests. The current suite additionally has the decoration-pair test, enabled with `MILISYNC_DECORATION_MERGE_INPUT` and `MILISYNC_DECORATION_MERGE_REEXPORT`; without any native input variables, three cases skip. Fixture provenance is documented in [gil-format.md](gil-format.md), [native-editor-validation.md](native-editor-validation.md) and [the decoration trial](decoration-transform-trial.md).
 
 The build host's system Chromium launcher lacked a binary, and Playwright's browser download endpoint was unavailable. Browser verification therefore used an already available local Chromium 158 binary through `MILISYNC_CHROMIUM_PATH`; no production code depends on that executable or its location. Native compilation used an isolated Rust installation and locally extracted Debian GTK/WebKit development dependencies. These are build-host accommodations, not bundled application dependencies.
 
@@ -95,7 +105,7 @@ The UI's matched-starting-version message refers only to the package's declared 
 ## Remaining gates
 
 - **Windows execution:** final 0.2.0 x64 compilation and NSIS packaging succeeded on Linux. No application or installer has been run on Windows. Both are unsigned. The [Windows build guide](windows-build.md) separates packaging from runtime checks.
-- **Broader official-editor compatibility:** one move-and-rotation case passed native import/re-export. Independent scale-edit trials, other asset types, repeated collaboration rounds, and known editor versions still need evidence. Opaque import rewrites remain blocked.
+- **Broader official-editor compatibility:** the torch move/rotation case and the separate controlled decoration position/rotation/scale case passed their documented native checks. Independent placed-object scale edits, broader asset profiles, whole-scene visual coverage for the decoration case, repeated collaboration rounds and known editor versions remain open. Opaque import rewrites remain blocked.
 - **Windows filesystem and dialog behavior:** Rust tests ran on Linux; Windows-specific path normalization, file-lock behavior, dialogs and minimized monitoring still need a Windows smoke test.
 - **General project coverage:** only the documented transform subset is enabled. Creation/deletion, ID remapping, terrain, scripts, node graphs, UI, decorations and prefab/component edits remain blocked.
 - **Cloud and live native editing:** not implemented. Files are exchanged manually; monitoring observes exported files while MiliSync is open.

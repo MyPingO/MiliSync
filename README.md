@@ -79,7 +79,7 @@ The owner's complete private regression corpus is retained separately, with orig
 
 The [read-only resource and dependency index](docs/resource-index.md) inventories supported identities, declared relationships, components and opaque records. It has been exercised on the complete private save and all nine related GIA packages. Coverage remains partial, and this development API does not enable additional merge categories or certify safe deletion.
 
-An isolated [decoration-transform trial](docs/decoration-transform-trial.md) combines complete local position, rotation and scale vectors on existing decorations with verified ownership. Its developer API and preservation verifier prepare a controlled native-editor test. Native acceptance is pending, and the ordinary desktop workflow continues to block decoration changes.
+An isolated [decoration-transform trial](docs/decoration-transform-trial.md) combines complete local position, rotation and scale vectors on existing decorations with verified ownership. The owner returned its native re-export and an inspector screenshot: both decoration records, all six vectors and their owner collections remained exact, and all displayed transform values matched. This validates the controlled case. Desktop integration remains separate, and the ordinary workflow continues to block decoration changes.
 
 ## Source and licensing
 

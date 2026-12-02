@@ -1,5 +1,7 @@
 # Native-editor merge validation
 
+This page records the controlled torch case. The separate [decoration position/rotation/scale trial](decoration-transform-trial.md#native-return-result--december-2-2026) also passed its controlled import, displayed-transform and re-export checks on December 2, 2026; its scope and evidence are recorded separately.
+
 ## Result and scope
 
 The owner imported the controlled torch merge into the official editor, returned its re-export, and reported that the result looked good. The re-export was verified on December 1, 2026 (America/New_York). Its **entire entity collection is byte-identical to the MiliSync output**, including all 12 object records and the combined torch position and rotation. This establishes successful native import and preservation for this one existing-object transform merge.
@@ -93,7 +95,7 @@ The optional test is specific to the receipt's exact file hashes. It skips only 
 ## Remaining gates
 
 - Windows desktop execution, installation, dialogs, monitoring and filesystem behavior. Compilation and installer packaging are tracked separately in [the desktop validation checkpoint](validation.md).
-- A broader set of projects and editor versions, plus independent scale-edit import trials.
+- A broader set of projects and editor versions, plus independent placed-object scale-edit import trials. The separate decoration scale case does not establish placed-object scale compatibility.
 - Gameplay and referenced-resource behavior beyond the owner's observed editor check.
 - Creation, deletion, identity remapping, terrain, scripts, UI, node graphs, decorations and other structural merge support.
 
