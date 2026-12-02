@@ -25,7 +25,7 @@ This closes only this specific import/re-export case. Further trials need the ga
 - Implemented: local Windows build helpers and a successful x64 executable/NSIS cross-build route. Windows execution still needs a smoke test.
 - Better visual change summaries and later integration with the Scene Editor's renderer.
 - Tray behavior, launch preferences, source relocation, and history retention controls.
-- Remaining: Windows runtime verification, installer distribution/signing, and an update process without requiring GitHub Actions.
+- Candidate: signed in-place updates with startup checking, explicit installation, and release packaging. The [updater guide](updater.md) lists the unresolved dependency lock, signing setup, and Windows validation gates. The previous verified build remains on develop.
 
 ## Milestone 3: richer GIL merges
 

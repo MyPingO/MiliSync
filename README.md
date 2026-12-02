@@ -2,7 +2,7 @@
 
 A Windows-first desktop companion for Miliastra Wonderland saves. Keep local versions, compare independently edited copies, and export reviewed merges.
 
-**Status: 0.2 development preview.** Local history, shareable change packages, and a narrow GIL merge engine are implemented. The owner imported a controlled position-and-rotation merge into the official editor and returned its re-export; its complete entity collection remained byte-identical. This validates that specific case. Online projects, invitations, and live synchronization inside the native editor are not implemented. See the [native-editor evidence](docs/native-editor-validation.md) and [validation checkpoint](docs/validation.md) for the exact scope and outstanding platform checks.
+**Status: 0.3 updater source candidate (unbuilt).** The verified 0.2 application remains the baseline on develop. The [signed updater release gate](docs/updater.md) explains the pending dependency lock, signing setup, and native tests. Local history, shareable change packages, and a narrow GIL merge engine are implemented. The owner imported a controlled position-and-rotation merge into the official editor and returned its re-export; its complete entity collection remained byte-identical. This validates that specific case. Online projects, invitations, and live synchronization inside the native editor are not implemented. See the [native-editor evidence](docs/native-editor-validation.md) and [validation checkpoint](docs/validation.md) for the exact scope and outstanding platform checks.
 
 ## Current workflow
 
@@ -78,3 +78,7 @@ Development takes place on `develop`. GitHub Actions are not required or configu
 ## Source and licensing
 
 The file-format core reuses the owner's existing Miliastra Scene Editor modules. Exact upstream paths, commit and content hashes are recorded under `src/core/vendor/provenance.json`. No public licence has been granted by this repository; `UNLICENSED` is intentional. This is an independent tool and is not an official HoYoverse product.
+
+## Signed update candidate
+
+The [updater guide](docs/updater.md) describes the in-place update implementation and required validation. Do not distribute this source candidate before those gates pass.

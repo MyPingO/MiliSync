@@ -8,6 +8,8 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 type SharedStore = Arc<Mutex<Store>>;
 
+mod updates;
+
 #[tauri::command]
 async fn get_workspace(state: State<'_, SharedStore>) -> Result<WorkspaceState, String> {
     with_store(&state, |store| store.get_workspace())
@@ -240,6 +242,10 @@ pub fn run() {
     let watcher_stopping = stopping.clone();
     let application = tauri::Builder::default()
         .setup(move |app| {
+            app.manage(updates::UpdateSession::default());
+            if updates::enabled() {
+                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+            }
             let storage_path = app.path().app_data_dir()?.join("workspace");
             let store = Arc::new(Mutex::new(Store::open(storage_path)?));
             app.manage(store.clone());
@@ -284,6 +290,8 @@ pub fn run() {
             export_change_package,
             export_merge,
             set_monitoring,
+            updates::check_for_updates,
+            updates::install_update,
         ])
         .build(tauri::generate_context!());
     let application = match application {
