@@ -100,8 +100,8 @@ export function parseGil(input: Uint8Array): ParsedGil {
     identities.add(entity.object.entityId);
     entities.push(entity);
   }
-  const bytes = writeContainer(container);
-  if (!bytesEqual(bytes, input)) throw new SceneFormatError('The GIL container could not be preserved byte-for-byte');
+  if (!bytesEqual(writeContainer(container), input)) throw new SceneFormatError('The GIL container could not be preserved byte-for-byte');
+  const bytes = new Uint8Array(container.header.buffer, container.header.byteOffset, input.byteLength);
   const summary: GilSummary = {
     format: 'gil', version: 1, byteLength: bytes.byteLength, fingerprint: sha256Fingerprint(bytes),
     entityCount: entities.length,

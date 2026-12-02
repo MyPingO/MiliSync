@@ -29,6 +29,8 @@ This closes only this specific import/re-export case. Further trials need the ga
 
 ## Milestone 3: richer GIL merges
 
+- Implemented foundation: a bounded, read-only [resource and dependency index](resource-index.md), exercised against the complete save and all nine GIA packages. It retains unknown entries and reports incomplete identity namespaces explicitly; no additional merge categories are enabled.
+- Next decoding gap: 5,596 opaque field-1 entries alongside the verified field-2 decorations in root 27. Establish their identity and ownership rules before treating the full-save decoration namespace as complete.
 - Independent object creation after verified identity allocation and registry handling.
 - Explicit add/add identity collision review; no blind global replacement of integers.
 - Deletion with dependency checks and deletion/edit conflicts.

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { compareGil, inspectGil, planMerge, resolveMerge, sha256Fingerprint } from '../src/core/index.ts';
+import { parseGil } from '../src/core/gil.ts';
 import { readContainer, writeContainer } from '../src/core/binary/container.ts';
 import { bytesEqual, concatenateBytes, encodeBytesField, encodeUnsignedField, parseWireMessage, readUnsignedValue } from '../src/core/vendor/binary/wire.ts';
 import { syntheticContainer, syntheticGil } from './fixtures/gil-fixtures.ts';
@@ -44,6 +45,22 @@ test('native-format synthetic fixtures retain every byte and accurate fingerprin
     assert.equal(summary.entities[0]!.entityId, '1077936130');
   }
   assert.equal(sha256Fingerprint(new TextEncoder().encode('abc')), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+});
+
+test('parsed source views retain one owned container and isolate nonzero-offset input mutations', () => {
+  const original = syntheticGil({ otherRoots: [encodeBytesField(100, new Uint8Array(1024 * 1024).fill(173))] });
+  const transport = new Uint8Array(original.byteLength + 128);
+  transport.set(original, 63);
+  const input = transport.subarray(63, 63 + original.byteLength);
+  const parsed = parseGil(input);
+  assert.notEqual(parsed.bytes.buffer, input.buffer);
+  assert.equal(parsed.bytes.buffer, parsed.container.payload.buffer);
+  assert.equal(parsed.bytes.byteLength, original.byteLength);
+  assert.equal(parsed.bytes.buffer.byteLength, original.byteLength);
+  transport.fill(0);
+  assert.deepEqual(parsed.bytes, original);
+  assert.deepEqual(writeContainer(parsed.container), original);
+  assert.equal(parsed.summary.fingerprint, createHash('sha256').update(original).digest('hex'));
 });
 
 test('independent move and rotation merge while unknown sections and input files remain exact', () => {

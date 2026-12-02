@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "status": "passed-local-production-core",
+  "baseCommit": "1ac0f63f0b08c3de6c888c4124b0e12ba3a68678",
+  "sourceFiles": {
+    "src/core/gil.ts": "aedb7d5764d61b50f9b95c6ba7c0413e2d289f902f44242287600742cded3062",
+    "src/core/merge.ts": "63469344813fd893bbda574c77fc74f38d936d04c5e71ce6a59a7f5d1b989958",
+    "scripts/verify-private-corpus.ts": "007e8bb3c0840e7145a9bf8d0091b866a687965abfcd72358e8809746e520b3a",
+    "tests/merge-core.test.ts": "20c3ee6ea0e7235da3574780034a6d4c4df9a168ddc3dabade483febb2289f68"
+  },
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "Linux",
+    "architecture": "x86_64"
+  },
+  "save": {
+    "sha256": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+    "byteLength": 21832332,
+    "entityRecords": 531,
+    "rootSections": 42,
+    "supportedTransformRecords": 519
+  },
+  "resourcePackages": [
+    {
+      "byteLength": 200569,
+      "primaryRecords": 40,
+      "secondaryRecords": 847,
+      "sha256": "fa5b45f30782865f2a4a45a41ae5acc9c3339271a6d0874df132dcc089c7f923"
+    },
+    {
+      "byteLength": 28535,
+      "primaryRecords": 4,
+      "secondaryRecords": 53,
+      "sha256": "0c0de45c49fb4eb2688e8f0e7cf6536e56d5f3576ddf2977018f6f3431d363a9"
+    },
+    {
+      "byteLength": 15871,
+      "primaryRecords": 2,
+      "secondaryRecords": 0,
+      "sha256": "167135ad7b34730c13209f048ca229110c4a444f1fc14c28d8aca2f35f3326ac"
+    },
+    {
+      "byteLength": 1877862,
+      "primaryRecords": 108,
+      "secondaryRecords": 10621,
+      "sha256": "5bce1bb6310e0e9e6b383e81b821baf4cfd757a47f82cef812736a5eeb466af3"
+    },
+    {
+      "byteLength": 2212696,
+      "primaryRecords": 12,
+      "secondaryRecords": 10680,
+      "sha256": "79d5dcb95aa88f759cccbd3db5a6fe50b9eb27d8ca0c1ac79bed49f592d42b64"
+    },
+    {
+      "byteLength": 35150,
+      "primaryRecords": 1,
+      "secondaryRecords": 171,
+      "sha256": "c47c5b3ba1a1a7632d7398b65cb7e65b9020fbdcfb3ae5f7a70556d23d5ad39f"
+    },
+    {
+      "byteLength": 2922,
+      "primaryRecords": 1,
+      "secondaryRecords": 0,
+      "sha256": "e2cc50aba4d60ec1f71f58b1dfdb434e4dd7fa4f705808969704cf8a26c08a6c"
+    },
+    {
+      "byteLength": 181077,
+      "primaryRecords": 20,
+      "secondaryRecords": 776,
+      "sha256": "c07a8363aee91fbfa30516c11fbf77e47bcaea4e780aef126abc59a446833792"
+    },
+    {
+      "byteLength": 9090,
+      "primaryRecords": 2,
+      "secondaryRecords": 0,
+      "sha256": "d4fbb476f93d63144f804325aa933dcb80b4743f9bf2f5dd255f432d77deb2b3"
+    }
+  ],
+  "checks": [
+    "production-parser-fingerprint-matches-node-sha256",
+    "exact-container-round-trip",
+    "independent-position-and-rotation-merge",
+    "selected-vectors-retained",
+    "all-41-unrelated-root-spans-retained",
+    "all-530-unrelated-entity-records-retained",
+    "same-vector-conflict-detected",
+    "unresolved-conflict-export-rejected",
+    "opaque-root-difference-blocked",
+    "source-memory-and-file-unchanged",
+    "all-nine-gia-containers-and-basic-descriptors-validated"
+  ],
+  "measurements": {
+    "beforeOwnedBufferReuse": {
+      "exitStatus": 0,
+      "wallTimeSeconds": 6.42144384300002,
+      "peakResidentMemoryKiB": 991224,
+      "userCpuSeconds": 6.69038,
+      "systemCpuSeconds": 0.878432
+    },
+    "afterOwnedBufferReuse": {
+      "exitStatus": 0,
+      "wallTimeSeconds": 6.768423320000011,
+      "peakResidentMemoryKiB": 742756,
+      "userCpuSeconds": 6.332038,
+      "systemCpuSeconds": 1.362676
+    },
+    "harnessElapsedMilliseconds": 6589,
+    "memoryMethod": "Linux child-process ru_maxrss in KiB; includes the entire regression process with several retained merge plans.",
+    "timingLimit": "Single local runs, not a cross-platform performance guarantee."
+  },
+  "additionalVerification": {
+    "nodeTests": {
+      "passed": 38,
+      "skipped": 1,
+      "failed": 0,
+      "privateTorchFixturesEnabled": true,
+      "skippedGate": "retained official-editor re-export pair was not supplied to this test process"
+    },
+    "newRegression": "nonzero-offset input ownership and caller mutation isolation using one container-owned backing buffer"
+  },
+  "scopeLimits": [
+    "No native-editor import or Windows desktop execution occurred in this run.",
+    "Only existing supported top-level entity transform merging was tested.",
+    "GIA packages were inspected and round-tripped; their resources were not merged.",
+    "The memory optimization changes ownership allocation, not the supported merge fields or dependency gates.",
+    "No game payloads, object names, object identities or source filenames are included."
+  ]
+}

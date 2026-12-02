@@ -1,0 +1,364 @@
+{
+  "readOnly": true,
+  "nativeEditorValidation": "not performed",
+  "reports": [
+    {
+      "inputIndex": 0,
+      "schemaVersion": 1,
+      "containerKind": "gil",
+      "byteLength": 21832332,
+      "fingerprint": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+      "rootSections": 42,
+      "opaqueRootSections": 37,
+      "resourceRecords": 31322,
+      "knownResourceRecords": 25610,
+      "opaqueCollectionEntries": 5596,
+      "resourceCategories": {
+        "prefab": 140,
+        "entity": 531,
+        "opaque-resource": 116,
+        "environment": 5,
+        "opaque-collection-entry": 5596,
+        "decoration": 24934
+      },
+      "components": 194737,
+      "opaqueComponents": 169160,
+      "dependencies": 78969,
+      "dependencyKinds": {
+        "unclassified-reference": 14,
+        "native-model": 25273,
+        "decoration-member": 27754,
+        "prefab-reference": 318,
+        "registry-prefab": 155,
+        "registry-entity": 521,
+        "decoration-parent": 24934
+      },
+      "dependencyResolutions": {
+        "unclassified": 14,
+        "external": 25273,
+        "unresolved": 52688,
+        "resolved": 994
+      },
+      "diagnosticCount": 52688,
+      "diagnosticCodes": {
+        "unresolved-reference": 27754,
+        "unresolved-decoration-parent": 24934
+      },
+      "omittedDiagnosticCount": 50688,
+      "incompleteIdentityNamespaces": [
+        "gil:decoration",
+        "gil:resource"
+      ],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 3155
+    },
+    {
+      "inputIndex": 1,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 1877862,
+      "fingerprint": "5bce1bb6310e0e9e6b383e81b821baf4cfd757a47f82cef812736a5eeb466af3",
+      "rootSections": 10731,
+      "opaqueRootSections": 2,
+      "resourceRecords": 10729,
+      "knownResourceRecords": 10729,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "entity": 108,
+        "decoration": 10621
+      },
+      "components": 55580,
+      "opaqueComponents": 44851,
+      "dependencies": 42592,
+      "dependencyKinds": {
+        "native-model": 10729,
+        "declared-resource": 10621,
+        "decoration-member": 10621,
+        "decoration-parent": 10621
+      },
+      "dependencyResolutions": {
+        "external": 10729,
+        "resolved": 31863
+      },
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 802
+    },
+    {
+      "inputIndex": 2,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 2212696,
+      "fingerprint": "79d5dcb95aa88f759cccbd3db5a6fe50b9eb27d8ca0c1ac79bed49f592d42b64",
+      "rootSections": 10694,
+      "opaqueRootSections": 2,
+      "resourceRecords": 10692,
+      "knownResourceRecords": 10692,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "entity": 12,
+        "decoration": 10680
+      },
+      "components": 75075,
+      "opaqueComponents": 64383,
+      "dependencies": 42732,
+      "dependencyKinds": {
+        "declared-resource": 10680,
+        "native-model": 10692,
+        "decoration-member": 10680,
+        "decoration-parent": 10680
+      },
+      "dependencyResolutions": {
+        "resolved": 32040,
+        "external": 10692
+      },
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 932
+    },
+    {
+      "inputIndex": 3,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 200569,
+      "fingerprint": "fa5b45f30782865f2a4a45a41ae5acc9c3339271a6d0874df132dcc089c7f923",
+      "rootSections": 889,
+      "opaqueRootSections": 2,
+      "resourceRecords": 887,
+      "knownResourceRecords": 887,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "environment": 1,
+        "entity": 39,
+        "decoration": 847
+      },
+      "components": 7012,
+      "opaqueComponents": 6126,
+      "dependencies": 3427,
+      "dependencyKinds": {
+        "native-model": 886,
+        "declared-resource": 847,
+        "decoration-member": 847,
+        "decoration-parent": 847
+      },
+      "dependencyResolutions": {
+        "external": 886,
+        "resolved": 2541
+      },
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 88
+    },
+    {
+      "inputIndex": 4,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 28535,
+      "fingerprint": "0c0de45c49fb4eb2688e8f0e7cf6536e56d5f3576ddf2977018f6f3431d363a9",
+      "rootSections": 59,
+      "opaqueRootSections": 2,
+      "resourceRecords": 57,
+      "knownResourceRecords": 55,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "entity": 4,
+        "decoration": 51,
+        "opaque-resource": 2
+      },
+      "components": 380,
+      "opaqueComponents": 325,
+      "dependencies": 212,
+      "dependencyKinds": {
+        "declared-resource": 55,
+        "native-model": 55,
+        "decoration-member": 51,
+        "decoration-parent": 51
+      },
+      "dependencyResolutions": {
+        "resolved": 157,
+        "external": 55
+      },
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 7
+    },
+    {
+      "inputIndex": 5,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 15871,
+      "fingerprint": "167135ad7b34730c13209f048ca229110c4a444f1fc14c28d8aca2f35f3326ac",
+      "rootSections": 4,
+      "opaqueRootSections": 2,
+      "resourceRecords": 2,
+      "knownResourceRecords": 0,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "opaque-resource": 2
+      },
+      "components": 0,
+      "opaqueComponents": 0,
+      "dependencies": 0,
+      "dependencyKinds": {},
+      "dependencyResolutions": {},
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "inputIndex": 6,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 35150,
+      "fingerprint": "c47c5b3ba1a1a7632d7398b65cb7e65b9020fbdcfb3ae5f7a70556d23d5ad39f",
+      "rootSections": 174,
+      "opaqueRootSections": 2,
+      "resourceRecords": 172,
+      "knownResourceRecords": 172,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "entity": 1,
+        "decoration": 171
+      },
+      "components": 1228,
+      "opaqueComponents": 1056,
+      "dependencies": 685,
+      "dependencyKinds": {
+        "declared-resource": 171,
+        "native-model": 172,
+        "decoration-member": 171,
+        "decoration-parent": 171
+      },
+      "dependencyResolutions": {
+        "resolved": 513,
+        "external": 172
+      },
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 16
+    },
+    {
+      "inputIndex": 7,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 2922,
+      "fingerprint": "e2cc50aba4d60ec1f71f58b1dfdb434e4dd7fa4f705808969704cf8a26c08a6c",
+      "rootSections": 3,
+      "opaqueRootSections": 2,
+      "resourceRecords": 1,
+      "knownResourceRecords": 1,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "environment": 1
+      },
+      "components": 2,
+      "opaqueComponents": 2,
+      "dependencies": 0,
+      "dependencyKinds": {},
+      "dependencyResolutions": {},
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "inputIndex": 8,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 181077,
+      "fingerprint": "c07a8363aee91fbfa30516c11fbf77e47bcaea4e780aef126abc59a446833792",
+      "rootSections": 798,
+      "opaqueRootSections": 2,
+      "resourceRecords": 796,
+      "knownResourceRecords": 795,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "entity": 20,
+        "decoration": 774,
+        "opaque-resource": 1,
+        "prefab": 1
+      },
+      "components": 6051,
+      "opaqueComponents": 5256,
+      "dependencies": 3120,
+      "dependencyKinds": {
+        "native-model": 794,
+        "declared-resource": 777,
+        "decoration-member": 774,
+        "prefab-reference": 1,
+        "decoration-parent": 774
+      },
+      "dependencyResolutions": {
+        "external": 794,
+        "resolved": 2326
+      },
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 89
+    },
+    {
+      "inputIndex": 9,
+      "schemaVersion": 1,
+      "containerKind": "gia",
+      "byteLength": 9090,
+      "fingerprint": "d4fbb476f93d63144f804325aa933dcb80b4743f9bf2f5dd255f432d77deb2b3",
+      "rootSections": 4,
+      "opaqueRootSections": 2,
+      "resourceRecords": 2,
+      "knownResourceRecords": 1,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "environment": 1,
+        "opaque-resource": 1
+      },
+      "components": 2,
+      "opaqueComponents": 2,
+      "dependencies": 0,
+      "dependencyKinds": {},
+      "dependencyResolutions": {},
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 1
+    }
+  ],
+  "sourceBytesUnchanged": true,
+  "executedDate": "2026-12-02",
+  "indexSourceSha256": "9d23e1b81b05cb4693ec8d01adb88771ee1f267e35fc40692470fffafb931769",
+  "scope": "Read-only known resource and dependency paths; opaque entries retained; no complete dependency closure or native validation."
+}
