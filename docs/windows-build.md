@@ -22,7 +22,7 @@ src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/
 
 Tauri documents [Linux to Windows cross compilation](https://v2.tauri.app/distribute/windows-installer/#cross-compiling-windows-apps-on-linux-and-macos) with `cargo-xwin`. This route produces an NSIS installer; Tauri's MSI packaging requires Windows. Tauri supports the MSVC target for this workflow.
 
-Install LLVM, Clang, LLD, and NSIS using your distribution's normal package tooling. Ensure `clang-cl`, `lld-link`, `llvm-rc`, and `makensis` are available on `PATH`. Then install the Rust target and the cross compiler:
+Install LLVM, Clang, LLD, and NSIS using your distribution's normal package tooling. Ensure `clang`, `lld-link`, `llvm-rc`, and `makensis` are available on `PATH`. `cargo-xwin` prepares its own `clang-cl` wrapper; a separate system-wide wrapper is not a prerequisite. Then install the Rust target and the cross compiler:
 
 ```bash
 rustup target add x86_64-pc-windows-msvc
@@ -53,7 +53,8 @@ Use a disposable project folder and copies of sample saves for the first run.
 3. Use a folder containing spaces and non-ASCII characters. Confirm file selection, snapshots, and exports work there.
 4. Compare a common ancestor with two independently edited copies. Resolve a supported conflict, then export the reviewed result to a new file.
 5. Confirm that the application prevents export over the active source file and blocks unresolved or unsupported changes.
-6. Import the new export into the official editor. Check the expected edits, save, re-export, and retain the resulting file for round-trip verification.
-7. Uninstall the app and record whether the intended project data remains available. Do not remove the project folder during this check.
+6. Export a `.milisync` sharing file with the chosen common starting version. Import it into a project that already contains that exact starting save, and confirm that the incoming revision selects it for comparison. A project without that starting version should reject the import.
+7. Import the merged GIL export into the official editor. Check the expected edits, save, re-export, and retain the resulting file for round-trip verification.
+8. Uninstall the app and record whether the intended project data remains available. Do not remove the project folder during this check.
 
 Record the Windows version, installer SHA-256, WebView2 version, source revision, and observed results. Keep Windows execution results separate from frontend/browser tests, Rust tests on another operating system, and official-editor import results.

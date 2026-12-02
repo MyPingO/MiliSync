@@ -4,7 +4,7 @@ set -euo pipefail
 repository_directory="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 windows_target="x86_64-pc-windows-msvc"
 
-for required_command in node npm cargo cargo-xwin rustup clang-cl lld-link llvm-rc makensis; do
+for required_command in node npm cargo cargo-xwin rustup clang lld-link llvm-rc makensis; do
   if ! command -v "$required_command" >/dev/null 2>&1; then
     printf 'Missing prerequisite: %s. See docs/windows-build.md.\n' "$required_command" >&2
     exit 1

@@ -14,7 +14,7 @@ Executed for the 0.2 desktop sharing milestone, December 1, 2026 (America/New_Yo
 | Tauri/Rust native check | Passed on Linux | Native handlers, dialog integration, app configuration and storage integration compile-check successfully |
 | Rust formatting | Passed | Desktop and storage crate formatting |
 | Controlled official-editor import/re-export | Passed for the documented torch case | Owner-confirmed appearance and exact preservation of the complete entity collection with independently combined position and rotation |
-| Windows x64 release compilation and NSIS packaging | Baseline proof passed; 0.2 package pending | An actual Windows executable and installer were built from `2b4cd5a`; this does not establish Windows runtime behavior |
+| Windows x64 release compilation and NSIS packaging | Passed for 0.2.0 | Actual executable and installer built from `5be7b12`; all 76 tracked source files match that commit. This does not establish Windows runtime behavior |
 
 The browser interface and sharing dialog were visually inspected at 1440 × 900 and 900 × 650. The temporary preview banner remains visible, source choices fit without horizontal overflow, and merge decisions/export are reachable through the project-content scroller. No fake projects, collaborators or cloud activity appear.
 
@@ -58,10 +58,24 @@ The UI's matched-starting-version message refers only to the package's declared 
 
 ## Remaining gates
 
-- **Windows execution and current installer:** baseline x64 compilation and NSIS packaging succeeded on Linux; final 0.2 packaging is pending. No application or installer has been run on Windows. The [Windows build guide](windows-build.md) separates packaging from runtime checks.
+- **Windows execution:** final 0.2.0 x64 compilation and NSIS packaging succeeded on Linux. No application or installer has been run on Windows. Both are unsigned. The [Windows build guide](windows-build.md) separates packaging from runtime checks.
 - **Broader official-editor compatibility:** one move-and-rotation case passed native import/re-export. Independent scale-edit trials, other asset types, repeated collaboration rounds, and known editor versions still need evidence. Opaque import rewrites remain blocked.
 - **Windows filesystem and dialog behavior:** Rust tests ran on Linux; Windows-specific path normalization, file-lock behavior, dialogs and minimized monitoring still need a Windows smoke test.
 - **General project coverage:** only the documented transform subset is enabled. Creation/deletion, ID remapping, terrain, scripts, node graphs, UI, decorations and prefab/component edits remain blocked.
 - **Cloud and live native editing:** not implemented. Files are exchanged manually; monitoring observes exported files while MiliSync is open.
 
 The desktop application remains a development preview while the Windows runtime and broader compatibility gates are open.
+
+## Windows build artifacts
+
+The owner test build uses source commit `5be7b124d1caf016de53311026ae777d5d3dcf81`, tree `0eb41985e85ac666f5101e0ee3720ab4f0111b1d`. The full [build receipt](../validation/windows/0.2.0-x64-build.json) records toolchain versions, warnings, and verification scope. The application is an AMD64 Windows GUI executable. Its NSIS bootstrapper is an I386 executable that installs the x64 application; that bootstrapper header does not make the application 32-bit.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `MiliSync_0.2.0_windows-x64-test.zip` | 1,403,563 | `45712de9b523f2c052d7e4261ab421109b544fc234474ac8acba0c93823acc88` |
+| `MiliSync_0.2.0_x64-setup.exe` | 1,444,646 | `6809e2d9d43cbbad129eedaac4025e59ffaf87884c9866800ebcb3ae44a2ce76` |
+| `milisync.exe` | 3,492,864 | `1ef29644a2d2484575479937f3f8f87b7dcd2d70c003e3afadc9e9891ebb267f` |
+
+The test ZIP contains the installer, `START-HERE.txt`, `SHA256SUMS.txt`, and `build-receipt.json`. Its CRC, exact member list, and every member's bytes were checked. It contains no native GIL files or private projects. Binaries are distributed separately from the source repository.
+
+The build used Tauri's Linux-to-Windows MSVC route, with locked npm and Rust dependencies, cargo-xwin 0.24.2, LLVM/Clang/LLD 19.1.7, and NSIS 3.11. Known nonfatal warnings concerned cross-platform bundling, compiler-family probing, unavailable Microsoft debug symbols, unsigned output, and NSIS output charset. No GitHub Actions were used. The source snapshot's helper required the existing cargo-xwin `clang-cl` wrapper on `PATH`; the subsequent helper-only correction checks for `clang`, allowing cargo-xwin to prepare its wrapper normally. That correction changes no packaged application source.

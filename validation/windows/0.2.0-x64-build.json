@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "product": "MiliSync",
+  "version": "0.2.0",
+  "createdAtUtc": "2026-12-02T03:23:40.493886+00:00",
+  "source": {
+    "repository": "https://github.com/MyPingO/MiliSync",
+    "commit": "5be7b124d1caf016de53311026ae777d5d3dcf81",
+    "tree": "0eb41985e85ac666f5101e0ee3720ab4f0111b1d",
+    "archiveSha256": "1e71870ebbccb958c80e0ae1ae15f814dff37f41b68b63d27d13b5a9bdad9c40",
+    "sourceFilesVerified": 76,
+    "verification": "Every tracked source file in the isolated build snapshot matched git archive of the stated commit byte for byte after building."
+  },
+  "build": {
+    "hostOperatingSystem": "Linux",
+    "hostArchitecture": "x86_64",
+    "target": "x86_64-pc-windows-msvc",
+    "command": "bash scripts/windows-build.sh",
+    "runnerCommand": "npm run desktop:build -- --runner cargo-xwin --target x86_64-pc-windows-msvc --ci -- --locked",
+    "configuration": "release; NSIS; current-user installation; WebView2 downloadBootstrapper",
+    "githubActionsUsed": false,
+    "environmentNotes": [
+      "Rootless LLVM/Clang/LLD/NSIS installation and Microsoft SDK/CRT cache.",
+      "Existing cargo-xwin clang-cl wrapper added to this process PATH before running the source build helper.",
+      "Downloads used the existing approved HTTPS proxy; no proxy endpoints or network controls were changed."
+    ],
+    "toolchain": {
+      "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+      "cargoXwin": "0.24.2",
+      "clangLlvmLld": "19.1.7 (Debian 3+b1)",
+      "nsis": "3.11-1",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "tauriCli": "2.13.0",
+      "windowsSdkPackageFamily": "Win11SDK_10.0.26100",
+      "microsoftCrtHeaderVersion": "14.44.35220.0"
+    }
+  },
+  "testScope": {
+    "checksExecutedForThisPackage": [
+      "Locked npm dependency installation",
+      "TypeScript typecheck",
+      "Vite production frontend build",
+      "Locked Windows MSVC Rust release cross compilation",
+      "NSIS installer packaging",
+      "Exact source snapshot verification",
+      "AMD64 Windows GUI executable header verification",
+      "Empty Authenticode certificate tables verified for application and installer",
+      "Artifact SHA-256 calculation",
+      "ZIP CRC check, exact member list and member bytes verified"
+    ],
+    "earlierValidationRecordedAtSourceCommit": {
+      "source": "docs/validation.md at the stated source commit; these suites were not rerun by the packaging step",
+      "nodeTestsPassed": 38,
+      "rustStoragePackageTestsPassed": 33,
+      "playwrightScenariosPassed": 6,
+      "linuxNativeCompileCheck": "passed",
+      "nativeEditorEvidence": "One controlled torch position-and-rotation import/re-export case passed; this does not establish general native-editor compatibility."
+    },
+    "windowsApplicationExecuted": false,
+    "windowsInstallerExecuted": false,
+    "remaining": [
+      "Windows installation, launch and uninstall",
+      "Windows dialogs, file locking and filesystem behavior",
+      "Windows restart/history persistence",
+      "Windows share/import workflow",
+      "Broader official-editor compatibility"
+    ]
+  },
+  "nonfatalBuildWarnings": [
+    "The clang-cl compiler-family probe failed; cross compilation and linking nevertheless completed successfully with the configured toolchain.",
+    "Microsoft static-runtime debug symbol PDB files were unavailable to the cross linker.",
+    "Tauri labels cross-platform bundling experimental.",
+    "Application and installer were not code signed.",
+    "NSIS ignores OUTPUTCHARSET on a non-Windows host."
+  ],
+  "privateNativeSavesIncluded": false,
+  "artifacts": [
+    {
+      "name": "MiliSync_0.2.0_x64-setup.exe",
+      "bytes": 1444646,
+      "sha256": "6809e2d9d43cbbad129eedaac4025e59ffaf87884c9866800ebcb3ae44a2ce76",
+      "peMachine": "I386",
+      "authenticodeSigned": false,
+      "includedInTestZip": true
+    },
+    {
+      "name": "milisync.exe",
+      "bytes": 3492864,
+      "sha256": "1ef29644a2d2484575479937f3f8f87b7dcd2d70c003e3afadc9e9891ebb267f",
+      "peMachine": "AMD64",
+      "authenticodeSigned": false,
+      "includedInTestZip": false
+    }
+  ],
+  "deliveryBundle": {
+    "name": "MiliSync_0.2.0_windows-x64-test.zip",
+    "bytes": 1403563,
+    "sha256": "45712de9b523f2c052d7e4261ab421109b544fc234474ac8acba0c93823acc88",
+    "members": [
+      "MiliSync_0.2.0_x64-setup.exe",
+      "SHA256SUMS.txt",
+      "START-HERE.txt",
+      "build-receipt.json"
+    ]
+  },
+  "packagedReceiptSha256": "4e4b23c85ca43e7211f4e756b7f1b6f9b543edff53fa129b746c46b9f2bc0238"
+}

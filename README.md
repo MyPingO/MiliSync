@@ -52,7 +52,7 @@ npm run desktop:build
 
 The NSIS installer is written under `src-tauri/target/release/bundle/nsis/`. A compiled installer and Windows execution are separate validation steps; source availability alone does not establish either.
 
-The local [Windows build helpers](docs/windows-build.md) support Windows and the documented Linux-to-Windows MSVC cross-build route. The first cross build produced an x64 executable and NSIS installer. Windows launch, installation, dialogs, and filesystem behavior still need a Windows smoke test.
+The local [Windows build helpers](docs/windows-build.md) support Windows and the documented Linux-to-Windows MSVC cross-build route. The 0.2.0 cross build produced an x64 executable and NSIS installer from source commit `5be7b124d1caf016de53311026ae777d5d3dcf81`. The [build receipt](validation/windows/0.2.0-x64-build.json) records the exact artifacts and checksums. The installer is unsigned; Windows launch, installation, dialogs, and filesystem behavior still need a Windows smoke test.
 
 ## Browser preview for interface development
 
