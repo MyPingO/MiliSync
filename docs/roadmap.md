@@ -29,6 +29,7 @@ This closes the controlled import/displayed-transform preservation check. The ve
 - Implemented: a shareable `.milisync` file with the declared base, changed snapshot, labels, and integrity hashes.
 - Implemented: validation and automatic selection of an exact matching starting version already in project history. The package does not authenticate authors or prove edit ancestry.
 - Implemented: local Windows build helpers and a successful x64 executable/NSIS cross-build route. Windows execution still needs a smoke test.
+- Implemented release tooling: an offline check of the trusted updater candidate, pinned public key, exact five-asset bundle, source/tag linkage and real installer signature. Runtime integration and distribution remain gated; see [release preparation](releases.md).
 - Better visual change summaries and later integration with the Scene Editor's renderer.
 - Tray behavior, launch preferences, source relocation, and history retention controls.
 - Remaining: Windows runtime verification, installer distribution/signing, and an update process without requiring GitHub Actions.
@@ -39,10 +40,12 @@ This closes the controlled import/displayed-transform preservation check. The ve
 - Implemented: the verified decoration-definition profile at root 27 field 1. All 5,596 records in the complete save have reciprocal prefab ownership; shared-namespace collision checks and unsupported-profile blockers are retained. See [native evidence and limits](decoration-definitions.md).
 - Implemented in the ordinary source workflow: [whole-vector decoration-transform merging](decoration-merging.md) for existing instances with unique reciprocal placed-entity ownership and verified empty metadata. Independent edits can combine with unrelated entity transforms and the explicit save-envelope choice. Edited children's complete parents must remain unchanged in both copies. Definitions, references, unsupported profiles and structural edits remain blocked. The strict trial remains available for controlled evidence checks.
 - Remaining integration gates: execute the prepared desktop/compact browser workflows and Windows smoke test before describing an installer as validated for this feature. The completed controlled native case is retained; no duplicate owner trial is required.
+- Implemented structural foundation: a read-only [object-structure planner](object-structure.md) for additions, deletion, matching concurrent additions, ID collisions, delete/modify conflicts and known dependency/registry impacts. Normal review explicitly blocks competing newly observed records under one ID. Structural export and identity remapping remain disabled.
+- Investigated native save rewrites: thirteen retained comparisons establish differing rewrite patterns, including root 22 and non-append-only changes to root 46. The [classifier and evidence](native-save-rewrites.md) grant no new metadata merge permissions.
 - Next evidence gaps: 2,776 decoration records reference 67 owners outside the indexed owner collections, and field-12 metadata semantics remain unverified. Establish the relevant rules before dependency-based removal or reference rewriting.
 - Independent object creation after verified identity allocation and registry handling.
-- Explicit add/add identity collision review; no blind global replacement of integers.
-- Deletion with dependency checks and deletion/edit conflicts.
+- Verified add/add identity collision resolution; no blind global replacement of integers.
+- Verified deletion export with dependency checks and deletion/edit conflict resolution.
 - Broader verified property groups, decoration profiles and parent-child consistency.
 - Later: Lua, node graphs, UI, terrain and prefab dependencies as their own adapters.
 

@@ -1,0 +1,960 @@
+{
+  "schemaVersion": 1,
+  "verifiedDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "scope": "Read-only structural comparisons of retained native GIL exports and generated/native-return pairs. No new native-editor interaction or semantic merge permission.",
+  "implementation": {
+    "repository": "MyPingO/MiliSync",
+    "branch": "develop",
+    "baseCommit": "ec9fcfccbaf7c4b2162c109e3792a16ee37329b2",
+    "sourceState": "The classifier and regression source hashes identify the candidate additions relative to the base commit.",
+    "classifier": {
+      "path": "scripts/classify-native-rewrite.ts",
+      "sha256": "fe7535a50646c65b0a4aaf5419586f9b8cd4ad480773ad571a8e014a33cda9fb"
+    },
+    "tests": {
+      "path": "tests/native-rewrite-classifier.test.ts",
+      "sha256": "b5c3fc29ec9090f70f9a7a2fbf5c6c86546b20cf8791eef1f8e4dbda56d280c3"
+    },
+    "dependencies": [
+      {
+        "path": "src/core/vendor/binary/container.ts",
+        "sha256": "db5722c98d5129cf5e4084096180f5b549de050232c061cd2fd4d3a962aba7d2"
+      },
+      {
+        "path": "src/core/vendor/binary/wire.ts",
+        "sha256": "1b7e2871a007442fc63e13c4074fb021b32138703c8a13ed493b188389fde0b7"
+      },
+      {
+        "path": "src/core/vendor/binary/fingerprint.ts",
+        "sha256": "eb73deba508af8c3278969497bf1767cad57670d6e9e219ba2d040d1eb8fb151"
+      },
+      {
+        "path": "src/core/gil.ts",
+        "sha256": "b37d07634f3e6dcccd143b3009b55e0ea2be0ca2a9177445b8b79d3b64519c93"
+      }
+    ]
+  },
+  "evidence": {
+    "executedComparisons": 13,
+    "independentNativeExportComparisons": 8,
+    "generatedNativeReturnComparisons": 5,
+    "comparisonKinds": {
+      "independent-native-export": "An existing baseline and a separately exported controlled variant; this is not a generated-file native-import test.",
+      "generated-native-return": "A retained generated artifact and its previously supplied native re-export; only their binary comparison was executed in this pass."
+    },
+    "allInputsRehashedAndUnchanged": true,
+    "newNativeEditorInteractionPerformed": false,
+    "historicalTorchMerge": {
+      "receipt": "validation/native-editor/torch-merge-reexport.json",
+      "exactPairReexecuted": false,
+      "includedInComparisonCount": false
+    }
+  },
+  "schemaEvidence": {
+    "knownPlacedEntityRegistryPath": "6.1[kind=3].3.5[kind=200]",
+    "registrySource": {
+      "repository": "MyPingO/Miliastra-Scene-Editor-Tool",
+      "revision": "8cb508d9c18f9358e8ed3b598594fc8fbbaf85ca",
+      "file": "src/scene/registry.ts",
+      "sha256": "73956c227ca7175522b6ce52da2835fffc4c988e177449183d7fc32a41e1123e"
+    },
+    "registryScope": "Only the known placed-entity tab and membership path are mapped. Other tab meanings and native registry rewrites remain unresolved.",
+    "root29ObservedShape": "Five length-delimited children numbered 1 through 5; their semantic meanings are unestablished.",
+    "root46ObservedShape": "Repeated length-delimited field-1 records, each containing unsigned fields 1 and 2; their semantic meanings are unestablished.",
+    "root46ScalarComparison": "Changed scalar encodings compare exact field bytes within existing records at the same ordinal; no timestamp, identity, or history meaning is assigned.",
+    "protectedCollectionScope": "Exact root 4, root 5 and root 27 bytes only; no new semantic resource or dependency validation.",
+    "observedRootSetIsNotASemanticSchema": true
+  },
+  "sharedBinaryObservations": {
+    "rootCountsBeforeAndAfter": 45,
+    "allRootLayoutsUnchanged": true,
+    "allNonLengthHeaderWordsUnchanged": true,
+    "allFootersByteIdentical": true,
+    "allProtectedRootsUniqueLengthDelimited": true,
+    "allKnownPlacedEntityTabsUnambiguous": true,
+    "allRoot29AndRoot46ObservedShapesMatched": true,
+    "allDifferencesReportedWithoutTruncation": true,
+    "generatedNativeReturnsWithAllProtectedRootsExact": 5
+  },
+  "cases": [
+    {
+      "caseId": "torch-position-export",
+      "comparisonKind": "independent-native-export",
+      "before": {
+        "byteLength": 22805,
+        "sha256": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489"
+      },
+      "after": {
+        "byteLength": 22815,
+        "sha256": "5a9dc1a20acd95725dc34b14919170d9b93187ba3358ab1b3fbb0f6b2fda7beb"
+      },
+      "changedRootFields": [
+        5,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 42,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "changed",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 42,
+          "after": 42
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "comparableExistingPairs": 1,
+        "byteIdenticalExistingPairs": 0,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 2,
+          "after": 2
+        }
+      }
+    },
+    {
+      "caseId": "torch-rotation-export",
+      "comparisonKind": "independent-native-export",
+      "before": {
+        "byteLength": 22805,
+        "sha256": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489"
+      },
+      "after": {
+        "byteLength": 22820,
+        "sha256": "42e2cc1da89a3d13f1f4208ccaef7b3f2b75d2e75e0983ccf6a28dd8980d843d"
+      },
+      "changedRootFields": [
+        5,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 42,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "changed",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 42,
+          "after": 42
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "comparableExistingPairs": 1,
+        "byteIdenticalExistingPairs": 0,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 2,
+          "after": 2
+        }
+      }
+    },
+    {
+      "caseId": "torch-scale-export",
+      "comparisonKind": "independent-native-export",
+      "before": {
+        "byteLength": 22805,
+        "sha256": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489"
+      },
+      "after": {
+        "byteLength": 22805,
+        "sha256": "cbdcc99e2f679b341af1ebdc1f811683295fe3021ea1e09d70ce5860dc31281f"
+      },
+      "changedRootFields": [
+        5,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 42,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "changed",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 42,
+          "after": 42
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "comparableExistingPairs": 1,
+        "byteIdenticalExistingPairs": 0,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 2,
+          "after": 2
+        }
+      }
+    },
+    {
+      "caseId": "torch-addition-export",
+      "comparisonKind": "independent-native-export",
+      "before": {
+        "byteLength": 22805,
+        "sha256": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489"
+      },
+      "after": {
+        "byteLength": 23385,
+        "sha256": "bf88bb082c51ff9fb424e8e7a2cf5a79cec161d7f86d7dd465d3d0fc25489f8a"
+      },
+      "changedRootFields": [
+        5,
+        6,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 41,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "changed",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": false,
+        "tabCounts": {
+          "before": 42,
+          "after": 42
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 3
+        },
+        "knownPlacedEntityTabByteIdentical": false,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "comparableExistingPairs": 1,
+        "byteIdenticalExistingPairs": 0,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 2,
+          "after": 2
+        }
+      }
+    },
+    {
+      "caseId": "decoration-parent-rotation-export",
+      "comparisonKind": "independent-native-export",
+      "before": {
+        "byteLength": 23273,
+        "sha256": "db003c66d87595dce3a8d661180fdbce99fbf468bfb3e2710cc38db3c1f4cd0b"
+      },
+      "after": {
+        "byteLength": 23288,
+        "sha256": "5857fb5eb47216d70950f2ec1b980c29d9c51fb8c4a7900b19425dfce9f43034"
+      },
+      "changedRootFields": [
+        5,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 42,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "changed",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 44,
+          "after": 44
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "comparableExistingPairs": 2,
+        "byteIdenticalExistingPairs": 1,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 4,
+          "after": 4
+        }
+      }
+    },
+    {
+      "caseId": "decoration-parent-scale-export",
+      "comparisonKind": "independent-native-export",
+      "before": {
+        "byteLength": 23273,
+        "sha256": "db003c66d87595dce3a8d661180fdbce99fbf468bfb3e2710cc38db3c1f4cd0b"
+      },
+      "after": {
+        "byteLength": 23273,
+        "sha256": "20850cee311690b9e57bcb8c727a9c811040cfcc9302a07fc83c9b2c4a4485d2"
+      },
+      "changedRootFields": [
+        5,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 42,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "changed",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 44,
+          "after": 44
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "comparableExistingPairs": 2,
+        "byteIdenticalExistingPairs": 1,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 4,
+          "after": 4
+        }
+      }
+    },
+    {
+      "caseId": "decoration-deletion-export",
+      "comparisonKind": "independent-native-export",
+      "before": {
+        "byteLength": 23273,
+        "sha256": "db003c66d87595dce3a8d661180fdbce99fbf468bfb3e2710cc38db3c1f4cd0b"
+      },
+      "after": {
+        "byteLength": 23122,
+        "sha256": "d7c9ab658fef4362a1e1715fb2ca3708c9c2ca3352a04dd5ff3dc57753f1ad38"
+      },
+      "changedRootFields": [
+        5,
+        27,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 41,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "changed",
+        "27": "changed"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 44,
+          "after": 44
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "comparableExistingPairs": 2,
+        "byteIdenticalExistingPairs": 1,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 4,
+          "after": 4
+        }
+      }
+    },
+    {
+      "caseId": "decorated-parent-duplication-export",
+      "comparisonKind": "independent-native-export",
+      "before": {
+        "byteLength": 23273,
+        "sha256": "db003c66d87595dce3a8d661180fdbce99fbf468bfb3e2710cc38db3c1f4cd0b"
+      },
+      "after": {
+        "byteLength": 24151,
+        "sha256": "7ec9533d6708e83d91bcadd5333919b984ded1075da823c10aa00e2427c38c8f"
+      },
+      "changedRootFields": [
+        5,
+        6,
+        27,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 40,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "changed",
+        "27": "changed"
+      },
+      "registry": {
+        "wholeRootByteIdentical": false,
+        "tabCounts": {
+          "before": 44,
+          "after": 44
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 3
+        },
+        "knownPlacedEntityTabByteIdentical": false,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "comparableExistingPairs": 2,
+        "byteIdenticalExistingPairs": 1,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 4,
+          "after": 4
+        }
+      }
+    },
+    {
+      "caseId": "torch-reposition-native-return",
+      "comparisonKind": "generated-native-return",
+      "before": {
+        "byteLength": 22810,
+        "sha256": "f48997013d965618409b1eb05768044de98c6398eaeb16303552829b6cc8d6f1"
+      },
+      "after": {
+        "byteLength": 22810,
+        "sha256": "9665faccae9aaa56646553ea8d64b69c10857fc9348974883f5bd61abc110adc"
+      },
+      "changedRootFields": [
+        40
+      ],
+      "unchangedRootOccurrenceCount": 44,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "byte-identical",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 42,
+          "after": 42
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "comparableExistingPairs": 1,
+        "byteIdenticalExistingPairs": 1,
+        "changedExistingScalarFieldEncodings": 0,
+        "existingPrefixByteIdentical": true,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 2,
+          "after": 2
+        }
+      }
+    },
+    {
+      "caseId": "torch-placement-native-return",
+      "comparisonKind": "generated-native-return",
+      "before": {
+        "byteLength": 25728,
+        "sha256": "c62444ca0f8d26b4559e6fc7bfe715c9529e8f964cf34be806f4b5aa4c9a8bf8"
+      },
+      "after": {
+        "byteLength": 25728,
+        "sha256": "bb6717f75d8c0aa1bed4e779e330e374592c2de23b698c000272adff8f01df82"
+      },
+      "changedRootFields": [
+        40
+      ],
+      "unchangedRootOccurrenceCount": 44,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "byte-identical",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 42,
+          "after": 42
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 7,
+          "after": 7
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "comparableExistingPairs": 1,
+        "byteIdenticalExistingPairs": 1,
+        "changedExistingScalarFieldEncodings": 0,
+        "existingPrefixByteIdentical": true,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 2,
+          "after": 2
+        }
+      }
+    },
+    {
+      "caseId": "decoration-cross-scene-native-return",
+      "comparisonKind": "generated-native-return",
+      "before": {
+        "byteLength": 24567,
+        "sha256": "46659695c2c3bd45c0db86e3ae65552c28f96088401fa44a779c8126ef89c183"
+      },
+      "after": {
+        "byteLength": 24567,
+        "sha256": "7572bd65352352cd9b11dd09c7e0a318c091b2ddaf5a85b44813a79c1d6ef55c"
+      },
+      "changedRootFields": [
+        40
+      ],
+      "unchangedRootOccurrenceCount": 44,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "byte-identical",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 42,
+          "after": 42
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 4,
+          "after": 4
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "comparableExistingPairs": 1,
+        "byteIdenticalExistingPairs": 1,
+        "changedExistingScalarFieldEncodings": 0,
+        "existingPrefixByteIdentical": true,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 2,
+          "after": 2
+        }
+      }
+    },
+    {
+      "caseId": "decoration-attachment-native-return",
+      "comparisonKind": "generated-native-return",
+      "before": {
+        "byteLength": 25130,
+        "sha256": "6e960edc9716ea742e50cefc167e48fafeb14f81decd082486db8c391ac4d2c9"
+      },
+      "after": {
+        "byteLength": 25264,
+        "sha256": "79e5bfba64ee7b290f708932a95e0a42f8eaadc98d2f1e2c64ce46b21837a73a"
+      },
+      "changedRootFields": [
+        1,
+        2,
+        6,
+        22,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 39,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "byte-identical",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": false,
+        "tabCounts": {
+          "before": 42,
+          "after": 44
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 4,
+          "after": 4
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [],
+        "changedChildOccurrenceCount": 0
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 1,
+          "after": 2
+        },
+        "comparableExistingPairs": 1,
+        "byteIdenticalExistingPairs": 0,
+        "changedExistingScalarFieldEncodings": 2,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 2,
+          "after": 4
+        }
+      }
+    },
+    {
+      "caseId": "decoration-merge-native-return",
+      "comparisonKind": "generated-native-return",
+      "before": {
+        "byteLength": 23278,
+        "sha256": "02f07916a3b6d88eaf2cd13bf9c3fc89dedc48ef54a58c7d78a8627dc5870f90"
+      },
+      "after": {
+        "byteLength": 23323,
+        "sha256": "0e437b8c759ff447082a8005fc1c231e2b4f26707cfa0bb956f2681ab63c3036"
+      },
+      "changedRootFields": [
+        1,
+        2,
+        29,
+        40,
+        46
+      ],
+      "unchangedRootOccurrenceCount": 40,
+      "protectedRootStatus": {
+        "4": "byte-identical",
+        "5": "byte-identical",
+        "27": "byte-identical"
+      },
+      "registry": {
+        "wholeRootByteIdentical": true,
+        "tabCounts": {
+          "before": 44,
+          "after": 44
+        },
+        "knownPlacedEntityGroupCounts": {
+          "before": 1,
+          "after": 1
+        },
+        "knownPlacedEntityMembershipCounts": {
+          "before": 2,
+          "after": 2
+        },
+        "knownPlacedEntityTabByteIdentical": true,
+        "knownPlacedEntityTabOrdinalUnchanged": true
+      },
+      "root29": {
+        "childCounts": {
+          "before": 5,
+          "after": 5
+        },
+        "changedChildFieldNumbers": [
+          4
+        ],
+        "changedChildOccurrenceCount": 1
+      },
+      "root46": {
+        "pairCounts": {
+          "before": 2,
+          "after": 3
+        },
+        "comparableExistingPairs": 2,
+        "byteIdenticalExistingPairs": 0,
+        "changedExistingScalarFieldEncodings": 4,
+        "existingPrefixByteIdentical": false,
+        "unsignedFieldsAboveSafeIntegerCounts": {
+          "before": 4,
+          "after": 6
+        }
+      }
+    }
+  ],
+  "root2FilenameCorrelation": {
+    "caseCount": 5,
+    "matchingCases": 2,
+    "stemSource": "Retained generated input filenames; no stem was inferred from the returned root-2 payload.",
+    "nativeFilePickerNamesIndependentlyObserved": false,
+    "semanticMeaningEstablished": false,
+    "mergeOrDiscardPermissionGranted": false,
+    "cases": [
+      {
+        "caseId": "torch-reposition-native-return",
+        "root2Changed": false,
+        "returnedUtf8MatchesRetainedGeneratedFilenameStem": false
+      },
+      {
+        "caseId": "torch-placement-native-return",
+        "root2Changed": false,
+        "returnedUtf8MatchesRetainedGeneratedFilenameStem": false
+      },
+      {
+        "caseId": "decoration-cross-scene-native-return",
+        "root2Changed": false,
+        "returnedUtf8MatchesRetainedGeneratedFilenameStem": false
+      },
+      {
+        "caseId": "decoration-attachment-native-return",
+        "root2Changed": true,
+        "returnedUtf8MatchesRetainedGeneratedFilenameStem": true
+      },
+      {
+        "caseId": "decoration-merge-native-return",
+        "root2Changed": true,
+        "returnedUtf8MatchesRetainedGeneratedFilenameStem": true
+      }
+    ]
+  },
+  "validation": {
+    "runtime": "Node.js v24.22.3",
+    "classifierTests": {
+      "command": "node --test tests/native-rewrite-classifier.test.ts",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheckPassed": true,
+    "limits": {
+      "minimumInputBytes": 24,
+      "maximumInputBytes": 67108864,
+      "maximumInspectedFields": 1000000,
+      "maximumReportedDifferences": 2000
+    },
+    "maximumObservedInspectedFields": 488,
+    "cliReadsStableRegularFilesOnly": true,
+    "nonblockingFifoRefusalTestPassed": true,
+    "cliWritesFiles": false
+  },
+  "mergeAuthorization": {
+    "granted": false,
+    "changedRootsMayBeDiscarded": false,
+    "mergePolicyChanged": false
+  },
+  "publication": {
+    "nativeFilesIncluded": false,
+    "privateInputPathsIncluded": false,
+    "privateNamesOrFilenameStemsIncluded": false,
+    "resourceIdentitiesIncluded": false,
+    "coordinatesOrRawPayloadValuesIncluded": false
+  }
+}

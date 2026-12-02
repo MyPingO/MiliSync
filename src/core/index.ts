@@ -2,6 +2,12 @@ export { inspectGil, maximumGilBytes } from './gil.ts';
 export { compareGil, planMerge, resolveMerge } from './merge.ts';
 export { sha256Fingerprint } from './vendor/binary/fingerprint.ts';
 export { buildResourceIndex, summarizeResourceIndex, resourceIndexLimits } from './resource-index.ts';
+export { planObjectStructureMerge, summarizeObjectStructurePlan, objectStructureLimits } from './object-structure.ts';
+export type {
+  ObjectStructurePlan, ObjectStructureOperation, ObjectStructureOperationKind, ObjectStructureConflict,
+  ObjectStructureSourceSummary, ObjectStructureDependencyImpact, ObjectStructureIssue,
+  ObjectRecordObservation, ObjectRecordPresence, ObjectRecordChange, ObjectDependencySummary,
+} from './object-structure.ts';
 export type {
   ResourceIndex, ResourceIdentity, ResourceCategory, IndexedResource, IndexedComponent,
   IndexedSection, ResourceDependency, ResourceDependencyKind, ResourceIndexDiagnostic,

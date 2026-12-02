@@ -30,6 +30,7 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Both change the same position, rotation, or scale differently | Ask which complete vector to keep |
 | Native save-envelope fields 40 or 46 differ | Require one explicit source for the complete opaque envelope |
 | Objects added/deleted, identity sets changed, references changed | Show blockers; do not export a partial merge |
+| Both copies introduce different objects under the same entity ID | Show a specific collision blocker; do not remap IDs automatically |
 | Decoration definitions, inherited metadata, unsupported owners or structural decoration edits | Preserve unchanged bytes; block edits |
 | Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs | Preserve in snapshots; block an unsupported merge |
 
@@ -58,6 +59,8 @@ The NSIS installer is written under `src-tauri/target/release/bundle/nsis/`. A c
 
 The local [Windows build helpers](docs/windows-build.md) support Windows and the documented Linux-to-Windows MSVC cross-build route. The 0.2.0 cross build produced an x64 executable and NSIS installer from source commit `5be7b124d1caf016de53311026ae777d5d3dcf81`. The [build receipt](validation/windows/0.2.0-x64-build.json) records the exact artifacts and checksums. The installer is unsigned; Windows launch, installation, dialogs, and filesystem behavior still need a Windows smoke test.
 
+The signed updater runtime remains on its separate candidate branch while browser, signing and Windows acceptance gates are open. The [release preparation guide](docs/releases.md) documents the portable offline checker, which requires the exact source, five release assets and successful cryptographic verification. The candidate still lacks its pinned release public key and a completed signed installer. The existing 0.2 installer needs one manual installation of an updater-enabled build before subsequent versions can update in place.
+
 ## Browser preview for interface development
 
 ```sh
@@ -82,6 +85,8 @@ Development takes place on `develop`. GitHub Actions are not required or configu
 The owner's complete private regression corpus is retained separately, with original filenames, version notes, checksums and a recovery script. See [private reference retrieval](docs/private-reference-corpus.md) and the [production corpus audit](docs/private-corpus-audit.md).
 
 The [read-only resource and dependency index](docs/resource-index.md) inventories supported identities, declared relationships, components and opaque records. It has been exercised on the complete private save and all nine related GIA packages. Coverage remains partial, and this development API does not enable additional merge categories or certify safe deletion.
+
+The [read-only object-structure planner](docs/object-structure.md) distinguishes additions, deletion, matching additions, ID collisions and delete/modify conflicts, with known dependency and registry impacts. It grants no structural writes. The [native-save rewrite study](docs/native-save-rewrites.md) compares thirteen retained edit/return pairs and explains why unexplained editor changes remain blocked.
 
 The verified [decoration-transform subset](docs/decoration-merging.md) is integrated into normal comparison, conflict review and export in the current source. It combines eligible parent-local decoration vectors with unrelated object transforms. An edited child's complete parent record must remain unchanged in both copies. The normal API reproduces the exact [controlled native trial](docs/decoration-transform-trial.md) output whose decoration records, six vectors, owner collections and displayed values were preserved. Current browser layout and Windows runtime checks remain pending; this source update does not replace the previously built installer.
 

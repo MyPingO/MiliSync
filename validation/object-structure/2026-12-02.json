@@ -1,0 +1,730 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "repository": "MyPingO/MiliSync",
+  "targetBranch": "develop",
+  "baseCommit": "ec9fcfccbaf7c4b2162c109e3792a16ee37329b2",
+  "scope": "Read-only entity structural planning, ordinary add/add collision refusal and existing production-core regression. No structural writer or native import.",
+  "sourceFiles": [
+    {
+      "path": "src/core/object-structure.ts",
+      "sha256": "bb295e87b59fed5b6f3286f2b82dac183a9dfd944da882b0c64c4b51a3ead016"
+    },
+    {
+      "path": "src/core/index.ts",
+      "sha256": "4453905991698c426453a58121d3c1684a705178b4f93ef896165d7564e00c18"
+    },
+    {
+      "path": "src/core/merge.ts",
+      "sha256": "1044791265dc0c3ed495c7591e91aaaf9d108495f51fd622af8ce2095564e10f"
+    },
+    {
+      "path": "src/core/resource-index.ts",
+      "sha256": "a0d408ee08e67d3021a0fb7449877159bf5a5d9f0d2cd8d9b8a42fc1535b7b71"
+    },
+    {
+      "path": "scripts/inspect-object-structure.ts",
+      "sha256": "1c520a6c86487d4fa3526c8f625191a93212017366771ab6ae230bea5d9180f3"
+    },
+    {
+      "path": "scripts/verify-private-corpus.ts",
+      "sha256": "007e8bb3c0840e7145a9bf8d0091b866a687965abfcd72358e8809746e520b3a"
+    },
+    {
+      "path": "tests/object-structure.test.ts",
+      "sha256": "a097e489ed52e01bc814f92604839ec69364c9e271167bf29bc264bd79bd3881"
+    },
+    {
+      "path": "tests/object-structure-cli.test.ts",
+      "sha256": "68e539d9a86b408747a94c9eb43ffed9fbcc8683cd566e81813dea259a4ac74c"
+    }
+  ],
+  "checks": {
+    "completeNodeSuite": {
+      "total": 177,
+      "passed": 176,
+      "failed": 0,
+      "skipped": 1,
+      "skip": "Optional historical torch native re-export pair was not configured; native torch fixtures and accepted decoration re-export pair ran."
+    },
+    "structuralCoreTests": {
+      "passed": 20,
+      "includedInCompleteSuite": true
+    },
+    "structuralCliTests": {
+      "passed": 2,
+      "includedInCompleteSuite": true
+    },
+    "nativeRewriteClassifierTests": {
+      "passed": 14,
+      "includedInCompleteSuite": true
+    },
+    "typescript": "passed",
+    "productionFrontendBuild": "passed",
+    "newInspectorAndClassifierStandaloneStrictTypeScript": "passed",
+    "independentStructuralReview": "completed; 22 structural core and CLI cases independently rerun"
+  },
+  "fullSaveIdenticalInputs": {
+    "purpose": "Same full-save bytes supplied as ancestor, local and incoming; an inventory/no-op baseline, not a full-save structural merge or dependency-closure proof.",
+    "report": {
+      "schemaVersion": 1,
+      "readOnly": true,
+      "nativeEditorImport": "not performed",
+      "summary": {
+        "schemaVersion": 1,
+        "readOnly": true,
+        "status": "no-structural-changes",
+        "analyzedSourceCount": 1,
+        "sources": {
+          "base": {
+            "byteLength": 21832332,
+            "fingerprint": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+            "validGil": true,
+            "entityInventoryComplete": true,
+            "observedEntityRecords": 531,
+            "unidentifiedEntityRecords": 0,
+            "ambiguousEntityIdentities": 0,
+            "entityCollectionCount": 1,
+            "registryCollectionCount": 1,
+            "knownRegistryMemberships": 521,
+            "opaqueSections": 37,
+            "opaqueComponents": 202736,
+            "indexDiagnosticCount": 5552,
+            "incompleteIdentityNamespaceCount": 1
+          },
+          "local": {
+            "byteLength": 21832332,
+            "fingerprint": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+            "validGil": true,
+            "entityInventoryComplete": true,
+            "observedEntityRecords": 531,
+            "unidentifiedEntityRecords": 0,
+            "ambiguousEntityIdentities": 0,
+            "entityCollectionCount": 1,
+            "registryCollectionCount": 1,
+            "knownRegistryMemberships": 521,
+            "opaqueSections": 37,
+            "opaqueComponents": 202736,
+            "indexDiagnosticCount": 5552,
+            "incompleteIdentityNamespaceCount": 1
+          },
+          "incoming": {
+            "byteLength": 21832332,
+            "fingerprint": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+            "validGil": true,
+            "entityInventoryComplete": true,
+            "observedEntityRecords": 531,
+            "unidentifiedEntityRecords": 0,
+            "ambiguousEntityIdentities": 0,
+            "entityCollectionCount": 1,
+            "registryCollectionCount": 1,
+            "knownRegistryMemberships": 521,
+            "opaqueSections": 37,
+            "opaqueComponents": 202736,
+            "indexDiagnosticCount": 5552,
+            "incompleteIdentityNamespaceCount": 1
+          }
+        },
+        "operationCounts": {
+          "addition": 0,
+          "matching-additions": 0,
+          "addition-collision": 0,
+          "deletion": 0,
+          "matching-deletions": 0,
+          "delete-modify": 0,
+          "unresolved": 0
+        },
+        "reportedOperations": 0,
+        "omittedOperations": 0,
+        "conflicts": {
+          "additionIdentityCollisions": 0,
+          "deletionModification": 0,
+          "ambiguousIdentities": 0
+        },
+        "conflictScope": "reported-operations",
+        "reportedDependencyImpacts": 0,
+        "omittedDependencyImpacts": 0,
+        "dependencyImpactScope": "reported-operations",
+        "issueCount": 4,
+        "reportedIssues": 4,
+        "omittedIssues": 0,
+        "retainedEntityOrderChanged": {
+          "local": false,
+          "incoming": false
+        },
+        "registryBytesChanged": {
+          "local": false,
+          "incoming": false
+        },
+        "referenceCoverage": "partial",
+        "completeDependencyClosure": false,
+        "writeSupport": {
+          "creation": false,
+          "deletion": false,
+          "identityRemapping": false
+        }
+      }
+    },
+    "measurement": {
+      "exitCode": 0,
+      "elapsedSeconds": 4.262,
+      "peakResidentKiB": 515104,
+      "originalFileUnchanged": true
+    },
+    "diagnosticInterpretation": "Index diagnostic counts are coverage observations, not proof of corrupt game data. Reference coverage remains partial."
+  },
+  "retainedAndDerivedStructuralCases": {
+    "nativeEditorImport": "not performed",
+    "originalFilesUnchanged": true,
+    "cases": [
+      {
+        "caseId": "retained-native-addition",
+        "evidenceKind": "native-export-pair-with-identical-incoming-ancestor",
+        "summary": {
+          "schemaVersion": 1,
+          "readOnly": true,
+          "status": "review-required",
+          "analyzedSourceCount": 2,
+          "sources": {
+            "base": {
+              "byteLength": 22805,
+              "fingerprint": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 12,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 2,
+              "opaqueSections": 40,
+              "opaqueComponents": 219,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            },
+            "local": {
+              "byteLength": 23385,
+              "fingerprint": "bf88bb082c51ff9fb424e8e7a2cf5a79cec161d7f86d7dd465d3d0fc25489f8a",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 13,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 3,
+              "opaqueSections": 40,
+              "opaqueComponents": 249,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            },
+            "incoming": {
+              "byteLength": 22805,
+              "fingerprint": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 12,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 2,
+              "opaqueSections": 40,
+              "opaqueComponents": 219,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            }
+          },
+          "operationCounts": {
+            "addition": 1,
+            "matching-additions": 0,
+            "addition-collision": 0,
+            "deletion": 0,
+            "matching-deletions": 0,
+            "delete-modify": 0,
+            "unresolved": 0
+          },
+          "reportedOperations": 1,
+          "omittedOperations": 0,
+          "conflicts": {
+            "additionIdentityCollisions": 0,
+            "deletionModification": 0,
+            "ambiguousIdentities": 0
+          },
+          "conflictScope": "reported-operations",
+          "reportedDependencyImpacts": 2,
+          "omittedDependencyImpacts": 0,
+          "dependencyImpactScope": "reported-operations",
+          "issueCount": 2,
+          "reportedIssues": 2,
+          "omittedIssues": 0,
+          "retainedEntityOrderChanged": {
+            "local": false,
+            "incoming": false
+          },
+          "registryBytesChanged": {
+            "local": true,
+            "incoming": false
+          },
+          "referenceCoverage": "partial",
+          "completeDependencyClosure": false,
+          "writeSupport": {
+            "creation": false,
+            "deletion": false,
+            "identityRemapping": false
+          }
+        }
+      },
+      {
+        "caseId": "matching-concurrent-additions",
+        "evidenceKind": "same-retained-native-addition-used-for-both-branches",
+        "summary": {
+          "schemaVersion": 1,
+          "readOnly": true,
+          "status": "review-required",
+          "analyzedSourceCount": 2,
+          "sources": {
+            "base": {
+              "byteLength": 22805,
+              "fingerprint": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 12,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 2,
+              "opaqueSections": 40,
+              "opaqueComponents": 219,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            },
+            "local": {
+              "byteLength": 23385,
+              "fingerprint": "bf88bb082c51ff9fb424e8e7a2cf5a79cec161d7f86d7dd465d3d0fc25489f8a",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 13,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 3,
+              "opaqueSections": 40,
+              "opaqueComponents": 249,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            },
+            "incoming": {
+              "byteLength": 23385,
+              "fingerprint": "bf88bb082c51ff9fb424e8e7a2cf5a79cec161d7f86d7dd465d3d0fc25489f8a",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 13,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 3,
+              "opaqueSections": 40,
+              "opaqueComponents": 249,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            }
+          },
+          "operationCounts": {
+            "addition": 0,
+            "matching-additions": 1,
+            "addition-collision": 0,
+            "deletion": 0,
+            "matching-deletions": 0,
+            "delete-modify": 0,
+            "unresolved": 0
+          },
+          "reportedOperations": 1,
+          "omittedOperations": 0,
+          "conflicts": {
+            "additionIdentityCollisions": 0,
+            "deletionModification": 0,
+            "ambiguousIdentities": 0
+          },
+          "conflictScope": "reported-operations",
+          "reportedDependencyImpacts": 4,
+          "omittedDependencyImpacts": 0,
+          "dependencyImpactScope": "reported-operations",
+          "issueCount": 3,
+          "reportedIssues": 3,
+          "omittedIssues": 0,
+          "retainedEntityOrderChanged": {
+            "local": false,
+            "incoming": false
+          },
+          "registryBytesChanged": {
+            "local": true,
+            "incoming": true
+          },
+          "referenceCoverage": "partial",
+          "completeDependencyClosure": false,
+          "writeSupport": {
+            "creation": false,
+            "deletion": false,
+            "identityRemapping": false
+          }
+        }
+      },
+      {
+        "caseId": "competing-addition-records",
+        "evidenceKind": "derived-one-vector-edit-on-the-newly-added-record",
+        "summary": {
+          "schemaVersion": 1,
+          "readOnly": true,
+          "status": "conflicts",
+          "analyzedSourceCount": 3,
+          "sources": {
+            "base": {
+              "byteLength": 22805,
+              "fingerprint": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 12,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 2,
+              "opaqueSections": 40,
+              "opaqueComponents": 219,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            },
+            "local": {
+              "byteLength": 23385,
+              "fingerprint": "bf88bb082c51ff9fb424e8e7a2cf5a79cec161d7f86d7dd465d3d0fc25489f8a",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 13,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 3,
+              "opaqueSections": 40,
+              "opaqueComponents": 249,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            },
+            "incoming": {
+              "byteLength": 23390,
+              "fingerprint": "eb53e213647ad4ca9ffabd3fa602a7e43edf1f040b6e19ac7f84ea2089c8215e",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 13,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 3,
+              "opaqueSections": 40,
+              "opaqueComponents": 249,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            }
+          },
+          "operationCounts": {
+            "addition": 0,
+            "matching-additions": 0,
+            "addition-collision": 1,
+            "deletion": 0,
+            "matching-deletions": 0,
+            "delete-modify": 0,
+            "unresolved": 0
+          },
+          "reportedOperations": 1,
+          "omittedOperations": 0,
+          "conflicts": {
+            "additionIdentityCollisions": 1,
+            "deletionModification": 0,
+            "ambiguousIdentities": 0
+          },
+          "conflictScope": "reported-operations",
+          "reportedDependencyImpacts": 4,
+          "omittedDependencyImpacts": 0,
+          "dependencyImpactScope": "reported-operations",
+          "issueCount": 3,
+          "reportedIssues": 3,
+          "omittedIssues": 0,
+          "retainedEntityOrderChanged": {
+            "local": false,
+            "incoming": false
+          },
+          "registryBytesChanged": {
+            "local": true,
+            "incoming": true
+          },
+          "referenceCoverage": "partial",
+          "completeDependencyClosure": false,
+          "writeSupport": {
+            "creation": false,
+            "deletion": false,
+            "identityRemapping": false
+          }
+        }
+      },
+      {
+        "caseId": "deletion-versus-modification",
+        "evidenceKind": "derived-reversed-native-addition-pair-with-one-vector-edit",
+        "summary": {
+          "schemaVersion": 1,
+          "readOnly": true,
+          "status": "conflicts",
+          "analyzedSourceCount": 3,
+          "sources": {
+            "base": {
+              "byteLength": 23385,
+              "fingerprint": "bf88bb082c51ff9fb424e8e7a2cf5a79cec161d7f86d7dd465d3d0fc25489f8a",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 13,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 3,
+              "opaqueSections": 40,
+              "opaqueComponents": 249,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            },
+            "local": {
+              "byteLength": 22805,
+              "fingerprint": "8199179cfd103708b0acc3cceede02b470bc1610473cea9c484d941d849b5489",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 12,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 2,
+              "opaqueSections": 40,
+              "opaqueComponents": 219,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            },
+            "incoming": {
+              "byteLength": 23390,
+              "fingerprint": "eb53e213647ad4ca9ffabd3fa602a7e43edf1f040b6e19ac7f84ea2089c8215e",
+              "validGil": true,
+              "entityInventoryComplete": true,
+              "observedEntityRecords": 13,
+              "unidentifiedEntityRecords": 0,
+              "ambiguousEntityIdentities": 0,
+              "entityCollectionCount": 1,
+              "registryCollectionCount": 1,
+              "knownRegistryMemberships": 3,
+              "opaqueSections": 40,
+              "opaqueComponents": 249,
+              "indexDiagnosticCount": 0,
+              "incompleteIdentityNamespaceCount": 1
+            }
+          },
+          "operationCounts": {
+            "addition": 0,
+            "matching-additions": 0,
+            "addition-collision": 0,
+            "deletion": 0,
+            "matching-deletions": 0,
+            "delete-modify": 1,
+            "unresolved": 0
+          },
+          "reportedOperations": 1,
+          "omittedOperations": 0,
+          "conflicts": {
+            "additionIdentityCollisions": 0,
+            "deletionModification": 1,
+            "ambiguousIdentities": 0
+          },
+          "conflictScope": "reported-operations",
+          "reportedDependencyImpacts": 4,
+          "omittedDependencyImpacts": 0,
+          "dependencyImpactScope": "reported-operations",
+          "issueCount": 2,
+          "reportedIssues": 2,
+          "omittedIssues": 0,
+          "retainedEntityOrderChanged": {
+            "local": false,
+            "incoming": false
+          },
+          "registryBytesChanged": {
+            "local": true,
+            "incoming": false
+          },
+          "referenceCoverage": "partial",
+          "completeDependencyClosure": false,
+          "writeSupport": {
+            "creation": false,
+            "deletion": false,
+            "identityRemapping": false
+          }
+        }
+      }
+    ],
+    "derivedInput": {
+      "byteLength": 23390,
+      "sha256": "eb53e213647ad4ca9ffabd3fa602a7e43edf1f040b6e19ac7f84ea2089c8215e",
+      "derivation": "Add 1 to the newly added entity position x and round to float32; retain all other fields."
+    },
+    "ordinaryMerge": {
+      "status": "blocked",
+      "blockersByCode": {
+        "entity-added": 2,
+        "opaque-root": 2,
+        "entity-addition-collision": 1
+      },
+      "exportRefused": true
+    },
+    "evidenceLimit": "Derived concurrent and deletion relationships are local regression inputs, not observed native three-way editing or import acceptance.",
+    "nativeAdditionPreservation": {
+      "preservedAncestorEntityRecords": 12,
+      "addedEntityRecords": 1,
+      "addedKnownRegistryMemberships": 1
+    }
+  },
+  "productionCoreRegression": {
+    "report": {
+      "byteLength": 21832332,
+      "entityRecords": 531,
+      "rootSections": 42,
+      "supportedTransformRecords": 519,
+      "mergeChecks": "passed",
+      "resources": [
+        {
+          "byteLength": 1877862,
+          "primaryRecords": 108,
+          "secondaryRecords": 10621
+        },
+        {
+          "byteLength": 2212696,
+          "primaryRecords": 12,
+          "secondaryRecords": 10680
+        },
+        {
+          "byteLength": 200569,
+          "primaryRecords": 40,
+          "secondaryRecords": 847
+        },
+        {
+          "byteLength": 28535,
+          "primaryRecords": 4,
+          "secondaryRecords": 53
+        },
+        {
+          "byteLength": 15871,
+          "primaryRecords": 2,
+          "secondaryRecords": 0
+        },
+        {
+          "byteLength": 35150,
+          "primaryRecords": 1,
+          "secondaryRecords": 171
+        },
+        {
+          "byteLength": 2922,
+          "primaryRecords": 1,
+          "secondaryRecords": 0
+        },
+        {
+          "byteLength": 181077,
+          "primaryRecords": 20,
+          "secondaryRecords": 776
+        },
+        {
+          "byteLength": 9090,
+          "primaryRecords": 2,
+          "secondaryRecords": 0
+        }
+      ],
+      "elapsedMilliseconds": 7111,
+      "nativeEditorImport": "not tested"
+    },
+    "measurement": {
+      "exitCode": 0,
+      "elapsedSeconds": 7.351,
+      "peakResidentKiB": 716920
+    },
+    "scope": "Existing actual transform merge, conflict and opaque-refusal checks on the complete save, plus nine GIA round trips. This harness is not a single-merge benchmark."
+  },
+  "originalInputPreservation": {
+    "checkedFiles": 10,
+    "allUnchanged": true,
+    "files": [
+      {
+        "ordinal": 0,
+        "byteLength": 21832332,
+        "sha256": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1"
+      },
+      {
+        "ordinal": 1,
+        "byteLength": 1877862,
+        "sha256": "5bce1bb6310e0e9e6b383e81b821baf4cfd757a47f82cef812736a5eeb466af3"
+      },
+      {
+        "ordinal": 2,
+        "byteLength": 2212696,
+        "sha256": "79d5dcb95aa88f759cccbd3db5a6fe50b9eb27d8ca0c1ac79bed49f592d42b64"
+      },
+      {
+        "ordinal": 3,
+        "byteLength": 200569,
+        "sha256": "fa5b45f30782865f2a4a45a41ae5acc9c3339271a6d0874df132dcc089c7f923"
+      },
+      {
+        "ordinal": 4,
+        "byteLength": 28535,
+        "sha256": "0c0de45c49fb4eb2688e8f0e7cf6536e56d5f3576ddf2977018f6f3431d363a9"
+      },
+      {
+        "ordinal": 5,
+        "byteLength": 15871,
+        "sha256": "167135ad7b34730c13209f048ca229110c4a444f1fc14c28d8aca2f35f3326ac"
+      },
+      {
+        "ordinal": 6,
+        "byteLength": 35150,
+        "sha256": "c47c5b3ba1a1a7632d7398b65cb7e65b9020fbdcfb3ae5f7a70556d23d5ad39f"
+      },
+      {
+        "ordinal": 7,
+        "byteLength": 2922,
+        "sha256": "e2cc50aba4d60ec1f71f58b1dfdb434e4dd7fa4f705808969704cf8a26c08a6c"
+      },
+      {
+        "ordinal": 8,
+        "byteLength": 181077,
+        "sha256": "c07a8363aee91fbfa30516c11fbf77e47bcaea4e780aef126abc59a446833792"
+      },
+      {
+        "ordinal": 9,
+        "byteLength": 9090,
+        "sha256": "d4fbb476f93d63144f804325aa933dcb80b4743f9bf2f5dd255f432d77deb2b3"
+      }
+    ]
+  },
+  "writeSupport": {
+    "creation": false,
+    "deletion": false,
+    "identityRemapping": false
+  },
+  "publicReportContainsPrivatePayloads": false,
+  "nativeEditorImport": "not performed in this checkpoint",
+  "browserExecution": "not performed; previously recorded environment browser/URL policy restriction remains in effect",
+  "windowsBuildAndInstall": "not performed",
+  "remainingGates": [
+    "Profile-specific reference and registry closure before structural writes",
+    "Disjoint standalone additions before general remapping",
+    "Native acceptance of any future structural writer",
+    "Separate browser and Windows validation of current development source"
+  ]
+}

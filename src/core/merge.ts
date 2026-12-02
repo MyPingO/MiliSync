@@ -255,6 +255,15 @@ export function planMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomin
   if (!sources.base.collection) blockers.push({ id: 'missing-collection', code: 'missing-collection', message: 'Choose an initialized GIL save with an entity collection as the common ancestor.' });
   const localEntities = new Map(sources.local.entities.map(entity => [entity.object.entityId, entity]));
   const incomingEntities = new Map(sources.incoming.entities.map(entity => [entity.object.entityId, entity]));
+  const baseIdentities = new Set(sources.base.entities.map(entity => entity.object.entityId));
+  for (const [entityId, localEntity] of localEntities) {
+    if (baseIdentities.has(entityId)) continue;
+    const incomingEntity = incomingEntities.get(entityId);
+    if (!incomingEntity || bytesEqual(localEntity.path.at(-1)!.field.encoded, incomingEntity.path.at(-1)!.field.encoded)) continue;
+    blockers.push({ id: `entity-addition-collision:${entityId}`, code: 'entity-addition-collision', entityId,
+      target: entityTarget(localEntity), rootFields: [5, 6],
+      message: 'The copies contain different newly observed object records with the same entity ID. Identity and reference planning is required; this version does not remap or export either addition.' });
+  }
   const changes: MergeChange[] = [];
   const conflicts: MergeConflict[] = [];
   for (const baseEntity of sources.base.entities) {

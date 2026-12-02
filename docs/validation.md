@@ -1,5 +1,33 @@
 # Validation checkpoint
 
+## Structural diagnostics, native rewrites and portable release tools — December 2, 2026
+
+The current development source adds a read-only entity-structure planner, a specific normal-merge blocker for competing additions under one identity, a native-save rewrite classifier, and portable tools for preparing a separate updater candidate. Creation, deletion and identity remapping remain disabled. The ordinary decoration integration recorded below remains in place.
+
+| Check | Current result |
+| --- | --- |
+| Complete Node core/component suite, with native torch fixtures and the accepted decoration return configured | 176 passed, zero failures; one optional historical torch re-export-pair test not configured |
+| New structural core and aggregate CLI cases | 20 core and two CLI tests passed, included above; independently rerun |
+| New native rewrite classifier cases | 14 passed, included above; independently reviewed and rerun |
+| TypeScript, standalone strict checks for both new inspectors, and production frontend build | Passed |
+| Full-save structural inventory with identical ancestor/local/incoming inputs | Passed with one reused source analysis, 531 entities and no structural operations; 4.262 seconds, 515,104 KiB peak resident memory |
+| Retained small native addition and three derived structural comparisons | Addition, matching addition, ID collision and delete/modify classifications passed; ordinary collision export refused |
+| Existing production-core regression on the complete save and nine GIA packages | Passed; 7.351 seconds, 716,920 KiB peak resident memory; all ten originals unchanged |
+| Portable release-readiness tests after integration | Ten passed with the real offline cryptographic case enabled |
+| Candidate manifest/source tests and independent combined release rerun | Seven candidate tests passed; independent combined rerun passed all 17 with no skips |
+| Fresh Rust release-verifier and storage tests | Nine verifier tests and 33 storage tests passed with Rust/Cargo 1.100.1 |
+| Actual clean updater candidate assessment | Correctly blocked at the missing pinned public key; no completed release bundle present |
+
+The full-save structural check is an inventory/no-op baseline, not a structural merge or proof that deletion is safe. The index retains partial reference coverage. A retained native addition adds one entity and one known registry membership while preserving all 12 prior entity records. Its concurrent-addition, collision and reversed deletion relationships are locally constructed regression inputs, not observed native three-way edit histories. Every structural write flag remains false. See the [structural guide](object-structure.md) and [source-hashed receipt](../validation/object-structure/2026-12-02.json).
+
+The native rewrite investigation executed 13 comparisons: eight independent native edit exports and five retained generated-input/native-return pairs. All five return pairs preserve optional roots 4, 5 and 27 exactly. Their metadata rewrites differ: one attachment return also changes root 22; root 46 can change existing scalar pairs while appending another pair. Two returned root-2 strings match their retained generated input filename stems, but the native file-picker names were not independently observed. These observations grant no discard rule or new merge permissions. All inputs remained unchanged; no new native import was performed. See the [rewrite study](native-save-rewrites.md) and [aggregate receipt](../validation/native-save-rewrites/2026-12-02.json).
+
+The portable release checker authenticates private verification copies whose hashes match the inspected installer, signature and pinned public key. Review reproduced and corrected a transient original-file substitution gap and ambiguous duplicate receipt fields. Real-verifier tests accept the authenticated public four-byte fixture and reject altered bytes even after checksums are regenerated or valid signed bytes temporarily replace the original installer path. These fixtures are not Windows installers. Hash-only inspection never satisfies the successful authentication path. The Windows helper now accepts a separate trusted candidate path; its actual Windows execution remains pending. See the [release guide](releases.md) and [tooling receipt](../validation/updater/release-tooling-2026-12-02.json).
+
+The clean updater candidate at `a786cd7f1418f104a51246c891aa394cfd899004` remains version 0.3.0 with updater 2.14.1. Its runtime, verifier and storage source are unchanged. Fresh verifier tests correspond to tree `77c3445a7dd1641680fef781a514ef79ce3075db`; fresh storage tests correspond to tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b`, which is also unchanged in `develop`. Full Tauri compilation was not repeated because this environment lacks GTK3 and WebKitGTK 4.1 prerequisites. Historical candidate compilation evidence is separate from this checkpoint.
+
+No updater runtime was enabled in `develop`, and no permanent key, release tag, GitHub release or signed installer was created. Browser execution and layout inspection remain blocked by the previously recorded environment restriction; no alternate browser route was attempted. Windows build/helper execution, install/upgrade acceptance and the permanent signing identity remain release gates. The existing 0.2 installer requires one manual installation to move to an updater-enabled build. No additional original game files or repeat of the completed decoration native trial is required for these gates.
+
 ## Ordinary decoration integration — December 2, 2026
 
 The verified decoration subset is now implemented in ordinary comparison, conflict review and export. It combines eligible parent-local vectors with unrelated object transforms and the existing explicit save-envelope choice. The complete parent of an edited decoration must remain byte-identical to the ancestor in both branches. The review shows the child's name, stable identity and parent context, including the case where only one of several same-name siblings changes. See the [scope and implementation guide](decoration-merging.md) and [source-hashed receipt](../validation/decoration-integration/2026-12-02.json).

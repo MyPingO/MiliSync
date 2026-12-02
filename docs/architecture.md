@@ -36,6 +36,14 @@ A decoration's local values depend on its parent. If either branch numerically e
 
 Resolution starts from the explicitly selected envelope source, rewrites both supported collections as needed, then reparses the actual combined file. It verifies selected raw vectors, every untouched record and field, identity order, containing lengths, root placement and container metadata. Decoration eligibility and reciprocal ownership are checked against that final file, and the parent invariant is checked again. Public plan summaries and caller buffers cannot alter privately retained authoritative decisions.
 
+## Read-only structural analysis
+
+`object-structure.ts` compares entity inventories from the resource index and reports additions, deletion, matching changes, add/add collisions and delete/modify conflicts. It keeps typed identity namespaces separate and distinguishes resolved dependency evidence from unresolved candidates. Unknown inventories cannot prove absence or retained order. Identical source bytes reuse one index analysis; summaries remain independent copies.
+
+No structural plan can be passed to a writer. Its creation, deletion and remapping support flags are always false. Aggregate reporting excludes names, identities and resource paths, and exposes bounded-detail omissions. Normal transform merging only adds a specific competing-addition diagnostic using its existing parsed entity maps; it does not run this index-based planner on every comparison. See [the structural scope](object-structure.md).
+
+The separate native rewrite classifier examines raw save sections and known registry structure without changing merge policy. Opaque shape matches, filename correlations and previously observed roots never grant discard or rewrite permission. Its [evidence guide](native-save-rewrites.md) distinguishes native edit exports from generated/native-return pairs.
+
 ## Persistence and monitoring
 
 Snapshots are content-addressed by SHA-256. Manifests retain revision identity, provenance, label, creation time, size, and hash. Reads verify the stored content before returning it. An operating-system lock prevents multiple application instances from mutating one history concurrently; one process mutex serializes commands with the watcher.

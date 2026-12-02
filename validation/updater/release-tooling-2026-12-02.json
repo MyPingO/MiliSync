@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "repository": "MyPingO/MiliSync",
+  "targetBranch": "develop",
+  "baseCommit": "ec9fcfccbaf7c4b2162c109e3792a16ee37329b2",
+  "scope": "Portable offline bundle authentication and explicit-candidate Windows build tooling. Updater runtime remains separate; this is not a release or installer receipt.",
+  "sourceFiles": [
+    {
+      "path": "scripts/release-readiness.mjs",
+      "sha256": "d4d111f461afaf45d675bb56bbcc2ca76c3f942548f348845b006c0ced55a05c"
+    },
+    {
+      "path": "scripts/release-readiness.test.mjs",
+      "sha256": "38487821ed32feacc4cd89e927a3fa6aeaa10db9fee7b10baeacaefd4231b83f"
+    },
+    {
+      "path": "scripts/windows-release.ps1",
+      "sha256": "8fbde19ce9afad5c24b806cbc6908df445f2cab48202023fdd333a5088b87d87"
+    },
+    {
+      "path": "docs/releases.md",
+      "sha256": "23c84f563c1fa7d5df89f18f98335b714caa3c97311ac38cc29789aaf63cbec9"
+    },
+    {
+      "path": "package.json",
+      "sha256": "53db776f9a0626e2624a6d630a21fb65d4af89e74178530a05b61a7c2b7a18d7"
+    }
+  ],
+  "candidateProvenance": {
+    "commit": "a786cd7f1418f104a51246c891aa394cfd899004",
+    "tree": "626dbd0a7b618dce3fd227fd0707bd9255df6e91",
+    "applicationVersion": "0.3.0",
+    "updaterVersion": "2.14.1",
+    "runtimeSourceUnchanged": true,
+    "releaseVerifierTree": "77c3445a7dd1641680fef781a514ef79ce3075db",
+    "storageTree": "21db73fe0d94fcc2a3f82e102d6923109e8dae0b",
+    "sourceFiles": [
+      {
+        "path": "crates/milisync-release-verify/Cargo.toml",
+        "sha256": "38f9f2bcea321d86a417e102e4d928d4883e8ac03857f509e9ce1cfb28bd4988"
+      },
+      {
+        "path": "crates/milisync-release-verify/Cargo.lock",
+        "sha256": "ab8f43560e5e4ede4ae7d1d4404bb147ef5c8957f2ec388c9c8aae96e76412dc"
+      },
+      {
+        "path": "crates/milisync-release-verify/src/lib.rs",
+        "sha256": "32d05cdedee8b93b969b58978feaddfaa13ae7e0227d8daf39557019823c139a"
+      },
+      {
+        "path": "crates/milisync-release-verify/src/main.rs",
+        "sha256": "edbf208f59efd0d64d5272ef6e9c6d1a4094a68ba32c94dcc54659cc7bbff3ea"
+      },
+      {
+        "path": "crates/milisync-store/Cargo.lock",
+        "sha256": "7d779519bff1f9cadaae7b0d3c2399271b3f3a47b8c0da9cafe6c155508e71b1"
+      },
+      {
+        "path": "scripts/update-manifest.mjs",
+        "sha256": "438712472c51e1976cb53fa88b3ed6b35b27dc7e326c0413b00d051143d7021f"
+      },
+      {
+        "path": "scripts/update-manifest.test.mjs",
+        "sha256": "5c43645fdbce3d5370b61668ab750d2e1b409425cc3201d555709eb57d194a2b"
+      },
+      {
+        "path": "scripts/release-source.mjs",
+        "sha256": "3e3e2cdc5c5aab28ddcbb8bf3ec7e9dc22cda3a5b15c0583db5b706b7c767a5f"
+      },
+      {
+        "path": "scripts/release-source.test.mjs",
+        "sha256": "201e26697c2d87910880e6c489bc917633e2d79b5b4e343ad0de92f02b7d54f9"
+      }
+    ]
+  },
+  "toolchain": {
+    "node": "24.22.3",
+    "rustc": "1.100.1",
+    "cargo": "1.100.1"
+  },
+  "checks": {
+    "portedPortableReadiness": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "realOfflineCryptographicCaseEnabled": true,
+      "elapsedMilliseconds": 2069.61852
+    },
+    "candidateManifestAndSource": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "independentCombinedReleaseRerun": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "elapsedSeconds": 2.269
+    },
+    "rustReleaseVerifier": {
+      "passed": 9,
+      "failed": 0,
+      "freshExecution": true
+    },
+    "rustStorage": {
+      "passed": 33,
+      "failed": 0,
+      "freshExecution": true,
+      "sameStorageTreeInDevelop": true
+    },
+    "powershellWindowsExecution": "not performed",
+    "currentFullTauriCompilation": "not performed; GTK3 and WebKitGTK 4.1 development dependencies are absent; existing pinned historical candidate evidence is separate",
+    "browserExecution": "not performed",
+    "windowsInstallAndUpgradeAcceptance": "not performed"
+  },
+  "actualCandidateAssessment": {
+    "source": {
+      "version": "0.3.0",
+      "updaterVersion": "2.14.1",
+      "sourceCommit": "a786cd7f1418f104a51246c891aa394cfd899004"
+    },
+    "assessment": {
+      "schemaVersion": 1,
+      "status": "blocked",
+      "publicationAuthorized": false,
+      "stage": "key",
+      "reason": "The pinned release public key is absent or unreadable. Provision and commit src-tauri/updater-public.key in the candidate before building."
+    },
+    "pinnedPublicKeyPresent": false,
+    "completedBundlePresent": false,
+    "exitCode": 1,
+    "candidateClean": true
+  },
+  "reviewCorrections": [
+    {
+      "issue": "Original installer path could be substituted temporarily during signature verification, allowing the authenticated bytes to differ from the inspected hash.",
+      "correction": "Authenticate private installer/signature/public-key copies tied to inspected hashes, recheck copies, remove them on success or failure, and recheck original inputs.",
+      "regression": "Actual locked Rust verifier rejects the invalid four-byte fixture even when its original path briefly contains valid signed bytes during verification."
+    },
+    {
+      "issue": "Duplicate build-receipt JSON fields could be discarded by JSON.parse and remain ambiguous.",
+      "correction": "Require canonical receipt JSON. The portable Windows helper canonicalizes only its newly generated staging receipt before checksums.",
+      "regression": "A conflicting earlier sourceCommit is refused after checksums are regenerated."
+    }
+  ],
+  "authenticationEvidence": {
+    "fixtureOrigin": "Public upstream authenticated fixture already retained in the candidate verifier tests",
+    "fixtureBytes": 4,
+    "signedVersion": "2.0.0",
+    "fixtureIsInstaller": false,
+    "validSignatureAccepted": true,
+    "modifiedPayloadWithRegeneratedHashesRejected": true,
+    "transientOriginalPathSubstitutionRejected": true,
+    "missingVerifierRejected": true,
+    "hashConsistencyAloneCanPassReadiness": false,
+    "candidateSourceAndLocalToolchainAreTrustedInputs": true,
+    "sourceAndBundleAreReadOnlyInputs": true,
+    "temporaryVerificationCopiesAndCargoCacheWritesPossible": true
+  },
+  "runtimeEnabledInDevelop": false,
+  "permanentKeyGenerated": false,
+  "releaseTagCreated": false,
+  "githubReleaseCreatedOrPublished": false,
+  "signedWindowsInstallerBuilt": false,
+  "publicationAuthorized": false,
+  "remainingGates": [
+    "Provision a permanent signing key outside the repository and commit only its public key to the reviewed candidate",
+    "Complete candidate browser validation and execute the portable helper on Windows",
+    "Build and authenticate a complete signed versioned bundle",
+    "Record actual Windows install and upgrade acceptance",
+    "Review exact remote tag, source commit and five assets before release publication"
+  ],
+  "bootstrapInstallation": "The existing 0.2 installer has no updater; moving to an updater-enabled version requires one manual installation."
+}
