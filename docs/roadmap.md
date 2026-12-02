@@ -31,11 +31,12 @@ This closes only this specific import/re-export case. Further trials need the ga
 
 - Implemented foundation: a bounded, read-only [resource and dependency index](resource-index.md), exercised against the complete save and all nine GIA packages. It retains unknown entries and reports incomplete identity namespaces explicitly; no additional merge categories are enabled.
 - Implemented: the verified decoration-definition profile at root 27 field 1. All 5,596 records in the complete save have reciprocal prefab ownership; shared-namespace collision checks and unsupported-profile blockers are retained. See [native evidence and limits](decoration-definitions.md).
+- Implemented developer trial: [whole-vector decoration-transform merging](decoration-transform-trial.md) for existing instances with unique reciprocal placed-entity ownership and verified empty metadata. Parents, definitions, references and all other save sections remain exact. The normal desktop merger stays gated until the controlled native import, visual inspection and re-export are reviewed.
 - Next evidence gaps: 2,776 decoration records reference 67 owners outside the indexed owner collections, and field-12 metadata semantics remain unverified. Establish the relevant rules before dependency-based removal or reference rewriting.
 - Independent object creation after verified identity allocation and registry handling.
 - Explicit add/add identity collision review; no blind global replacement of integers.
 - Deletion with dependency checks and deletion/edit conflicts.
-- Verified property groups, decorations and parent-child consistency.
+- Broader verified property groups, decoration profiles and parent-child consistency.
 - Later: Lua, node graphs, UI, terrain and prefab dependencies as their own adapters.
 
 Preserve unknown bytes throughout. A category remains unsupported until its reference and rewrite semantics are demonstrated.

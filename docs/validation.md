@@ -1,5 +1,15 @@
 # Validation checkpoint
 
+## Isolated decoration-transform trial — December 2, 2026
+
+The explicit developer trial now combines complete parent-local position, rotation and scale vectors on eligible existing decorations. It remains separate from normal desktop merge admission. All 46 focused decoration tests and 113 complete-suite Node tests passed; one optional historical native re-export-pair check was not configured. The retained native torch-fixture regression, TypeScript and production frontend build passed.
+
+The actual trial merger passed against a 23,273-byte retained native scene and the complete 21,832,332-byte private save. The latter has 12,584 eligible instances out of 24,934. The executed merge changed one instance's three vectors while preserving all 30,529 other decoration records, including 5,596 definitions, and all 41 other root sections. Both sources also passed the conflict, raw-preservation and refusal checks. The full multi-case harness took 72.582 seconds with 1,724,924 KiB peak resident memory; this is not a single-merge benchmark or a performance-completion claim.
+
+The [trial guide](decoration-transform-trial.md) and [source-hashed receipt](../validation/decoration-trial/2026-12-02.json) give the exact scope. An independent re-export reader checks decoration order, raw vectors, child ownership, entity and prefab owner collections, framing and unrelated root rewrites. Its generated-output checks passed; the actual native import, visual result and returned file are pending. The controlled owner package is retained privately.
+
+The normal merge API, desktop UI and native/storage source are unchanged. The storage crate retains its prior 33-test result with identical Git tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b`; it was not rerun for this isolated TypeScript path. No new browser, Windows, updater-release or native-editor acceptance result is claimed.
+
 ## Decoration-definition checkpoint — December 2, 2026
 
 The read-only index now recognizes the verified root-27 field-1 definition profile. All 29 focused index tests passed; the complete Node suite passed 67 tests with one optional official-editor re-export-pair skip. The retained native torch fixture regression passed. TypeScript, the production frontend build and whitespace validation passed. Two independent reviews checked the profile, shared identity namespace, malformed-record uncertainty, wrong-owner rejection and privacy boundaries.

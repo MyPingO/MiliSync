@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "timezone": "America/New_York",
+  "scope": "Isolated developer-only merge of existing eligible decoration instance transform vectors",
+  "source": {
+    "repository": "MyPingO/MiliSync",
+    "branch": "develop",
+    "baseCommit": "4c7885d5984151782f54ed7dbc0db223e57c328e",
+    "fileHashes": {
+      "src/core/decoration-trial-source.ts": "e264a67f2521b684ebc07c317561a4a75e5985d03efcf2d323390d32f3c2036e",
+      "src/core/decoration-transform-trial.ts": "2d01d8d45b9fc41e29ebe5debe2d95165a2a63139812d29365540e430df3748f",
+      "scripts/verify-decoration-trial.ts": "6eb67202bb2785a912576d65fd388c986e4f396b74ab9ebcf2de57cae02d9a37",
+      "scripts/verify-decoration-reexport.ts": "a7a0f109328f243760311b3cb8cf179b1c8aa7ea187211691d464468ec1c4e28",
+      "tests/decoration-trial-source.test.ts": "9043310d62ed580c5021da6afe54bd3539ed43353941f8dbee480b8f6fc9812b",
+      "tests/decoration-transform-trial.test.ts": "7a97885bd2608931a839f5ced2838c338e83fe35637efacb84acb3963d42e83a",
+      "tests/decoration-trial-harness.test.ts": "f5ef07e1733dcceee0ea56cff038543dc253d68f81cdf304c1f9f513b12df73b",
+      "tests/decoration-reexport.test.ts": "0250f3d7330743deadeba66c5bb6c4ed143aad89f3d9ebae720b7a91874f1f2e"
+    }
+  },
+  "checks": {
+    "nodeTests": {
+      "passed": 113,
+      "failed": 0,
+      "skipped": 1,
+      "retainedNativeTorchFixtures": "passed",
+      "optionalHistoricalReexportPair": "not configured"
+    },
+    "focusedDecorationTests": {
+      "sourceEligibility": 10,
+      "mergeCore": 21,
+      "readOnlyHarness": 6,
+      "independentReexportVerifier": 9,
+      "totalPassed": 46
+    },
+    "typecheck": "passed",
+    "productionFrontendBuild": "passed",
+    "storage": {
+      "status": "unchanged; prior 33-test result retained, not rerun",
+      "gitTree": "21db73fe0d94fcc2a3f82e102d6923109e8dae0b"
+    },
+    "peerReview": {
+      "selectedRecordOrderPostcheck": "added and reviewed",
+      "prefabOwnerPreservationCheck": "added and regression tested",
+      "nonblockingBoundedCliRead": "added and regression tested"
+    }
+  },
+  "smallNativeSourceTrial": {
+    "schemaVersion": 1,
+    "readOnly": true,
+    "nativeImport": "not performed",
+    "mergeChecks": "passed",
+    "instanceDecorations": 2,
+    "eligibleDecorations": 2,
+    "definitionDecorationsPreserved": 0,
+    "unmodifiedRootSections": 44,
+    "unmodifiedCollectionRecords": 1,
+    "selectedDecorations": 1,
+    "mergedWholeVectors": 3,
+    "unresolvedConflictRefusals": 1,
+    "explicitConflictChoicesVerified": 3,
+    "defaultMergeBlockers": 2,
+    "opaqueRootBlockers": 1,
+    "ineligibleRecordBlockers": 2,
+    "sources": {
+      "base": {
+        "byteLength": 23273,
+        "sha256": "db003c66d87595dce3a8d661180fdbce99fbf468bfb3e2710cc38db3c1f4cd0b"
+      },
+      "local": {
+        "byteLength": 23273,
+        "sha256": "bcc2314a14b1a94f661f5d7a1831cbdd06dc31b6e17af20174a5ec4afc5352aa"
+      },
+      "incoming": {
+        "byteLength": 23278,
+        "sha256": "f57ce0987ecf08f716317c4f12d1f75e7118b09b77bb7708251e76f0ddfbca37"
+      },
+      "merged": {
+        "byteLength": 23278,
+        "sha256": "02f07916a3b6d88eaf2cd13bf9c3fc89dedc48ef54a58c7d78a8627dc5870f90"
+      }
+    }
+  },
+  "completePrivateSaveTrial": {
+    "schemaVersion": 1,
+    "readOnly": true,
+    "nativeImport": "not performed",
+    "mergeChecks": "passed",
+    "instanceDecorations": 24934,
+    "eligibleDecorations": 12584,
+    "definitionDecorationsPreserved": 5596,
+    "unmodifiedRootSections": 41,
+    "unmodifiedCollectionRecords": 30529,
+    "selectedDecorations": 1,
+    "mergedWholeVectors": 3,
+    "unresolvedConflictRefusals": 1,
+    "explicitConflictChoicesVerified": 3,
+    "defaultMergeBlockers": 2,
+    "opaqueRootBlockers": 1,
+    "ineligibleRecordBlockers": 2,
+    "sources": {
+      "base": {
+        "byteLength": 21832332,
+        "sha256": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1"
+      },
+      "local": {
+        "byteLength": 21832332,
+        "sha256": "aebd0a7e0245488fdc623896fe3f15b38eae8041c3a962d85d095f74a42deb4b"
+      },
+      "incoming": {
+        "byteLength": 21832332,
+        "sha256": "15a0095eb636fcabe78af7091c1e5f59bd2488034c796bf1ec75f65b716702f9"
+      },
+      "merged": {
+        "byteLength": 21832332,
+        "sha256": "ed4ccc5dda856eca4efceae6e629eaaf2eeee7eb8db3c87a98e167de69fa1e9d"
+      }
+    }
+  },
+  "completePrivateSaveMeasurement": {
+    "command": "node scripts/verify-decoration-trial.ts <private complete save>",
+    "exitCode": 0,
+    "elapsedSeconds": 72.582,
+    "maximumResidentSetKilobytes": 1724924,
+    "userSeconds": 97.756,
+    "systemSeconds": 4.587,
+    "runtime": "v24.22.3",
+    "residentSetUnit": "KiB on Linux",
+    "scope": "Entire read-only harness, including repeated plans, three conflict resolutions and refusal checks; not a single-merge benchmark",
+    "largeProjectPerformanceOptimized": false
+  },
+  "independentGeneratedOutputChecks": {
+    "identicalGeneratedOutput": "passed binary preservation check only",
+    "baselineVersusMerged": "exactly one changed record and three changed vectors; entity and prefab collections unchanged",
+    "actualNativeReexport": "not performed"
+  },
+  "releaseGates": {
+    "ordinaryDesktopDecorationMerging": false,
+    "nativeEditorImport": "pending",
+    "ownerVisualConfirmation": "pending",
+    "nativeReexportComparison": "pending",
+    "completeDependencyClosure": false,
+    "browserAndWindowsVerification": "not performed for this isolated TypeScript trial",
+    "updaterReleaseRequirements": "unchanged"
+  },
+  "privacy": "Aggregate metadata and fingerprints only. Original saves, modified game files and selected resource identities are retained privately."
+}

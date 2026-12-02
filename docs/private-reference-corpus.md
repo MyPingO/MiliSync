@@ -23,6 +23,12 @@ The first command verifies every source. The second recovers the original filena
 
 When using GitHub tools instead of a local checkout, begin with the private README and manifest. Use their exact repository paths and blob hashes. Access failure is not evidence that the corpus is missing. Do not copy credentials or bypass repository permissions.
 
+## Controlled decoration trial
+
+The private repository also retains the [controlled decoration-transform test package](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/develop/references/milisync/trials/decoration-transform-2026-12-02). Its README and manifest identify the public implementation commit, the retained native baseline, exact generated file hashes, private target details and expected owner checks. The ZIP contains the single merged import file, instructions, and the ancestor/local/incoming inputs for later verification.
+
+This package is generated test evidence, separate from the ten original corpus files. The merged file is 23,278 bytes with SHA-256 `02f07916a3b6d88eaf2cd13bf9c3fc89dedc48ef54a58c7d78a8627dc5870f90`. Native import and re-export are pending. Retrieve and verify this package before requesting the same inputs again; retain any returned native export as new evidence rather than replacing the originals. See the [public trial scope and verifier](decoration-transform-trial.md).
+
 ## Public/private boundary
 
 MiliSync may contain retrieval instructions, artificial fixtures, source provenance, and aggregate verification receipts. Original saves, extracted resources, decoded scripts, object names, object identities and modified private projects must not be committed here or published in releases or hosted app source.
