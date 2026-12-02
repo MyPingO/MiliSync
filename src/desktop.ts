@@ -15,6 +15,7 @@ export function createDesktopBridge(): DesktopBridge {
     readRevision: async (projectId, revisionId) => decodeBytes(await invoke<string>('read_revision', { projectId, revisionId })),
     exportRevision: (projectId, revisionId) => invoke<string | null>('export_revision', { projectId, revisionId }),
     exportMerge: (projectId, bytes, label) => invoke<string | null>('export_merge', { projectId, bytesBase64: encodeBytes(bytes), label }),
+    exportChangePackage: (projectId, baseRevisionId, revisionId, label) => invoke<string | null>('export_change_package', { projectId, baseRevisionId, revisionId, label }),
     setMonitoring: (projectId, monitoring) => invoke<ProjectSummary>('set_monitoring', { projectId, monitoring }),
     subscribe: listener => listen('workspace-changed', listener),
   };

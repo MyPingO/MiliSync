@@ -1,0 +1,1275 @@
+{
+  "schemaVersion": 1,
+  "case": "Existing Elemental Torch position and rotation merged from separate native exports",
+  "validationDate": "2026-12-01",
+  "validationTimezone": "America/New_York",
+  "mergedFileCoreCommit": "2b4cd5ac18b9b72efba630ada1b2ed3ad86caa08",
+  "nativeEditorEvidence": {
+    "importAndReexport": "Owner-operated official-editor import and returned re-export",
+    "ownerVisualConfirmation": "Owner reported the result looks good",
+    "officialEditorVersion": null,
+    "independentEditorAutomationPerformed": false,
+    "screenshotProvided": false,
+    "scope": "The tested merged position and rotation survived this official-editor round trip, with the complete entity collection byte-identical."
+  },
+  "testedEntity": {
+    "entityId": "1077936130",
+    "assetId": "20001219",
+    "transform": {
+      "position": {
+        "x": 1.6616350412368774,
+        "y": 1.649253487586975,
+        "z": 4.65090799331665
+      },
+      "rotation": {
+        "x": 31.608354568481445,
+        "y": -96.541259765625,
+        "z": 42.825294494628906
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    }
+  },
+  "mergeCompatibility": {
+    "preImportAncestor": "Blocked by current core rules: opaque roots 1, 2, 6 and 29 changed; roots 40 and 46 also require a complete-source envelope choice.",
+    "nextBaseline": "Retain both files and explicitly start the next collaboration round from one identical returned export shared by every participant.",
+    "scopeExpansion": false
+  },
+  "remainingGates": [
+    "Windows desktop execution, installer and filesystem/dialog behavior",
+    "Additional native-editor projects and versions",
+    "Independent scale-edit native import trials",
+    "Gameplay behavior and referenced-resource integrity beyond the observed editor check",
+    "Object creation/deletion, identity remapping, scripts, terrain, UI, node graphs, decorations and other structural merges"
+  ],
+  "publication": {
+    "nativeProjectFilesIncluded": false,
+    "unknownPayloadsOrNamesIncluded": false,
+    "inputsModified": false
+  },
+  "binaryComparison": {
+    "schemaVersion": 1,
+    "expected": {
+      "byteLength": 22830,
+      "sha256": "7f05d114ec4cb136de52d7cc1d56f1456ce78afa03ba4ec3a5a18e59b984d7a4",
+      "entityCount": 12,
+      "transformEntityCount": 12
+    },
+    "returned": {
+      "byteLength": 22948,
+      "sha256": "8ce62a5a97a4a6a3a5f8cd15c6235ffe7ad3a283a9630892992f7ac63339ca8c",
+      "entityCount": 12,
+      "transformEntityCount": 12
+    },
+    "byteLengthDifference": 118,
+    "entireFileByteIdentical": false,
+    "container": {
+      "expectedHeaderWords": [
+        22826,
+        1,
+        806,
+        2,
+        22806
+      ],
+      "returnedHeaderWords": [
+        22944,
+        1,
+        806,
+        2,
+        22924
+      ],
+      "changedHeaderWordOffsets": [
+        0,
+        16
+      ],
+      "nonLengthHeaderWordsUnchanged": true,
+      "footerByteIdentical": true,
+      "expectedLosslessRoundTrip": true,
+      "returnedLosslessRoundTrip": true
+    },
+    "roots": {
+      "expectedOrder": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        32,
+        33,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        43,
+        44,
+        45,
+        46,
+        48,
+        49,
+        50,
+        52,
+        53
+      ],
+      "returnedOrder": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        27,
+        29,
+        30,
+        31,
+        32,
+        33,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        43,
+        44,
+        45,
+        46,
+        48,
+        49,
+        50,
+        52,
+        53
+      ],
+      "layoutUnchanged": true,
+      "byteIdenticalCount": 39,
+      "changedRootFields": [
+        1,
+        2,
+        6,
+        29,
+        40,
+        46
+      ],
+      "occurrences": [
+        {
+          "ordinal": 0,
+          "expected": {
+            "fieldNumber": 1,
+            "wireType": 0,
+            "byteLength": 6,
+            "sha256": "928241412e07477f4822a3fc98b216cd09eef59942ffcf811e589b78c5eccadf"
+          },
+          "returned": {
+            "fieldNumber": 1,
+            "wireType": 0,
+            "byteLength": 6,
+            "sha256": "795a64ff32dc53863142e8ef071e256abd19683976361ca022991d9653978fa3"
+          },
+          "byteIdentical": false
+        },
+        {
+          "ordinal": 1,
+          "expected": {
+            "fieldNumber": 2,
+            "wireType": 2,
+            "byteLength": 10,
+            "sha256": "e1f2f7bb7714dc079fa5de2651d6d4ffd1b936642e32f0e85a9afd4f2db00de7"
+          },
+          "returned": {
+            "fieldNumber": 2,
+            "wireType": 2,
+            "byteLength": 27,
+            "sha256": "48bed8208216b2c06062d7faa9e3b35e77108f57e01ca371550f2de0e631e63f"
+          },
+          "byteIdentical": false
+        },
+        {
+          "ordinal": 2,
+          "expected": {
+            "fieldNumber": 3,
+            "wireType": 2,
+            "byteLength": 2,
+            "sha256": "fdbb66f97af044e4b88b0bb0a4789f8f014f98b53f5fe11102bd19f45d53c45b"
+          },
+          "returned": {
+            "fieldNumber": 3,
+            "wireType": 2,
+            "byteLength": 2,
+            "sha256": "fdbb66f97af044e4b88b0bb0a4789f8f014f98b53f5fe11102bd19f45d53c45b"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 3,
+          "expected": {
+            "fieldNumber": 4,
+            "wireType": 2,
+            "byteLength": 1244,
+            "sha256": "1bd99d718df4949dcd48d0b43756d06272500648295cab90df4b01171bc7e30a"
+          },
+          "returned": {
+            "fieldNumber": 4,
+            "wireType": 2,
+            "byteLength": 1244,
+            "sha256": "1bd99d718df4949dcd48d0b43756d06272500648295cab90df4b01171bc7e30a"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 4,
+          "expected": {
+            "fieldNumber": 5,
+            "wireType": 2,
+            "byteLength": 3856,
+            "sha256": "4653ce0980d18c8adb05532309e3683fe39fe0da8d0bf8c356b86788d79d1885"
+          },
+          "returned": {
+            "fieldNumber": 5,
+            "wireType": 2,
+            "byteLength": 3856,
+            "sha256": "4653ce0980d18c8adb05532309e3683fe39fe0da8d0bf8c356b86788d79d1885"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 5,
+          "expected": {
+            "fieldNumber": 6,
+            "wireType": 2,
+            "byteLength": 1631,
+            "sha256": "2a3d75c83d50d8ae04ff06e815b55ed4e2e3be402efccfd782ac2d51e4dcda0a"
+          },
+          "returned": {
+            "fieldNumber": 6,
+            "wireType": 2,
+            "byteLength": 1710,
+            "sha256": "e0ef1114e06e249cb62953bf2c52d6fdb049a7036a6a13b205f51ef0129f5e3d"
+          },
+          "byteIdentical": false
+        },
+        {
+          "ordinal": 6,
+          "expected": {
+            "fieldNumber": 7,
+            "wireType": 2,
+            "byteLength": 3646,
+            "sha256": "4323c6ae12ec598ec1b89c5f4bf2f2fa8c36d7532aaa87bdfbebce9eb7b1ba7b"
+          },
+          "returned": {
+            "fieldNumber": 7,
+            "wireType": 2,
+            "byteLength": 3646,
+            "sha256": "4323c6ae12ec598ec1b89c5f4bf2f2fa8c36d7532aaa87bdfbebce9eb7b1ba7b"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 7,
+          "expected": {
+            "fieldNumber": 8,
+            "wireType": 2,
+            "byteLength": 2,
+            "sha256": "f6c6e57cc3dac1d6a2349701056ff5a3e48134efe4496a8c0f5cb9fc9e6dfc12"
+          },
+          "returned": {
+            "fieldNumber": 8,
+            "wireType": 2,
+            "byteLength": 2,
+            "sha256": "f6c6e57cc3dac1d6a2349701056ff5a3e48134efe4496a8c0f5cb9fc9e6dfc12"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 8,
+          "expected": {
+            "fieldNumber": 9,
+            "wireType": 2,
+            "byteLength": 3077,
+            "sha256": "446494b7c2f2197a5d7b0bea84a42ccf5f169bfbc6b1cad47f235be032da66dc"
+          },
+          "returned": {
+            "fieldNumber": 9,
+            "wireType": 2,
+            "byteLength": 3077,
+            "sha256": "446494b7c2f2197a5d7b0bea84a42ccf5f169bfbc6b1cad47f235be032da66dc"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 9,
+          "expected": {
+            "fieldNumber": 10,
+            "wireType": 2,
+            "byteLength": 4,
+            "sha256": "e62fa275df3d51c47ad8865e090c5d14b9fed9002464d496e9e4752852884517"
+          },
+          "returned": {
+            "fieldNumber": 10,
+            "wireType": 2,
+            "byteLength": 4,
+            "sha256": "e62fa275df3d51c47ad8865e090c5d14b9fed9002464d496e9e4752852884517"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 10,
+          "expected": {
+            "fieldNumber": 11,
+            "wireType": 2,
+            "byteLength": 359,
+            "sha256": "bad5f014b3e4e175b9d599cfe5ca99da04b338194610104c471558dc04aa6bdb"
+          },
+          "returned": {
+            "fieldNumber": 11,
+            "wireType": 2,
+            "byteLength": 359,
+            "sha256": "bad5f014b3e4e175b9d599cfe5ca99da04b338194610104c471558dc04aa6bdb"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 11,
+          "expected": {
+            "fieldNumber": 12,
+            "wireType": 2,
+            "byteLength": 2,
+            "sha256": "1e57b933b0a78203e21d41cc4b16d731b255b04058d48a4ac2731f0089312129"
+          },
+          "returned": {
+            "fieldNumber": 12,
+            "wireType": 2,
+            "byteLength": 2,
+            "sha256": "1e57b933b0a78203e21d41cc4b16d731b255b04058d48a4ac2731f0089312129"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 12,
+          "expected": {
+            "fieldNumber": 14,
+            "wireType": 2,
+            "byteLength": 80,
+            "sha256": "24b861a299427a0f328da70f952672965ddc57aa9bf1fabac12238b331ac7eb8"
+          },
+          "returned": {
+            "fieldNumber": 14,
+            "wireType": 2,
+            "byteLength": 80,
+            "sha256": "24b861a299427a0f328da70f952672965ddc57aa9bf1fabac12238b331ac7eb8"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 13,
+          "expected": {
+            "fieldNumber": 15,
+            "wireType": 2,
+            "byteLength": 8353,
+            "sha256": "5c11f7393d8b192c5bea7d4828aad88b98faf436aa6ef27a603a24e6331616cd"
+          },
+          "returned": {
+            "fieldNumber": 15,
+            "wireType": 2,
+            "byteLength": 8353,
+            "sha256": "5c11f7393d8b192c5bea7d4828aad88b98faf436aa6ef27a603a24e6331616cd"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 14,
+          "expected": {
+            "fieldNumber": 16,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "61da16039a8028296094706e9afe024b2897efcdbfcd1cfe8d6400a3e2c5971f"
+          },
+          "returned": {
+            "fieldNumber": 16,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "61da16039a8028296094706e9afe024b2897efcdbfcd1cfe8d6400a3e2c5971f"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 15,
+          "expected": {
+            "fieldNumber": 17,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "6d912068289b0e6bcc8956c9775c140df3fb9d20f82d944fb1a5dd93c7cc7d11"
+          },
+          "returned": {
+            "fieldNumber": 17,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "6d912068289b0e6bcc8956c9775c140df3fb9d20f82d944fb1a5dd93c7cc7d11"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 16,
+          "expected": {
+            "fieldNumber": 18,
+            "wireType": 2,
+            "byteLength": 84,
+            "sha256": "43483168acf520eabd27cf749b1bb3d6002034014c959c5669fca4904e01e315"
+          },
+          "returned": {
+            "fieldNumber": 18,
+            "wireType": 2,
+            "byteLength": 84,
+            "sha256": "43483168acf520eabd27cf749b1bb3d6002034014c959c5669fca4904e01e315"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 17,
+          "expected": {
+            "fieldNumber": 19,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "5ca9071640bd0a0df16a9465b6cc72fecbf03d4402233dbbc85516fc2e8a033d"
+          },
+          "returned": {
+            "fieldNumber": 19,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "5ca9071640bd0a0df16a9465b6cc72fecbf03d4402233dbbc85516fc2e8a033d"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 18,
+          "expected": {
+            "fieldNumber": 20,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "c71c2e2f3ac57925f268e72de92a849b9cb3be333dc18f21b7589acc194f02bd"
+          },
+          "returned": {
+            "fieldNumber": 20,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "c71c2e2f3ac57925f268e72de92a849b9cb3be333dc18f21b7589acc194f02bd"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 19,
+          "expected": {
+            "fieldNumber": 21,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "98e2a3da587fe2abe5c6bbaf1a7189b681849916c0520b1cf80f17ea2009b953"
+          },
+          "returned": {
+            "fieldNumber": 21,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "98e2a3da587fe2abe5c6bbaf1a7189b681849916c0520b1cf80f17ea2009b953"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 20,
+          "expected": {
+            "fieldNumber": 22,
+            "wireType": 2,
+            "byteLength": 25,
+            "sha256": "d5dbc6dbd11c4f06d9793ed02f4613b68db9ea6531204ee32a62d688c6393575"
+          },
+          "returned": {
+            "fieldNumber": 22,
+            "wireType": 2,
+            "byteLength": 25,
+            "sha256": "d5dbc6dbd11c4f06d9793ed02f4613b68db9ea6531204ee32a62d688c6393575"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 21,
+          "expected": {
+            "fieldNumber": 23,
+            "wireType": 2,
+            "byteLength": 10,
+            "sha256": "4844d573af33e47123cb7f821275ac8856f4746c583e8a4abe990ac5f8b3f12a"
+          },
+          "returned": {
+            "fieldNumber": 23,
+            "wireType": 2,
+            "byteLength": 10,
+            "sha256": "4844d573af33e47123cb7f821275ac8856f4746c583e8a4abe990ac5f8b3f12a"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 22,
+          "expected": {
+            "fieldNumber": 25,
+            "wireType": 2,
+            "byteLength": 161,
+            "sha256": "9ca4b909622aec90201550e97765bfdc07cbd33bbbb2ba6947a486533a6c1ca1"
+          },
+          "returned": {
+            "fieldNumber": 25,
+            "wireType": 2,
+            "byteLength": 161,
+            "sha256": "9ca4b909622aec90201550e97765bfdc07cbd33bbbb2ba6947a486533a6c1ca1"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 23,
+          "expected": {
+            "fieldNumber": 27,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "65a2aa37621eaf02423205f32fb673980c973341cb315f7fe3c80db423f35941"
+          },
+          "returned": {
+            "fieldNumber": 27,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "65a2aa37621eaf02423205f32fb673980c973341cb315f7fe3c80db423f35941"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 24,
+          "expected": {
+            "fieldNumber": 29,
+            "wireType": 2,
+            "byteLength": 58,
+            "sha256": "d675bfd0959dd656fd82144bc7ffa7845ebc887ac6c2040d37ce54b0adb5482d"
+          },
+          "returned": {
+            "fieldNumber": 29,
+            "wireType": 2,
+            "byteLength": 58,
+            "sha256": "39262dcc0511466545b479dd4673881c446105a1d80f11c3eecdb6443ec7053d"
+          },
+          "byteIdentical": false
+        },
+        {
+          "ordinal": 25,
+          "expected": {
+            "fieldNumber": 30,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "4c7a97420a1b6f175aa7de3d5bd6f370942bd0678a50004d79d50e7d9b639154"
+          },
+          "returned": {
+            "fieldNumber": 30,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "4c7a97420a1b6f175aa7de3d5bd6f370942bd0678a50004d79d50e7d9b639154"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 26,
+          "expected": {
+            "fieldNumber": 31,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "9666f8a0917c8b0104b5159accc77a60b0bf875ef338fef518b9fa0ac8c6061b"
+          },
+          "returned": {
+            "fieldNumber": 31,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "9666f8a0917c8b0104b5159accc77a60b0bf875ef338fef518b9fa0ac8c6061b"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 27,
+          "expected": {
+            "fieldNumber": 32,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "95397da2338a6e41e75d2a34be802255e05cb6e7d79088fcd6a0d9f99b344681"
+          },
+          "returned": {
+            "fieldNumber": 32,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "95397da2338a6e41e75d2a34be802255e05cb6e7d79088fcd6a0d9f99b344681"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 28,
+          "expected": {
+            "fieldNumber": 33,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "881752fe1c40fa5dda2b4eb704a991d67b4105cfc200249bd8dc8fa083119fdc"
+          },
+          "returned": {
+            "fieldNumber": 33,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "881752fe1c40fa5dda2b4eb704a991d67b4105cfc200249bd8dc8fa083119fdc"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 29,
+          "expected": {
+            "fieldNumber": 35,
+            "wireType": 2,
+            "byteLength": 13,
+            "sha256": "728ae24001035db9b88eaf946f7d9731731a54e8a3d50dc438ab87d0abf7e9d6"
+          },
+          "returned": {
+            "fieldNumber": 35,
+            "wireType": 2,
+            "byteLength": 13,
+            "sha256": "728ae24001035db9b88eaf946f7d9731731a54e8a3d50dc438ab87d0abf7e9d6"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 30,
+          "expected": {
+            "fieldNumber": 36,
+            "wireType": 2,
+            "byteLength": 62,
+            "sha256": "08a653012efcb3c87dad25680737d24d1eb9d4371c7707f586b2340f7722d9d6"
+          },
+          "returned": {
+            "fieldNumber": 36,
+            "wireType": 2,
+            "byteLength": 62,
+            "sha256": "08a653012efcb3c87dad25680737d24d1eb9d4371c7707f586b2340f7722d9d6"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 31,
+          "expected": {
+            "fieldNumber": 37,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "2006a2d29b2cacbe778037a419f91fcf7772c859e95c9bbefbeef69acb8fb82f"
+          },
+          "returned": {
+            "fieldNumber": 37,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "2006a2d29b2cacbe778037a419f91fcf7772c859e95c9bbefbeef69acb8fb82f"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 32,
+          "expected": {
+            "fieldNumber": 38,
+            "wireType": 2,
+            "byteLength": 7,
+            "sha256": "62e30274fc741326044230a1d9091e795b64d805403d753fe2277a5a19f2208c"
+          },
+          "returned": {
+            "fieldNumber": 38,
+            "wireType": 2,
+            "byteLength": 7,
+            "sha256": "62e30274fc741326044230a1d9091e795b64d805403d753fe2277a5a19f2208c"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 33,
+          "expected": {
+            "fieldNumber": 39,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "5f1e12acac042545c74441d119ccbc6abfe5f5ca9f0692596ef6c2677f144f32"
+          },
+          "returned": {
+            "fieldNumber": 39,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "5f1e12acac042545c74441d119ccbc6abfe5f5ca9f0692596ef6c2677f144f32"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 34,
+          "expected": {
+            "fieldNumber": 40,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "bfe1a29bcad43979d097316e55fc319997dc38df33539fc79bf76cceb6251bb7"
+          },
+          "returned": {
+            "fieldNumber": 40,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "3d791fc6927a934fd766741ca85bcc860527465181602291c29e81ea2322b0f6"
+          },
+          "byteIdentical": false
+        },
+        {
+          "ordinal": 35,
+          "expected": {
+            "fieldNumber": 41,
+            "wireType": 0,
+            "byteLength": 3,
+            "sha256": "b136b409b55f769f04635a71347a07f70a58daf784b48a57abcf7b26e0c07ec3"
+          },
+          "returned": {
+            "fieldNumber": 41,
+            "wireType": 0,
+            "byteLength": 3,
+            "sha256": "b136b409b55f769f04635a71347a07f70a58daf784b48a57abcf7b26e0c07ec3"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 36,
+          "expected": {
+            "fieldNumber": 43,
+            "wireType": 2,
+            "byteLength": 8,
+            "sha256": "cb2883ccbce371bb2fe5546f6544a2a5cd8396585bb9cf68058cf0ffbebb67eb"
+          },
+          "returned": {
+            "fieldNumber": 43,
+            "wireType": 2,
+            "byteLength": 8,
+            "sha256": "cb2883ccbce371bb2fe5546f6544a2a5cd8396585bb9cf68058cf0ffbebb67eb"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 37,
+          "expected": {
+            "fieldNumber": 44,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "6208719faa218ea2b37526d8647dfcaf1f3859ed18753b0efbd7097ac2c51881"
+          },
+          "returned": {
+            "fieldNumber": 44,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "6208719faa218ea2b37526d8647dfcaf1f3859ed18753b0efbd7097ac2c51881"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 38,
+          "expected": {
+            "fieldNumber": 45,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "acdc7a04fe20ab590325d4cb8d9b0b1f65336dc0eeeecf7339a98fc66f4d6a56"
+          },
+          "returned": {
+            "fieldNumber": 45,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "acdc7a04fe20ab590325d4cb8d9b0b1f65336dc0eeeecf7339a98fc66f4d6a56"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 39,
+          "expected": {
+            "fieldNumber": 46,
+            "wireType": 2,
+            "byteLength": 25,
+            "sha256": "38482ee188ef8415bdf6cccf01c27da3493f6aa30726e704cd71f78b3955ddd9"
+          },
+          "returned": {
+            "fieldNumber": 46,
+            "wireType": 2,
+            "byteLength": 47,
+            "sha256": "dfbdda42cdc196c68e764845c165bc6d543edb9c3cdde9018e1392eb474406f2"
+          },
+          "byteIdentical": false
+        },
+        {
+          "ordinal": 40,
+          "expected": {
+            "fieldNumber": 48,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "c1446d769d6d013454d8705a7e9fee7a3102f17248e22fa611b6ac49baf00df0"
+          },
+          "returned": {
+            "fieldNumber": 48,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "c1446d769d6d013454d8705a7e9fee7a3102f17248e22fa611b6ac49baf00df0"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 41,
+          "expected": {
+            "fieldNumber": 49,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "bffaab00e1dc88fae43c5fd5f4578f7b65e4181ff9f6b81c01699b68f8c961bc"
+          },
+          "returned": {
+            "fieldNumber": 49,
+            "wireType": 2,
+            "byteLength": 3,
+            "sha256": "bffaab00e1dc88fae43c5fd5f4578f7b65e4181ff9f6b81c01699b68f8c961bc"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 42,
+          "expected": {
+            "fieldNumber": 50,
+            "wireType": 2,
+            "byteLength": 5,
+            "sha256": "71814b0022c890d43a5f6a76f33bdb708fe8a5b5d86e10ab162e694843a4bc5d"
+          },
+          "returned": {
+            "fieldNumber": 50,
+            "wireType": 2,
+            "byteLength": 5,
+            "sha256": "71814b0022c890d43a5f6a76f33bdb708fe8a5b5d86e10ab162e694843a4bc5d"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 43,
+          "expected": {
+            "fieldNumber": 52,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "42125ee8d9335e6b939a55b6788e1d69ea2c2fb6f97545d6a5a1cfcc5939019a"
+          },
+          "returned": {
+            "fieldNumber": 52,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "42125ee8d9335e6b939a55b6788e1d69ea2c2fb6f97545d6a5a1cfcc5939019a"
+          },
+          "byteIdentical": true
+        },
+        {
+          "ordinal": 44,
+          "expected": {
+            "fieldNumber": 53,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "7efde779885f8ffc932866648b226d93815e074a419ae6cedaed23661de4ff0b"
+          },
+          "returned": {
+            "fieldNumber": 53,
+            "wireType": 0,
+            "byteLength": 7,
+            "sha256": "7efde779885f8ffc932866648b226d93815e074a419ae6cedaed23661de4ff0b"
+          },
+          "byteIdentical": true
+        }
+      ],
+      "inspectedSections": [
+        {
+          "ordinal": 5,
+          "fieldNumber": 6,
+          "inspectable": true,
+          "expectedEntryCount": 42,
+          "returnedEntryCount": 44,
+          "byteIdenticalOrdinals": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40
+          ],
+          "changedEntries": [
+            {
+              "ordinal": 41,
+              "expected": {
+                "fieldNumber": 1,
+                "wireType": 2,
+                "byteLength": 44,
+                "sha256": "4d521773ceff0460c7a0805560ed51951b8e19340aaeb5516afc22d08dc36e57"
+              },
+              "returned": {
+                "fieldNumber": 1,
+                "wireType": 2,
+                "byteLength": 51,
+                "sha256": "6a40af65bb15132161fe4ab74945320a13068a938eaad251cfeadb1c25ea8473"
+              },
+              "byteIdentical": false,
+              "expectedKind": "109",
+              "returnedKind": "109"
+            },
+            {
+              "ordinal": 42,
+              "expected": null,
+              "returned": {
+                "fieldNumber": 1,
+                "wireType": 2,
+                "byteLength": 37,
+                "sha256": "bdbe008da2b73cef261bf280e864586e29b92c5bd2d3733d0cacc8a10b3fc0d5"
+              },
+              "byteIdentical": false,
+              "expectedKind": null,
+              "returnedKind": "36"
+            },
+            {
+              "ordinal": 43,
+              "expected": null,
+              "returned": {
+                "fieldNumber": 1,
+                "wireType": 2,
+                "byteLength": 35,
+                "sha256": "7bba0b7f1b37f1102df545a46ed3a559ec5ce40b43375308557d73f007917589"
+              },
+              "byteIdentical": false,
+              "expectedKind": null,
+              "returnedKind": null
+            }
+          ],
+          "kind3Entries": [
+            {
+              "ordinal": 16,
+              "expected": {
+                "fieldNumber": 1,
+                "wireType": 2,
+                "byteLength": 59,
+                "sha256": "a57afdce8eb878527153c520db111b54f72e8b54e813866a9040a6814afe38a9"
+              },
+              "returned": {
+                "fieldNumber": 1,
+                "wireType": 2,
+                "byteLength": 59,
+                "sha256": "a57afdce8eb878527153c520db111b54f72e8b54e813866a9040a6814afe38a9"
+              },
+              "byteIdentical": true,
+              "expectedKind": "3",
+              "returnedKind": "3"
+            }
+          ]
+        },
+        {
+          "ordinal": 24,
+          "fieldNumber": 29,
+          "inspectable": true,
+          "expectedEntryCount": 5,
+          "returnedEntryCount": 5,
+          "byteIdenticalOrdinals": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "changedEntries": [
+            {
+              "ordinal": 3,
+              "expected": {
+                "fieldNumber": 4,
+                "wireType": 2,
+                "byteLength": 10,
+                "sha256": "e0327428889569bd2d83e8d30ec2cce975cec05a8c4f8a642c9f04075a852aef"
+              },
+              "returned": {
+                "fieldNumber": 4,
+                "wireType": 2,
+                "byteLength": 10,
+                "sha256": "61b9f699508c9972b0fcbabd415c193eb980462aec37432e8df3b6bb89c6d421"
+              },
+              "byteIdentical": false
+            }
+          ]
+        }
+      ]
+    },
+    "entityCollection": {
+      "expected": {
+        "byteLength": 3856,
+        "sha256": "4653ce0980d18c8adb05532309e3683fe39fe0da8d0bf8c356b86788d79d1885"
+      },
+      "returned": {
+        "byteLength": 3856,
+        "sha256": "4653ce0980d18c8adb05532309e3683fe39fe0da8d0bf8c356b86788d79d1885"
+      },
+      "byteIdentical": true,
+      "identityOrderUnchanged": true,
+      "allRecordsByteIdentical": true,
+      "allSummariesIdentical": true,
+      "records": [
+        {
+          "entityId": "1094713345",
+          "expected": {
+            "byteLength": 192,
+            "sha256": "9d63b1e877accdd046f9982db064be6fa7da5b3474ddcd4bec3fede5c0a01cec"
+          },
+          "returned": {
+            "byteLength": 192,
+            "sha256": "9d63b1e877accdd046f9982db064be6fa7da5b3474ddcd4bec3fede5c0a01cec"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324737",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "3f7699bd64f5f1aea16708293d9c493cfb9770c5f1186ce0d6a1576ce9d2adc3"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "3f7699bd64f5f1aea16708293d9c493cfb9770c5f1186ce0d6a1576ce9d2adc3"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1090519041",
+          "expected": {
+            "byteLength": 1042,
+            "sha256": "f7f26f1c9b129a64150c5ef7ae5624892598ed920d3c6c3aa6b3861945327053"
+          },
+          "returned": {
+            "byteLength": 1042,
+            "sha256": "f7f26f1c9b129a64150c5ef7ae5624892598ed920d3c6c3aa6b3861945327053"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324738",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "d8e465af3e36e48dfba899206abb94623ef453985260609b28b34685c3ad7713"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "d8e465af3e36e48dfba899206abb94623ef453985260609b28b34685c3ad7713"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324739",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "cc8bfb63c315bd500a0d847d7b2a356749cdbbd079d997b87a12f20712d00276"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "cc8bfb63c315bd500a0d847d7b2a356749cdbbd079d997b87a12f20712d00276"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324740",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "cbf4db45c796c294bd1887b14f896e0c85792982a56b6122eb41f9aba66b9da9"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "cbf4db45c796c294bd1887b14f896e0c85792982a56b6122eb41f9aba66b9da9"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324741",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "ef1cc9cc90320a389f647da6c6b3db2027d37fbe090a9c4b750a9b4031215efa"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "ef1cc9cc90320a389f647da6c6b3db2027d37fbe090a9c4b750a9b4031215efa"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324742",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "6e42171cdb27df4c8c4566528e5d9b61c7b27644a4414b3068121bdf1eb33fd9"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "6e42171cdb27df4c8c4566528e5d9b61c7b27644a4414b3068121bdf1eb33fd9"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324743",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "3ee69bf1b757140931f72e3baaeb192400b27d962c104d2490c94c2a2b06f727"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "3ee69bf1b757140931f72e3baaeb192400b27d962c104d2490c94c2a2b06f727"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324744",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "7581b10f5a14c0ec97d4122788b99bec143efb0c4fbc284211ee966753346f94"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "7581b10f5a14c0ec97d4122788b99bec143efb0c4fbc284211ee966753346f94"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1086324745",
+          "expected": {
+            "byteLength": 225,
+            "sha256": "116b32d4d6b83e0eba0f8fdb43f5a56116dc6fe6304f88b83ce0b377b7081072"
+          },
+          "returned": {
+            "byteLength": 225,
+            "sha256": "116b32d4d6b83e0eba0f8fdb43f5a56116dc6fe6304f88b83ce0b377b7081072"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        },
+        {
+          "entityId": "1077936130",
+          "expected": {
+            "byteLength": 594,
+            "sha256": "7b79aa151a4b4c65cbb5a207cb9fdb8dd364bb74d46fd7dfca9af3e4fada1bb0"
+          },
+          "returned": {
+            "byteLength": 594,
+            "sha256": "7b79aa151a4b4c65cbb5a207cb9fdb8dd364bb74d46fd7dfca9af3e4fada1bb0"
+          },
+          "recordByteIdentical": true,
+          "summaryIdentical": true
+        }
+      ]
+    },
+    "coreCompatibility": {
+      "blockedAgainstExpected": true,
+      "blockers": [
+        {
+          "code": "opaque-root",
+          "rootFields": [
+            1
+          ]
+        },
+        {
+          "code": "opaque-root",
+          "rootFields": [
+            2
+          ]
+        },
+        {
+          "code": "opaque-root",
+          "rootFields": [
+            6
+          ]
+        },
+        {
+          "code": "opaque-root",
+          "rootFields": [
+            29
+          ]
+        }
+      ],
+      "metadataSourceSelectionRequired": true
+    },
+    "preservationCheckPassed": true,
+    "nativeAcceptance": "Requires separate owner confirmation of official-editor import and visual inspection; this report proves binary comparisons only."
+  }
+}

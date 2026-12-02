@@ -1,0 +1,84 @@
+# Shareable change packages
+
+A `.milisync` change package carries two complete, unchanged GIL snapshots: the starting version chosen by the sender and the version they want to share. A recipient can import it into a project that already contains that exact starting version. MiliSync verifies both files and links the incoming revision to the matching version in the recipient's history, so the merge review can select the common base automatically.
+
+The package is a local file. Exporting it does not send it anywhere, create an account, or add a history revision. Send the file through your own preferred file sharing channel. It contains both complete saves, including their original embedded metadata.
+
+## Workflow
+
+1. Start from the same exported GIL save. Each creator should keep that starting save in their own MiliSync project history before editing their copy.
+2. Capture the edited version in MiliSync. Choose the starting revision, the revision to share, and a label, then export a new `.milisync` file.
+3. The recipient imports the package into their existing project. MiliSync validates the package and finds the earliest history revision whose SHA-256 and byte length match its starting save. The stored snapshot must also pass its integrity check and match the embedded bytes.
+4. Review the incoming changes against that starting revision and the local version. Resolve supported conflicts and export the reviewed result to a new GIL file.
+
+If the starting version is missing from the selected project's history, import stops without adding a revision or adopting the embedded base. Open the project that contains the shared starting version. Matching project names, filenames, or similar object layouts are not enough.
+
+Raw `.gil` imports remain available and have no package base link. Reimporting a package creates a separate incoming history record, while identical snapshot content is stored only once. Importing a package does not change the monitored source file or its last captured fingerprint.
+
+## What the base link establishes
+
+The hashes and byte comparison establish that the package's declared starting save is identical to a saved revision in the selected project. The sender chooses that starting version. There is no signature, account identity, trusted author, or cryptographic proof that the edited revision actually descended from it. Package metadata is descriptive and untrusted.
+
+Packaging does not expand the merge engine's supported changes. Its existing checks for identities, transforms, unknown fields, and unsupported differences still apply. A structurally valid GIL container is not proof that the official editor will accept its content or that every change can be merged safely. The successful native torch test remains evidence for that specific transform merge, not blanket native compatibility.
+
+## Version 1 binary format
+
+All offsets are byte offsets. The package has exactly four consecutive sections:
+
+| Section | Length | Encoding |
+| --- | --- | --- |
+| Magic | 8 bytes | ASCII `MILISYNC` |
+| Manifest length | 4 bytes | Unsigned 32-bit little-endian integer |
+| Manifest | Declared length, at most 16 KiB | UTF-8 JSON without a byte-order mark |
+| Base, then revision | Exact lengths from the manifest | Original GIL bytes |
+
+Each embedded file must be a supported version-1 GIL container between 24 bytes and 64 MiB. The entire package is at most `12 + 16,384 + 2 × 67,108,864` bytes. There are no archives, compressed sections, embedded paths, executable entries, or additional payload sections. Truncated files and trailing bytes are rejected.
+
+Writers produce compact JSON in this field order:
+
+```json
+{
+  "format": "milisync-change-package",
+  "version": 1,
+  "projectName": "Synthetic sharing project",
+  "label": "Synthetic revision",
+  "createdAt": "2026-01-02T03:04:05.006Z",
+  "base": {
+    "contentHash": "lowercase 64-character SHA-256 hex of the entire base GIL",
+    "byteLength": 26
+  },
+  "revision": {
+    "contentHash": "lowercase 64-character SHA-256 hex of the entire revision GIL",
+    "byteLength": 26
+  }
+}
+```
+
+The example above is formatted for reading and its hash descriptions are placeholders. Real hashes are lowercase hexadecimal strings. Readers validate the exact schema and reject unknown or missing fields, duplicate keys (including escaped equivalent spellings), malformed UTF-8, unsupported versions, and invalid descriptors. JSON property order is not significant when reading.
+
+`projectName` and `label` must be nonblank valid Unicode strings of at most 512 UTF-8 bytes without null characters. `createdAt` must be a valid UTC timestamp in the exact `YYYY-MM-DDTHH:mm:ss.sssZ` format. Incoming history timestamps always use the recipient's local import time; the sender's timestamp does not control history order or source monitoring.
+
+Each descriptor contains only `contentHash` and `byteLength`. SHA-256 covers every byte of its embedded GIL, including container headers, payload and footer. After hashing, MiliSync also checks the native container's kind, version, markers and declared lengths. Matching hashes cannot bypass container validation.
+
+## Storage and export behavior
+
+Native imports read the bounded file twice with a settling interval and compare contents and metadata before parsing it. Package validation, matching-base selection, stored-base verification and incoming-container verification all precede history publication. The published manifest adds one incoming revision with both `baseRevisionId` and `baseContentHash`. Older revisions without these fields remain valid.
+
+Loading project history rejects incomplete base links, links on non-incoming revisions, and links that do not identify an earlier revision in the same project with the specified hash. The renderer cannot supply arbitrary lineage fields to native import commands.
+
+Package export reads both selected snapshots through the existing integrity checks and requires them to belong to the selected project. It uses the same exclusive creation and destination protections as GIL export: an existing file, a monitored source path, or a location inside managed history cannot be overwritten. Package exports require `.milisync`; GIL exports continue to require `.gil`.
+
+## Implementations and verification
+
+The shell-independent TypeScript API is in `src/core/change-package.ts`:
+
+```ts
+writeChangePackage({ projectName, label, createdAt, baseBytes, revisionBytes });
+readChangePackage(bytes); // { manifest, baseBytes, revisionBytes }
+```
+
+The Rust equivalent is in `crates/milisync-store/src/change_package.rs`. Native desktop commands expose `export_change_package(projectId, baseRevisionId, revisionId, label)` and the existing `import_revision(projectId)` picker accepts either file extension. Cancellation returns no result and creates no file or revision.
+
+Both implementations read and reproduce `crates/milisync-store/tests/fixtures/change-package-v1.json` byte for byte, including its recorded full-package SHA-256. The fixture contains only two artificial 26-byte containers, generated with the same framing as the existing synthetic tests and a two-byte payload (`08 01` or `08 02`). It contains no native project content or assets.
+
+Tests cover framing, bounded lengths, schema and Unicode validation, hash tampering, invalid native containers, duplicate JSON keys, interoperability, missing and wrong-project bases, damaged snapshots, repeat imports, source fingerprint preservation, lineage validation, protected exports and unchanged existing GIL behavior.

@@ -16,6 +16,8 @@ Build a Windows-first desktop companion for Miliastra Wonderland, with simple pr
 - Distinguish local byte validation from successful import into the native editor.
 - Gate semantic merge support by verified field and identity rules. Unsupported changes must remain visible and must block unsafe export; never silently discard them.
 - Keep source provenance and hashes for any copied format modules and fixtures. Never copy whole private projects, assets or secrets into this public repository.
+- The controlled torch import/re-export preserved the entire entity collection; its receipt is in `validation/native-editor`. The editor also changed opaque roots 1, 2, 6, 29, 40 and 46. Do not whitelist those rewrites or generalize the single successful trial.
+- Sharing package hashes establish integrity and an exact match for the declared base in local history. They do not prove edit ancestry or sender identity. Keep those claims distinct in code and product copy.
 - Export only after conflict resolution and validation. Keep the common ancestor, local copy and incoming copy available for recovery.
 
 ## Verification

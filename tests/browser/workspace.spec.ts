@@ -3,6 +3,7 @@ import type { Page, Locator } from '@playwright/test';
 import { readFile, mkdir } from 'node:fs/promises';
 import { syntheticGil } from '../fixtures/gil-fixtures.ts';
 import { inspectGil } from '../../src/core/index.ts';
+import { readChangePackage, writeChangePackage } from '../../src/core/change-package.ts';
 
 async function chooseSave(page: Page, trigger: Locator, name: string, bytes: Uint8Array): Promise<void> {
   const chooserPromise = page.waitForEvent('filechooser');
@@ -92,4 +93,80 @@ test('unsupported added entities block export and malformed imports do not repla
   await expect(page.getByRole('alert')).toContainText(/too short/);
   await expect(page.getByRole('heading', { name: 'Workshop', exact: true })).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Automatic capture' })).toBeDisabled();
+});
+
+test('sharing a saved version selects a matching later ancestor for a teammate and produces the combined GIL', async ({ page }) => {
+  const sharedStartingBytes = syntheticGil({ entities: [{ position: { x: 2 } }] });
+  const teammateBytes = syntheticGil({ entities: [{ position: { x: 2 }, rotation: { y: 45 } }] });
+  await openProject(page);
+  await page.getByLabel('Create a checkpoint').fill('Shared layout');
+  await chooseSave(page, page.getByRole('button', { name: 'Save', exact: true }), 'Workshop.gil', sharedStartingBytes);
+  await page.getByLabel('Create a checkpoint').fill('Rotated the torch');
+  await chooseSave(page, page.getByRole('button', { name: 'Save', exact: true }), 'Workshop.gil', teammateBytes);
+  await page.getByRole('button', { name: 'Share changes', exact: true }).click();
+  const sharingDialog = page.getByRole('dialog', { name: 'Share your changes' });
+  const sharedOptionValue = await sharingDialog.getByRole('option', { name: /^Shared layout/ }).first().getAttribute('value');
+  await sharingDialog.getByRole('combobox', { name: 'Starting version', exact: true }).selectOption(sharedOptionValue!);
+  await sharingDialog.getByRole('textbox', { name: 'Name these changes' }).fill('Torch rotation');
+  await mkdir('validation/screenshots', { recursive: true });
+  await page.screenshot({ path: 'validation/screenshots/share-wide.png', fullPage: true });
+  await page.setViewportSize({ width: 900, height: 650 });
+  await expect(sharingDialog).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: 'validation/screenshots/share-compact.png', fullPage: true });
+  const sharingDownloadPromise = page.waitForEvent('download');
+  await sharingDialog.getByRole('button', { name: 'Export sharing file' }).click();
+  const sharingDownload = await sharingDownloadPromise;
+  expect(sharingDownload.suggestedFilename()).toBe('Workshop-changes.milisync');
+  const sharingBytes = new Uint8Array(await readFile((await sharingDownload.path())!));
+  const sharingPackage = readChangePackage(sharingBytes);
+  expect(sharingPackage.baseBytes).toEqual(sharedStartingBytes);
+  expect(sharingPackage.revisionBytes).toEqual(teammateBytes);
+  expect(sharingPackage.manifest.label).toBe('Torch rotation');
+  await expect(sharingDialog).toHaveCount(0);
+  await page.getByRole('tab', { name: /History/ }).click();
+  await expect(page.getByRole('button', { name: /Export copy of/ })).toHaveCount(3);
+
+  const receivingPage = await page.context().newPage();
+  await openProject(receivingPage);
+  await receivingPage.getByLabel('Create a checkpoint').fill('Shared layout');
+  await chooseSave(receivingPage, receivingPage.getByRole('button', { name: 'Save', exact: true }), 'Workshop.gil', sharedStartingBytes);
+  await receivingPage.getByLabel('Create a checkpoint').fill('Moved the torch');
+  await chooseSave(receivingPage, receivingPage.getByRole('button', { name: 'Save', exact: true }), 'Workshop.gil', syntheticGil({ entities: [{ position: { x: 8 } }] }));
+  await chooseSave(receivingPage, receivingPage.getByRole('button', { name: 'Import teammate copy' }), 'Teammate.milisync', sharingBytes);
+  await expect(receivingPage.getByText('Starting version matched from the sharing file.', { exact: true })).toBeVisible();
+  await expect(receivingPage.getByLabel('Shared starting version').locator('option:checked')).toContainText('Shared layout');
+  await expect(receivingPage.getByRole('combobox', { name: 'My copy', exact: true }).locator('option:checked')).toContainText('Moved the torch');
+  await expect(receivingPage.getByLabel('Both copies started from the selected shared version.')).toHaveCount(0);
+  await receivingPage.getByRole('button', { name: 'Compare changes', exact: true }).click();
+  const mergedDownloadPromise = receivingPage.waitForEvent('download');
+  await receivingPage.getByRole('button', { name: 'Export merged GIL' }).click();
+  const mergedDownload = await mergedDownloadPromise;
+  const merged = inspectGil(new Uint8Array(await readFile((await mergedDownload.path())!)));
+  expect(merged.entities[0]!.transform!.position.x).toBe(8);
+  expect(merged.entities[0]!.transform!.rotation.y).toBe(45);
+  const localRevisionId = await receivingPage.getByRole('combobox', { name: 'My copy', exact: true }).inputValue();
+  await receivingPage.getByLabel('Shared starting version').selectOption(localRevisionId);
+  await expect(receivingPage.getByLabel('Both copies started from the selected shared version.')).not.toBeChecked();
+  await expect(receivingPage.getByRole('button', { name: 'Compare changes', exact: true })).toBeDisabled();
+  await receivingPage.close();
+});
+
+test('a missing starting version or damaged sharing file leaves project history unchanged', async ({ page }) => {
+  await openProject(page);
+  const metadata = { projectName: 'Workshop', label: 'Teammate changes', createdAt: '2026-12-01T12:00:00.000Z' };
+  const unknownStartingPackage = writeChangePackage({ ...metadata,
+    baseBytes: syntheticGil({ entities: [{ position: { x: 9 } }] }),
+    revisionBytes: syntheticGil({ entities: [{ rotation: { y: 45 } }] }),
+  });
+  await chooseSave(page, page.getByRole('button', { name: 'Import teammate copy' }), 'Wrong-start.milisync', unknownStartingPackage);
+  await expect(page.getByRole('alert')).toContainText(/starting version.*missing/i);
+  await page.getByRole('tab', { name: /History/ }).click();
+  await expect(page.getByRole('button', { name: /Export copy of/ })).toHaveCount(1);
+  const damagedPackage = writeChangePackage({ ...metadata, baseBytes: syntheticGil(), revisionBytes: syntheticGil({ entities: [{ rotation: { y: 45 } }] }) });
+  damagedPackage[damagedPackage.length - 9] = damagedPackage[damagedPackage.length - 9]! ^ 1;
+  await chooseSave(page, page.getByRole('button', { name: 'Import teammate copy' }), 'Damaged.milisync', damagedPackage);
+  await expect(page.getByRole('alert')).toContainText(/hash|integrity/i);
+  await expect(page.getByRole('button', { name: /Export copy of/ })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Workshop', exact: true })).toBeVisible();
 });

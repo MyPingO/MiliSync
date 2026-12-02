@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-export type IconName = 'add' | 'arrow' | 'check' | 'chevron' | 'clock' | 'close' | 'download' | 'file' | 'folder' | 'history' | 'info' | 'merge' | 'pause' | 'shield' | 'spark' | 'upload' | 'warning';
+export type IconName = 'add' | 'arrow' | 'check' | 'chevron' | 'clock' | 'close' | 'download' | 'file' | 'folder' | 'history' | 'info' | 'merge' | 'pause' | 'share' | 'shield' | 'spark' | 'upload' | 'warning';
 
 const iconPaths: Record<IconName, string[]> = {
   add: ['M12 5v14M5 12h14'],
@@ -16,6 +16,7 @@ const iconPaths: Record<IconName, string[]> = {
   info: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', 'M12 11v6M12 7v.01'],
   merge: ['M6 3v5c0 5 12 3 12 8v5M18 3v18', 'm15 6 3-3 3 3', 'M3 3h6'],
   pause: ['M8 5v14M16 5v14'],
+  share: ['M16 7 8 11m0 2 8 4', 'M21 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M21 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0'],
   shield: ['m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z', 'm8 12 3 3 5-6'],
   spark: ['m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z'],
   upload: ['M12 17V5m-4 4 4-4 4 4', 'M4 16v5h16v-5'],

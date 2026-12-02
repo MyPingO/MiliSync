@@ -3,6 +3,7 @@ import type { DesktopBridge, RevisionSummary, WorkspaceState } from '../contract
 import { BrandMark, Icon } from './Icons';
 import { errorMessage, formatBytes, formatTimestamp } from './format';
 import { MergeView } from './MergeView';
+import { ShareDialog } from './ShareDialog';
 import './styles.css';
 
 type Tab = 'overview' | 'merge' | 'history';
@@ -17,6 +18,8 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [checkpointLabel, setCheckpointLabel] = useState('');
   const [preferredIncomingId, setPreferredIncomingId] = useState<string | null>(null);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
   const mounted = useRef(true);
   const refreshSequence = useRef(0);
 
@@ -70,6 +73,8 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
     setActiveTab('overview');
     setCheckpointLabel('');
     setPreferredIncomingId(null);
+    setShareDialogOpen(false);
+    setShareError(null);
     setNotice(null);
   }
 
@@ -107,7 +112,9 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
       const incomingRevision = [...updated.revisions].reverse().find(revision => revision.kind === 'incoming');
       setPreferredIncomingId(incomingRevision?.revisionId ?? null);
       setActiveTab('merge');
-      setNotice({ kind: 'success', message: 'Teammate copy added. Choose the common version you both started from to compare your changes.' });
+      setNotice({ kind: 'success', message: incomingRevision?.baseRevisionId
+        ? 'Teammate changes added. The starting version matched a saved version in this project.'
+        : 'Teammate copy added. Choose the common version you both started from to compare your changes.' });
     });
   }
 
@@ -127,6 +134,24 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
     });
   }
 
+  async function exportChangePackage(baseRevisionId: string, revisionId: string, label: string): Promise<boolean> {
+    if (!selectedProject || busy) return false;
+    setBusy('share');
+    setShareError(null);
+    setNotice(null);
+    try {
+      const savedPath = await bridge.exportChangePackage(selectedProject.projectId, baseRevisionId, revisionId, label);
+      if (!savedPath) return false;
+      setNotice({ kind: 'success', message: `Sharing file exported: ${savedPath}. Send it to your teammate so they can import it into their project.` });
+      return true;
+    } catch (error) {
+      setShareError(errorMessage(error));
+      return false;
+    } finally {
+      if (mounted.current) setBusy(null);
+    }
+  }
+
   return <div className="application-shell">
     <aside className="sidebar" aria-label="Workspace navigation">
       <div className="brand"><BrandMark /><span>MiliSync<span className="brand-dot">.</span></span></div>
@@ -143,7 +168,7 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
       <div className="sidebar-bottom">
         <div className="local-label"><span className="status-dot" />{bridge.mode === 'preview' ? 'Temporary preview' : 'Local workspace'}</div>
         <p title={workspace.storagePath}>{bridge.mode === 'preview' ? 'Not saved after reload.' : 'Stored on this computer.'}</p>
-        <span className="build-label">Desktop preview · 0.1</span>
+        <span className="build-label">Desktop preview · 0.2</span>
       </div>
     </aside>
 
@@ -164,7 +189,7 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
             : <>
               <div className="project-heading">
                 <div><div className="eyebrow">MILIASTRA WONDERLAND</div><h1>{selectedProject.name}</h1><p>Every change has a place. Every version has a way back.</p></div>
-                <button className="button button-primary" onClick={importCopy} disabled={Boolean(busy)}><Icon name="upload" />{busy === 'import' ? 'Importing…' : 'Import teammate copy'}</button>
+                <div className="project-actions"><button className="button button-secondary" onClick={() => { setShareError(null); setShareDialogOpen(true); }} disabled={Boolean(busy)}><Icon name="share" />Share changes</button><button className="button button-primary" onClick={importCopy} disabled={Boolean(busy)}><Icon name="upload" />{busy === 'import' ? 'Importing…' : 'Import teammate copy'}</button></div>
               </div>
               <div className="tabs" role="tablist" aria-label="Project sections">
                 <button role="tab" aria-selected={activeTab === 'overview'} className={activeTab === 'overview' ? 'active' : ''} onClick={() => setActiveTab('overview')} disabled={Boolean(busy)}><Icon name="folder" size={16} />Overview</button>
@@ -182,7 +207,7 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
                     <div className="monitoring-row"><div><strong>{bridge.mode === 'preview' ? 'Automatic capture needs the desktop app' : selectedProject.monitoring ? 'Automatic capture is on' : 'Automatic capture is paused'}</strong><span>{bridge.mode === 'preview' ? 'Re-select your file when you save a checkpoint.' : selectedProject.monitoring ? 'Saved changes become recoverable versions.' : 'You can still create a checkpoint manually.'}</span></div><button type="button" className={`switch ${selectedProject.monitoring ? 'on' : ''}`} role="switch" aria-checked={selectedProject.monitoring} aria-label="Automatic capture" onClick={toggleMonitoring} disabled={Boolean(busy) || bridge.mode === 'preview'}><span /></button></div>
                     <form className="checkpoint-form" onSubmit={event => { event.preventDefault(); captureCheckpoint(); }}><label htmlFor="checkpoint-label">Create a checkpoint</label><div className="input-action"><input id="checkpoint-label" value={checkpointLabel} onChange={event => setCheckpointLabel(event.target.value)} placeholder="Name this moment (optional)" maxLength={160} disabled={Boolean(busy)} /><button className="button button-secondary" type="submit" disabled={Boolean(busy)}><Icon name="add" size={16} />{busy === 'checkpoint' ? 'Saving…' : 'Save'}</button></div></form>
                   </section>
-                  <section className="panel collaborate-panel"><span className="feature-icon"><Icon name="merge" size={24} /></span><h2>Bring your work together</h2><p>Start from the same version, work in your own copies, then compare what changed.</p><ol className="compact-steps"><li><span>1</span>Share a starting GIL file.</li><li><span>2</span>Each person edits their own copy.</li><li><span>3</span>Import, review, and export a merge.</li></ol><button className="button button-quiet" onClick={() => setActiveTab('merge')}>Open merge workspace<Icon name="arrow" size={16} /></button></section>
+                  <section className="panel collaborate-panel"><span className="feature-icon"><Icon name="merge" size={24} /></span><h2>Bring your work together</h2><p>Start from the same version, work in your own copies, then compare what changed.</p><ol className="compact-steps"><li><span>1</span>Start from the same GIL file.</li><li><span>2</span>Edit, then use Share changes.</li><li><span>3</span>Import, review, and export a merge.</li></ol><button className="button button-quiet" onClick={() => setActiveTab('merge')}>Open merge workspace<Icon name="arrow" size={16} /></button></section>
                 </div>
                 <div className="section-heading"><div><h2>Recent versions</h2><p>Your source file and incoming copies stay separate.</p></div><button className="text-button" onClick={() => setActiveTab('history')}>View history<Icon name="arrow" size={15} /></button></div>
                 <RevisionList revisions={revisions.slice(0, 4)} busy={busy} onExport={exportRevision} />
@@ -195,6 +220,7 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
             </>}
       </div>
     </main>
+    {shareDialogOpen && selectedProject && <ShareDialog key={selectedProject.projectId} project={selectedProject} busy={busy === 'share'} error={shareError} onClose={() => setShareDialogOpen(false)} onExport={exportChangePackage} />}
   </div>;
 }
 

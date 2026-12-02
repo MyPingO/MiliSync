@@ -18,9 +18,12 @@ interface MergeViewProps {
 
 export function MergeView({ bridge, project, preferredIncomingId, disabled, onImport, onWorkspaceChanged, onBusyChange, onNotice }: MergeViewProps) {
   const sortedRevisions = [...project.revisions].sort((first, second) => first.createdAt.localeCompare(second.createdAt));
-  const [baseRevisionId, setBaseRevisionId] = useState(sortedRevisions.find(revision => revision.kind === 'baseline')?.revisionId ?? sortedRevisions[0]?.revisionId ?? '');
+  const preferredIncomingRevision = sortedRevisions.find(revision => revision.revisionId === preferredIncomingId)
+    ?? [...sortedRevisions].reverse().find(revision => revision.kind === 'incoming');
+  const preferredBaseRevisionId = sortedRevisions.find(revision => revision.revisionId === preferredIncomingRevision?.baseRevisionId && revision.contentHash === preferredIncomingRevision.baseContentHash)?.revisionId;
+  const [baseRevisionId, setBaseRevisionId] = useState(preferredBaseRevisionId ?? sortedRevisions.find(revision => revision.kind === 'baseline')?.revisionId ?? sortedRevisions[0]?.revisionId ?? '');
   const [localRevisionId, setLocalRevisionId] = useState([...sortedRevisions].reverse().find(revision => revision.kind === 'automatic' || revision.kind === 'checkpoint' || revision.kind === 'baseline')?.revisionId ?? '');
-  const [incomingRevisionId, setIncomingRevisionId] = useState(preferredIncomingId ?? [...sortedRevisions].reverse().find(revision => revision.kind === 'incoming')?.revisionId ?? '');
+  const [incomingRevisionId, setIncomingRevisionId] = useState(preferredIncomingRevision?.revisionId ?? '');
   const [originConfirmed, setOriginConfirmed] = useState(false);
   const [plan, setPlan] = useState<MergePlan | null>(null);
   const [resolutions, setResolutions] = useState<MergeResolutions>({});
@@ -38,15 +41,20 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   useEffect(() => {
     if (preferredIncomingId) {
       setIncomingRevisionId(preferredIncomingId);
+      if (preferredBaseRevisionId) setBaseRevisionId(preferredBaseRevisionId);
       setPlan(null);
       setResolutions({});
       setOriginConfirmed(false);
       setAnalysisError(null);
       analysisSequence.current += 1;
     }
-  }, [preferredIncomingId]);
+  }, [preferredIncomingId, preferredBaseRevisionId]);
 
   const controlsDisabled = disabled || operation !== null;
+  const incomingRevision = sortedRevisions.find(revision => revision.revisionId === incomingRevisionId);
+  const matchedStartingVersion = Boolean(incomingRevision?.baseRevisionId === baseRevisionId
+    && sortedRevisions.some(revision => revision.revisionId === baseRevisionId && revision.contentHash === incomingRevision?.baseContentHash));
+  const startingVersionReady = matchedStartingVersion || originConfirmed;
   const remainingConflicts = plan?.conflicts.filter(conflict => !resolutions[conflict.id]).length ?? 0;
   const readyToExport = Boolean(plan && plan.blockers.length === 0 && remainingConflicts === 0);
 
@@ -54,7 +62,12 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     analysisSequence.current += 1;
     if (role === 'base') setBaseRevisionId(revisionId);
     if (role === 'local') setLocalRevisionId(revisionId);
-    if (role === 'incoming') setIncomingRevisionId(revisionId);
+    if (role === 'incoming') {
+      setIncomingRevisionId(revisionId);
+      const incoming = sortedRevisions.find(revision => revision.revisionId === revisionId);
+      const startingVersion = sortedRevisions.find(revision => revision.revisionId === incoming?.baseRevisionId && revision.contentHash === incoming.baseContentHash);
+      if (startingVersion) setBaseRevisionId(startingVersion.revisionId);
+    }
     setPlan(null);
     setResolutions({});
     setOriginConfirmed(false);
@@ -62,7 +75,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   }
 
   async function analyzeCopies() {
-    if (!baseRevisionId || !localRevisionId || !incomingRevisionId || !originConfirmed || controlsDisabled) return;
+    if (!baseRevisionId || !localRevisionId || !incomingRevisionId || !startingVersionReady || controlsDisabled) return;
     const sequence = ++analysisSequence.current;
     setOperation('analyze');
     onBusyChange(true);
@@ -110,17 +123,19 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     <div className="merge-source-grid">
       <RevisionSelector role="base" label="Shared starting version" description="The unchanged copy you both started from." revisions={sortedRevisions} selectedRevisionId={baseRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
       <RevisionSelector role="local" label="My copy" description="The version containing your own changes." revisions={sortedRevisions} selectedRevisionId={localRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
-      <RevisionSelector role="incoming" label="Teammate copy" description="Their exported GIL, added to this project." revisions={sortedRevisions} selectedRevisionId={incomingRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
+      <RevisionSelector role="incoming" label="Teammate copy" description="Their sharing file or GIL, added to this project." revisions={sortedRevisions} selectedRevisionId={incomingRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
     </div>
-    {!incomingRevisionId && <div className="missing-copy"><Icon name="upload" size={20} /><div><strong>Bring in your teammate’s work</strong><p>Import the GIL copy they exported after making their changes.</p></div><button className="button button-secondary" onClick={onImport} disabled={controlsDisabled}>Import copy</button></div>}
-    <div className="merge-prepare-row"><label className="checkbox-label"><input type="checkbox" checked={originConfirmed} onChange={event => setOriginConfirmed(event.target.checked)} disabled={controlsDisabled || Boolean(plan)} /><span>Both copies started from the selected shared version.</span></label><button className="button button-primary" onClick={() => void analyzeCopies()} disabled={controlsDisabled || !originConfirmed || !baseRevisionId || !localRevisionId || !incomingRevisionId}><Icon name="merge" size={17} />{operation === 'analyze' ? 'Comparing…' : plan ? 'Compare again' : 'Compare changes'}</button></div>
+    {!incomingRevisionId && <div className="missing-copy"><Icon name="upload" size={20} /><div><strong>Bring in your teammate’s work</strong><p>Import the .milisync sharing file or GIL copy they exported after making their changes.</p></div><button className="button button-secondary" onClick={onImport} disabled={controlsDisabled}>Import copy</button></div>}
+    <div className="merge-prepare-row">{matchedStartingVersion
+      ? <div className="matched-starting-version" role="status"><Icon name="check" size={17} /><span>Starting version matched from the sharing file.</span></div>
+      : <label className="checkbox-label"><input type="checkbox" checked={originConfirmed} onChange={event => setOriginConfirmed(event.target.checked)} disabled={controlsDisabled || Boolean(plan)} /><span>Both copies started from the selected shared version.</span></label>}<button className="button button-primary" onClick={() => void analyzeCopies()} disabled={controlsDisabled || !startingVersionReady || !baseRevisionId || !localRevisionId || !incomingRevisionId}><Icon name="merge" size={17} />{operation === 'analyze' ? 'Comparing…' : plan ? 'Compare again' : 'Compare changes'}</button></div>
 
     {analysisError && <div className="notice notice-error" role="alert"><Icon name="warning" /><span>{analysisError}</span></div>}
 
     {!plan && !analysisError && <div className="merge-explainer"><div className="merge-explainer-symbol"><Icon name="merge" size={28} /></div><div><h3>Start with a shared version</h3><p>Independent position, rotation, and scale edits can be combined. If you change the same value, you choose which version to keep. Unsupported changes stop the export.</p><span>Your working file stays separate from the merged copy.</span></div></div>}
 
     {plan && <div className="merge-results">
-      <div className={`merge-status ${plan.blockers.length ? 'status-blocked' : remainingConflicts ? 'status-review' : 'status-ready'}`} role="status"><span className="merge-status-symbol"><Icon name={plan.blockers.length ? 'warning' : readyToExport ? 'check' : 'merge'} size={22} /></span><div><strong>{plan.blockers.length ? 'This merge needs unsupported changes' : readyToExport ? 'Ready to export a merged copy' : 'A few decisions before we combine'}</strong><p>{plan.blockers.length ? 'Review the blocked changes below. All three source versions are still available in History.' : remainingConflicts ? `${remainingConflicts} ${remainingConflicts === 1 ? 'decision' : 'decisions'} to review · ${plan.changes.filter(change => change.source !== 'conflict').length} supported edits can be combined automatically.` : `${plan.changes.length} supported ${plan.changes.length === 1 ? 'edit' : 'edits'} reviewed. The result will be a new GIL file.`}</p></div><span className="merge-entity-count">{plan.base.entityCount} objects</span></div>
+      <div className={`merge-status ${plan.blockers.length ? 'status-blocked' : remainingConflicts ? 'status-review' : 'status-ready'}`} role="status"><span className="merge-status-symbol"><Icon name={plan.blockers.length ? 'warning' : readyToExport ? 'check' : 'merge'} size={22} /></span><div><strong>{plan.blockers.length ? 'This merge needs unsupported changes' : readyToExport ? 'Ready to export a merged copy' : 'A few decisions before we combine'}</strong><p>{plan.blockers.length ? 'Review the blocked changes below. All three source versions are still available in History.' : remainingConflicts ? `${remainingConflicts} ${remainingConflicts === 1 ? 'decision' : 'decisions'} to review · ${plan.changes.filter(change => change.source !== 'conflict').length} supported edits can be combined automatically.` : `${plan.changes.length} supported ${plan.changes.length === 1 ? 'edit' : 'edits'} reviewed. The result will be a new GIL file.`}</p></div><span className="merge-entity-count">{plan.base.entityCount} {plan.base.entityCount === 1 ? 'object' : 'objects'}</span></div>
 
       {plan.blockers.length > 0 && <section className="panel blockers-panel"><div className="panel-heading"><div className="title-with-icon"><Icon name="warning" /><h3>Changes this build cannot combine</h3></div><span className="count-badge">{plan.blockers.length}</span></div><ul>{plan.blockers.map(issue => <li key={issue.id}><strong>{issue.message}</strong>{issue.entityId && <span>Object {issue.entityId}</span>}</li>)}</ul><p className="help-text">Continue from an original copy or make these changes in Miliastra after exporting a supported merge. This result cannot be exported.</p></section>}
 

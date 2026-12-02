@@ -10,6 +10,10 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 use uuid::Uuid;
 
+pub mod change_package;
+
+use change_package::{read_change_package, write_change_package, MAXIMUM_CHANGE_PACKAGE_BYTES};
+
 pub const MAXIMUM_SAVE_BYTES: usize = 64 * 1024 * 1024;
 const MAXIMUM_MANIFEST_BYTES: usize = 16 * 1024 * 1024;
 const STABILITY_INTERVAL: Duration = Duration::from_millis(150);
@@ -46,6 +50,10 @@ pub struct RevisionSummary {
     pub label: String,
     pub kind: RevisionKind,
     pub byte_length: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_revision_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_content_hash: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -243,6 +251,9 @@ impl Store {
         project_id: &str,
         incoming_path: &Path,
     ) -> StoreResult<ProjectSummary> {
+        if has_extension(incoming_path, "milisync") {
+            return self.import_change_package(project_id, incoming_path);
+        }
         validate_extension(incoming_path)?;
         let bytes = read_stable_save(incoming_path)?;
         let file_name = incoming_path
@@ -277,6 +288,27 @@ impl Store {
     ) -> StoreResult<()> {
         let bytes = self.read_revision(project_id, revision_id)?;
         self.export_new_file(&bytes, destination)
+    }
+
+    pub fn export_change_package(
+        &self,
+        project_id: &str,
+        base_revision_id: &str,
+        revision_id: &str,
+        label: &str,
+        destination: &Path,
+    ) -> StoreResult<()> {
+        let manifest = self.require_manifest(project_id)?;
+        let base_bytes = self.read_revision(project_id, base_revision_id)?;
+        let revision_bytes = self.read_revision(project_id, revision_id)?;
+        let package_bytes = write_change_package(
+            &manifest.project.name,
+            label,
+            &timestamp(),
+            &base_bytes,
+            &revision_bytes,
+        )?;
+        self.export_protected_file(&package_bytes, destination, "milisync")
     }
 
     pub fn export_merge(
@@ -385,6 +417,51 @@ impl Store {
         Ok(self.summary(manifest.project))
     }
 
+    fn import_change_package(
+        &mut self,
+        project_id: &str,
+        incoming_path: &Path,
+    ) -> StoreResult<ProjectSummary> {
+        let mut manifest = self.require_manifest(project_id)?;
+        let package_bytes =
+            read_stable_file_with_pause(incoming_path, MAXIMUM_CHANGE_PACKAGE_BYTES, || {
+                thread::sleep(STABILITY_INTERVAL)
+            })?;
+        let package = read_change_package(&package_bytes)?;
+        let base_revision = manifest
+            .project
+            .revisions
+            .iter()
+            .find(|revision| {
+                revision.content_hash == package.manifest.base.content_hash
+                    && revision.byte_length == package.base_bytes.len()
+            })
+            .ok_or_else(|| message("This package's starting version is not in this project's history. Open the project that already contains the exact shared starting save, then import the package again."))?;
+        let stored_base =
+            self.verify_object(&base_revision.content_hash, base_revision.byte_length)?;
+        if stored_base != package.base_bytes {
+            return Err(message("The package's starting save does not match the stored version. No changes were imported."));
+        }
+        let base_revision_id = base_revision.revision_id.clone();
+        let base_content_hash = base_revision.content_hash.clone();
+        let content_hash = self.store_object(&package.revision_bytes)?;
+        let created_at = timestamp();
+        let mut incoming_revision = revision(
+            &package.revision_bytes,
+            content_hash,
+            RevisionKind::Incoming,
+            &package.manifest.label,
+            &created_at,
+        );
+        incoming_revision.base_revision_id = Some(base_revision_id);
+        incoming_revision.base_content_hash = Some(base_content_hash);
+        manifest.project.revisions.push(incoming_revision);
+        manifest.project.updated_at = created_at;
+        manifest.generation = next_generation(manifest.generation)?;
+        self.publish_manifest(&manifest)?;
+        Ok(self.summary(manifest.project))
+    }
+
     fn summary(&self, mut project: ProjectSummary) -> ProjectSummary {
         project.source_status = self.source_statuses.get(&project.project_id).cloned();
         project
@@ -446,11 +523,11 @@ impl Store {
             return Err(message("Project history metadata is damaged or uses an unsupported version. Original snapshots were preserved."));
         }
         validate_hash(&manifest.last_source_hash)?;
-        let mut revision_ids = std::collections::HashSet::new();
+        let mut revision_ids: HashMap<&str, &str> = HashMap::new();
         for revision in &manifest.project.revisions {
             validate_identifier(&revision.revision_id)?;
             validate_hash(&revision.content_hash)?;
-            if !revision_ids.insert(&revision.revision_id)
+            if revision_ids.contains_key(revision.revision_id.as_str())
                 || revision.byte_length > MAXIMUM_SAVE_BYTES
                 || revision.byte_length < 24
             {
@@ -458,6 +535,20 @@ impl Store {
                     "Project history contains an invalid version record. Snapshots were preserved.",
                 ));
             }
+            match (&revision.base_revision_id, &revision.base_content_hash) {
+                (None, None) => {}
+                (Some(base_revision_id), Some(base_content_hash))
+                    if revision.kind == RevisionKind::Incoming =>
+                {
+                    validate_identifier(base_revision_id)?;
+                    validate_hash(base_content_hash)?;
+                    if revision_ids.get(base_revision_id.as_str()) != Some(&base_content_hash.as_str()) {
+                        return Err(message("An incoming version has an invalid starting version link. Its base must be an earlier version in this project with the same content fingerprint."));
+                    }
+                }
+                _ => return Err(message("An invalid starting version link was found in project history. Only incoming versions may have a complete base link.")),
+            }
+            revision_ids.insert(&revision.revision_id, &revision.content_hash);
         }
         Ok(Some(manifest))
     }
@@ -555,7 +646,20 @@ impl Store {
 
     fn export_new_file(&self, bytes: &[u8], destination: &Path) -> StoreResult<()> {
         validate_gil(bytes)?;
-        validate_extension(destination)?;
+        self.export_protected_file(bytes, destination, "gil")
+    }
+
+    fn export_protected_file(
+        &self,
+        bytes: &[u8],
+        destination: &Path,
+        extension: &str,
+    ) -> StoreResult<()> {
+        if !has_extension(destination, extension) {
+            return Err(message(format!(
+                "Choose a new filename with the .{extension} extension."
+            )));
+        }
         let file_name = destination
             .file_name()
             .ok_or_else(|| message("Choose a filename for the exported save."))?;
@@ -614,13 +718,23 @@ fn read_stable_save(path: &Path) -> StoreResult<Vec<u8>> {
 }
 
 fn read_stable_save_with_pause(path: &Path, pause: impl FnOnce()) -> StoreResult<Vec<u8>> {
+    let bytes = read_stable_file_with_pause(path, MAXIMUM_SAVE_BYTES, pause)?;
+    validate_gil(&bytes)?;
+    Ok(bytes)
+}
+
+fn read_stable_file_with_pause(
+    path: &Path,
+    maximum_bytes: usize,
+    pause: impl FnOnce(),
+) -> StoreResult<Vec<u8>> {
     let first_metadata = fs::metadata(path)?;
     if !first_metadata.is_file() {
-        return Err(message("Choose a regular exported GIL file."));
+        return Err(message("Choose a regular exported file."));
     }
-    let first_bytes = read_bounded(path, MAXIMUM_SAVE_BYTES)?;
+    let first_bytes = read_bounded(path, maximum_bytes)?;
     pause();
-    let second_bytes = read_bounded(path, MAXIMUM_SAVE_BYTES)?;
+    let second_bytes = read_bounded(path, maximum_bytes)?;
     let second_metadata = fs::metadata(path)?;
     if first_bytes != second_bytes
         || first_metadata.len() != second_metadata.len()
@@ -630,7 +744,6 @@ fn read_stable_save_with_pause(path: &Path, pause: impl FnOnce()) -> StoreResult
             "The editor is still writing this save. MiliSync will retry after the file settles.",
         ));
     }
-    validate_gil(&second_bytes)?;
     Ok(second_bytes)
 }
 
@@ -683,15 +796,17 @@ fn reject_symlink(path: &Path) -> StoreResult<()> {
 }
 
 fn validate_extension(path: &Path) -> StoreResult<()> {
-    if path
-        .extension()
-        .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("gil"))
-    {
+    if has_extension(path, "gil") {
         Ok(())
     } else {
         Err(message("Select or export a file with the .gil extension."))
     }
+}
+
+fn has_extension(path: &Path, required_extension: &str) -> bool {
+    path.extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case(required_extension))
 }
 
 fn validate_identifier(identifier: &str) -> StoreResult<()> {
@@ -768,6 +883,8 @@ fn revision(
         label: label.trim().to_owned(),
         kind,
         byte_length: bytes.len(),
+        base_revision_id: None,
+        base_content_hash: None,
     }
 }
 

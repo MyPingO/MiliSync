@@ -1,20 +1,22 @@
 # Validation checkpoint
 
-Executed for the first desktop development milestone, December 1, 2026 (America/New_York).
+Executed for the 0.2 desktop sharing milestone, December 1, 2026 (America/New_York).
 
 ## Checks executed
 
 | Check | Result | What it establishes |
 | --- | --- | --- |
-| Node core/transport tests with private native fixtures enabled | 22 passed | Lossless GIL parsing, supported three-way merging, conflicts, hostile/malformed input guards, metadata decisions, output verification and byte transport |
-| Rust storage tests | 17 passed | Persistent revisions, hashes, duplicate detection, source stability, new-file exports, locked writers, corruption reporting, interrupted writes and metadata compaction |
+| Node core/transport/package/re-export tests with both private native cases enabled | 38 passed | Lossless GIL parsing, supported merging, conflicts, byte transport, strict sharing packages, cross-language format compatibility, and exact reproduction of the native re-export evidence |
+| Rust storage/package tests | 33 passed | Persistent revisions, hashes, source stability, protected exports, locked writers, corruption reporting, interrupted writes, metadata compaction, package integrity and matching-base import |
 | TypeScript check | Passed | Interface, merge core and preview adapter type consistency |
 | Vite production build | Passed | Application bundle builds from the locked dependencies |
-| Playwright Chromium workflows | Four scenarios verified | Actual file pickers and downloads in the temporary browser adapter; supported merge, conflict decisions, invalidation, blocked additions, malformed imports and compact layout |
+| Playwright Chromium workflows | Six scenarios passed | Actual file pickers/downloads, reviewed merging, invalidation, blockers, damaged imports, sharing between two independent workspaces, later-base matching, and compact layout |
 | Tauri/Rust native check | Passed on Linux | Native handlers, dialog integration, app configuration and storage integration compile-check successfully |
 | Rust formatting | Passed | Desktop and storage crate formatting |
+| Controlled official-editor import/re-export | Passed for the documented torch case | Owner-confirmed appearance and exact preservation of the complete entity collection with independently combined position and rotation |
+| Windows x64 release compilation and NSIS packaging | Baseline proof passed; 0.2 package pending | An actual Windows executable and installer were built from `2b4cd5a`; this does not establish Windows runtime behavior |
 
-The browser interface was visually inspected at 1440 × 900 and 900 × 650. The temporary preview banner remains visible, source choices fit without horizontal overflow, and merge decisions/export are reachable through the project-content scroller. No fake projects, collaborators or cloud activity appear.
+The browser interface and sharing dialog were visually inspected at 1440 × 900 and 900 × 650. The temporary preview banner remains visible, source choices fit without horizontal overflow, and merge decisions/export are reachable through the project-content scroller. No fake projects, collaborators or cloud activity appear.
 
 ## Commands
 
@@ -30,7 +32,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The default Node run skips one optional native-fixture test. Enable it with `MILISYNC_NATIVE_FIXTURE_DIRECTORY=/path/to/retained/native/fixtures`; the executed checkpoint included it. The exact fixture names and base hash are documented in [gil-format.md](gil-format.md).
+The default Node run skips two optional native tests. Enable the original native-fixture case with `MILISYNC_NATIVE_FIXTURE_DIRECTORY=/path/to/retained/native/fixtures`. Enable the exact native re-export receipt check with both `MILISYNC_NATIVE_MERGE_INPUT=/private/merged.gil` and `MILISYNC_NATIVE_MERGE_REEXPORT=/private/reexport.gil`. This executed checkpoint included both, with no skipped tests. Fixture provenance is documented in [gil-format.md](gil-format.md) and [native-editor-validation.md](native-editor-validation.md).
 
 The build host's system Chromium launcher lacked a binary, and Playwright's browser download endpoint was unavailable. Browser verification therefore used an already available local Chromium 158 binary through `MILISYNC_CHROMIUM_PATH`; no production code depends on that executable or its location. Native compilation used an isolated Rust installation and locally extracted Debian GTK/WebKit development dependencies. These are build-host accommodations, not bundled application dependencies.
 
@@ -46,12 +48,20 @@ The controlled native import trial is `MiliSync_Torch_Merge_Test.gil`, 22,830 by
 
 It was delivered privately to the owner. No native source saves, user projects or game assets are included in this public repository. Tracked fixtures are explicitly artificial data for automated tests.
 
+The owner imported this result into the official editor, confirmed it looked good, and returned a 22,948-byte re-export with SHA-256 `8ce62a5a97a4a6a3a5f8cd15c6235ffe7ad3a283a9630892992f7ac63339ca8c`. All 12 object records and the full root-5 entity collection remained byte-identical. The native editor changed roots 1, 2, 6, 29, 40 and 46; unsupported changes still block merging against the earlier save. The editor version was not supplied. See the [metadata-only receipt](../validation/native-editor/torch-merge-reexport.json) and [detailed evidence](native-editor-validation.md).
+
+## Sharing checks
+
+Rust and TypeScript both reproduce the same artificial package fixture exactly. Malformed schemas, duplicate JSON fields, wrong hashes, oversized descriptors, invalid GIL containers and trailing bytes are rejected. Native storage tests verify exact base matching within the selected project, stored-base corruption detection, provenance links, unchanged source fingerprints, and protected destinations. The browser workflow exports a package from one workspace and imports it into a second workspace with a later shared checkpoint, then exports a combined GIL and checks the resulting transforms.
+
+The UI's matched-starting-version message refers only to the package's declared base matching local history. It does not claim authenticated authorship or proof of actual edit ancestry. Missing-base and integrity failures do not append incoming history.
+
 ## Remaining gates
 
-- **Windows execution and installer:** not run or produced on this Linux host. NSIS packaging is configured, and the README provides the Windows prerequisites and commands. A compile check is not a runnable-installer test.
-- **Official-editor import/re-export:** the owner must import the controlled merge as a separate test save, inspect the Elemental Torch and return its re-export. Local parsing does not prove native acceptance.
+- **Windows execution and current installer:** baseline x64 compilation and NSIS packaging succeeded on Linux; final 0.2 packaging is pending. No application or installer has been run on Windows. The [Windows build guide](windows-build.md) separates packaging from runtime checks.
+- **Broader official-editor compatibility:** one move-and-rotation case passed native import/re-export. Independent scale-edit trials, other asset types, repeated collaboration rounds, and known editor versions still need evidence. Opaque import rewrites remain blocked.
 - **Windows filesystem and dialog behavior:** Rust tests ran on Linux; Windows-specific path normalization, file-lock behavior, dialogs and minimized monitoring still need a Windows smoke test.
 - **General project coverage:** only the documented transform subset is enabled. Creation/deletion, ID remapping, terrain, scripts, node graphs, UI, decorations and prefab/component edits remain blocked.
 - **Cloud and live native editing:** not implemented. Files are exchanged manually; monitoring observes exported files while MiliSync is open.
 
-The desktop application is a development preview until these relevant platform and native-import checks pass.
+The desktop application remains a development preview while the Windows runtime and broader compatibility gates are open.

@@ -1,6 +1,6 @@
 [package]
 name = "milisync"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local history and reviewed collaboration for Miliastra Wonderland"
 edition = "2021"
 publish = false

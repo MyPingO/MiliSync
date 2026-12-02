@@ -12,19 +12,20 @@
 
 This milestone is a development preview. It is not the complete collaboration platform.
 
-## Next gate: official-editor acceptance
+## Completed native gate: one controlled transform merge
 
-Use an existing controlled base and independently edited copies. Combine one object's position edit with a rotation edit. Select one native save envelope explicitly, export the merged GIL, then import it into the official editor. Confirm both visible edits and re-export the result.
+The owner imported the controlled torch merge, confirmed its appearance, and returned a re-export. All 12 object records and the full entity collection remained byte-identical, including the combined position and rotation. The editor changed roots 1, 2, 6, 29, 40, and 46; the core still blocks unsupported rewrites. The editor version was not supplied. See the [evidence and repeatable verifier](native-editor-validation.md).
 
-Compare the returned bytes with the selected inputs and merge output. Record the game/editor version, selected metadata source, exact hashes, and differences. Do not treat one successful example as evidence for all asset types or file versions.
+This closes only this specific import/re-export case. Further trials need the game/editor version, input hashes, explicit metadata choice, and returned save. The next shared editing round should use identical copies of a chosen post-import baseline, with all subsequent changes still checked normally. Repeated-round compatibility and broader asset coverage remain open.
 
-## Milestone 2: smoother local collaboration
+## Milestone 2: smoother local collaboration — in progress
 
-- A shareable bundle with the common ancestor, changed snapshot, hashes, and provenance.
-- One-click selection of a verified bundle's common ancestor.
+- Implemented: a shareable `.milisync` file with the declared base, changed snapshot, labels, and integrity hashes.
+- Implemented: validation and automatic selection of an exact matching starting version already in project history. The package does not authenticate authors or prove edit ancestry.
+- Implemented: local Windows build helpers and a successful x64 executable/NSIS cross-build route. Windows execution still needs a smoke test.
 - Better visual change summaries and later integration with the Scene Editor's renderer.
 - Tray behavior, launch preferences, source relocation, and history retention controls.
-- Windows installer build and update process without requiring GitHub Actions.
+- Remaining: Windows runtime verification, installer distribution/signing, and an update process without requiring GitHub Actions.
 
 ## Milestone 3: richer GIL merges
 

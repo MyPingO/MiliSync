@@ -24,7 +24,7 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: default; opacity: .48; }
-button:focus-visible, input:focus-visible, select:focus-visible, label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:focus-visible, input:focus-visible, select:focus-visible, label:has(input[type="checkbox"]:focus-visible), label:has(input[type="radio"]:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 button:focus:not(:focus-visible) { outline: none; }
 input, select { min-width: 0; color: #e5edef; background: #0d1922; border: 1px solid #30434f; border-radius: 7px; }
 input { padding: 10px 12px; }
@@ -84,6 +84,7 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .eyebrow { color: #7f9caa; font-size: 10px; font-weight: 650; letter-spacing: 1.65px; line-height: 1.7; }
 .project-heading { display: flex; align-items: center; justify-content: space-between; gap: 25px; margin: 3px 0 27px; }
 .project-heading > div { min-width: 0; }
+.project-actions { display: flex; flex-shrink: 0; gap: 8px; }
 .project-heading h1 { margin-top: 8px; }
 .project-heading p { color: var(--muted); font-size: 12px; line-height: 1.7; margin-top: 8px; }
 .project-heading .button { flex-shrink: 0; }
@@ -194,6 +195,7 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .revision-selector-details > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .revision-selector-details code { margin-left: auto; color: #7c97a5; }
 .merge-prepare-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 20px 0 23px; }
+.matched-starting-version { display: flex; align-items: center; gap: 8px; color: #9fd9c7; font-size: 11px; line-height: 1.7; }
 .checkbox-label { display: flex; align-items: center; gap: 9px; color: #a8bec9; font-size: 11px; line-height: 1.6; cursor: pointer; }
 .merge-prepare-row .checkbox-label { max-width: 520px; }
 .missing-copy { display: flex; gap: 14px; align-items: center; background: #172832; border: 1px dashed #3d5260; border-radius: 8px; padding: 15px; margin-top: 15px; color: #a4bdc9; }
@@ -282,6 +284,22 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .merge-export-controls { display: flex; position: relative; gap: 10px; margin-top: 16px; }
 .merge-export-controls input { flex: 1; font-size: 12px; }
 
+.share-dialog { width: min(540px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); padding: 26px; color: #e8f0f3; background: #13222c; border: 1px solid #36504f; border-radius: 13px; box-shadow: 0 24px 90px #0007; overflow-y: auto; }
+.share-dialog::backdrop { background: #040b12ba; backdrop-filter: blur(3px); }
+.share-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.share-dialog-heading .title-with-icon > svg { color: var(--accent); }
+.share-intro { color: #a0b7c2; font-size: 12px; line-height: 1.8; margin-bottom: 24px; }
+.share-field { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+.share-field > span, .share-field > label { color: #c8dce3; font-size: 12px; font-weight: 550; }
+.share-field > small { color: #849fac; font-size: 10px; line-height: 1.6; }
+.share-field input, .share-field select { width: 100%; font-size: 12px; }
+.share-summary { display: flex; align-items: center; gap: 12px; padding: 14px; margin: 22px 0 10px; background: #19352f; border: 1px solid #2d5448; border-radius: 8px; color: #8fddc5; }
+.share-summary > div { display: flex; flex-direction: column; gap: 6px; }
+.share-summary strong { font-size: 12px; font-weight: 550; }
+.share-summary span { font-size: 10px; line-height: 1.6; color: #9ebdb2; }
+.share-help { margin-top: 14px; }
+.share-dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 24px; }
+
 @media (min-width: 1560px) {
   .content-scroll { padding-left: max(36px, calc((100vw - 1420px) / 2)); padding-right: max(36px, calc((100vw - 1420px) / 2)); }
 }
@@ -291,7 +309,8 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
   .workspace-header { padding: 0 25px; }
   .project-heading { align-items: flex-start; gap: 16px; }
   .project-heading h1 { font-size: 26px; }
-  .project-heading > .button { margin-top: 25px; font-size: 11px; padding: 8px 10px; }
+  .project-actions { flex-direction: column; }
+  .project-actions > .button { font-size: 11px; padding: 8px 10px; }
   .overview-grid { grid-template-columns: minmax(0, 1fr); }
   .collaborate-panel { display: grid; grid-template-columns: auto 1fr auto; gap: 0 14px; }
   .collaborate-panel .feature-icon { grid-row: 1 / 3; margin: 1px 0 0; }
@@ -316,7 +335,7 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
   .content-scroll { padding: 23px 22px 30px; }
   .workspace-header { padding: 0 22px; }
   .project-heading { flex-wrap: wrap; margin-bottom: 21px; }
-  .project-heading > .button { margin-top: 0; }
+  .project-actions { flex-direction: row; }
   .project-heading h1 { font-size: 25px; }
   .project-heading p { font-size: 11px; }
   .empty-intro { padding-top: 4px; }

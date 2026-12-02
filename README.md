@@ -2,15 +2,18 @@
 
 A Windows-first desktop companion for Miliastra Wonderland saves. Keep local versions, compare independently edited copies, and export reviewed merges.
 
-**Status: first development build.** Local history and a narrow, tested GIL merge engine are implemented. Online projects, invitations, and live synchronization inside the native editor are not implemented. A MiliSync-generated merge still needs a controlled import and re-export in the official editor.
+**Status: 0.2 development preview.** Local history, shareable change packages, and a narrow GIL merge engine are implemented. The owner imported a controlled position-and-rotation merge into the official editor and returned its re-export; its complete entity collection remained byte-identical. This validates that specific case. Online projects, invitations, and live synchronization inside the native editor are not implemented. See the [native-editor evidence](docs/native-editor-validation.md) and [validation checkpoint](docs/validation.md) for the exact scope and outstanding platform checks.
 
 ## Current workflow
 
 1. Export a `.gil` save from Miliastra and open it in MiliSync. The first version becomes a recoverable starting point.
 2. Continue exporting to the selected working file. While MiliSync is open, automatic capture stores stable changes in its private history. You can also create named checkpoints.
-3. Send a starting GIL copy to a teammate using your usual file-sharing method. Both creators can edit separate copies.
-4. Import the teammate's exported GIL into MiliSync. Select the common starting version, your version, and their version.
-5. Review the supported changes and resolve conflicts. Export the combined result to a **new filename**, then import that result into Miliastra.
+3. Send a starting GIL copy to a teammate using your usual file-sharing method. Both creators add that same file to their own MiliSync history, then edit separate copies.
+4. Choose **Share changes**, select that starting version and your edited version, and export one `.milisync` file. Send it using your usual chat or file-sharing app.
+5. Your teammate chooses **Import teammate copy**. MiliSync checks the package and selects its declared starting version when the exact bytes already exist in this project's history. Plain `.gil` imports still allow manual selection.
+6. Review the supported changes and resolve conflicts. Export the combined result to a **new filename**, then import that result into Miliastra.
+
+A sharing file contains both complete GIL versions. It has integrity checks but no encryption or authenticated author identity. Matching its declared starting version establishes a byte match; it does not prove the sender's editing history. Missing starting versions and damaged packages are rejected before adding a revision. See [change packages](docs/change-packages.md) for the format and limits.
 
 MiliSync does not modify the running game or overwrite your selected working file. Its snapshots live in the operating system's application-data directory. Closing MiliSync stops monitoring; the history remains on disk. Monitoring observes the exported file, not unsaved changes inside Miliastra.
 
@@ -26,7 +29,7 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Objects added/deleted, identity sets changed, references changed | Show blockers; do not export a partial merge |
 | Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs | Preserve in snapshots; block an unsupported merge |
 
-The metadata choice is experimental. These fields' meanings are not established; selecting a source preserves its complete values but does not semantically combine them. All three original snapshots remain available. A successful parser round trip does not prove the official editor will accept a merged save.
+The metadata choice is experimental. These fields' meanings are not established; selecting a source preserves its complete values but does not semantically combine them. All three original snapshots remain available. The completed native trial preserved the merged objects, but the editor rewrote other sections that the merge core still blocks. Retain the returned export as a new, explicitly shared baseline for another controlled round; later exports remain subject to the same blockers. A successful parser round trip alone does not prove native acceptance.
 
 ## Run the desktop application from source
 
@@ -48,6 +51,8 @@ npm run desktop:build
 ```
 
 The NSIS installer is written under `src-tauri/target/release/bundle/nsis/`. A compiled installer and Windows execution are separate validation steps; source availability alone does not establish either.
+
+The local [Windows build helpers](docs/windows-build.md) support Windows and the documented Linux-to-Windows MSVC cross-build route. The first cross build produced an x64 executable and NSIS installer. Windows launch, installation, dialogs, and filesystem behavior still need a Windows smoke test.
 
 ## Browser preview for interface development
 

@@ -60,8 +60,11 @@ async fn import_revision(
             .ok_or_else(|| "This project could not be found.".to_owned())
     })?;
     let selected_file = rfd::AsyncFileDialog::new()
-        .set_title("Choose another creator's exported save")
-        .add_filter("Miliastra save", &["gil"])
+        .set_title("Choose a change package or another creator's save")
+        .add_filter(
+            "MiliSync change package or Miliastra save",
+            &["milisync", "gil"],
+        )
         .pick_file()
         .await;
     let Some(selected_file) = selected_file else {
@@ -116,6 +119,50 @@ async fn export_revision(
     };
     with_store(&state, |store| {
         store.export_revision(&project_id, &revision_id, destination.path())
+    })?;
+    Ok(Some(destination.path().to_string_lossy().into_owned()))
+}
+
+#[tauri::command]
+async fn export_change_package(
+    state: State<'_, SharedStore>,
+    project_id: String,
+    base_revision_id: String,
+    revision_id: String,
+    label: String,
+) -> Result<Option<String>, String> {
+    let workspace = with_store(&state, |store| store.get_workspace())?;
+    let project = workspace
+        .projects
+        .iter()
+        .find(|project| project.project_id == project_id)
+        .ok_or_else(|| "This project could not be found.".to_owned())?;
+    for selected_revision_id in [&base_revision_id, &revision_id] {
+        if !project
+            .revisions
+            .iter()
+            .any(|revision| &revision.revision_id == selected_revision_id)
+        {
+            return Err("Both versions must belong to this project.".to_owned());
+        }
+    }
+    let destination = rfd::AsyncFileDialog::new()
+        .set_title("Export changes and their starting version")
+        .set_file_name(format!("{}-changes.milisync", project.name))
+        .add_filter("MiliSync change package", &["milisync"])
+        .save_file()
+        .await;
+    let Some(destination) = destination else {
+        return Ok(None);
+    };
+    with_store(&state, |store| {
+        store.export_change_package(
+            &project_id,
+            &base_revision_id,
+            &revision_id,
+            &label,
+            destination.path(),
+        )
     })?;
     Ok(Some(destination.path().to_string_lossy().into_owned()))
 }
@@ -234,6 +281,7 @@ pub fn run() {
             import_revision,
             read_revision,
             export_revision,
+            export_change_package,
             export_merge,
             set_monitoring,
         ])

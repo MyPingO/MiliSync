@@ -6,15 +6,17 @@ The first milestone has three layers:
 
 | Layer | Responsibility |
 | --- | --- |
-| React interface | Project selection, history, three-way review, explicit conflict choices |
-| TypeScript GIL core | Lossless parsing, supported semantic comparison, narrow writes, post-merge validation |
-| Rust desktop/storage | Native dialogs, immutable local snapshots, stable reads, file monitoring, verified reads and protected exports |
+| React interface | Project selection, history, sharing, three-way review, explicit conflict choices |
+| TypeScript GIL core | Lossless parsing, package parsing, supported semantic comparison, narrow writes, post-merge validation |
+| Rust desktop/storage | Native dialogs, package import/export, immutable local snapshots, stable reads, file monitoring, verified reads and protected exports |
 
 The renderer does not receive a general filesystem API. Native commands select files through dialogs and address stored data using project/revision IDs. The preview adapter is a separate in-memory implementation for browser QA; it does not imply desktop persistence or monitoring.
 
 ## A merge is a new artifact
 
-A project retains an original source path and immutable snapshots. A teammate copy is another snapshot, rather than a replacement for the source. The creator explicitly selects the common starting version. Matching object IDs do not prove ancestry, so the interface asks the creator to confirm the selected origin.
+A project retains an original source path and immutable snapshots. A teammate copy is another snapshot, rather than a replacement for the source. For plain GIL imports, the creator explicitly selects and confirms the common starting version. For sharing packages, the sender explicitly selects a base at export; the receiver validates the embedded bytes against a stored revision and initially selects that version. Changing the selected base invalidates the review and restores manual confirmation. Matching object IDs alone never establishes ancestry.
+
+The package records declared ancestry, not authenticated edit history. A hash match proves that the stated base equals a retained snapshot. It cannot prove that the changed copy descended from it, that the receiver's chosen local copy shares it, or who authored the package. The interface says the starting version matched; it does not claim verified authorship or derivation. Creators remain responsible for selecting copies from the same starting point.
 
 The engine compares supported position/rotation/scale vectors against that origin. Each complete vector is one conflict unit. It does not combine separate axes from competing position edits. Different supported fields may be combined; conflicting fields require a choice.
 
@@ -31,6 +33,14 @@ Manifest generations are written as new files rather than replacing an existing 
 File capture is bounded to 64 MiB and checks source stability. Monitoring runs on the native side while the application is open, rather than relying on browser timers. Unchanged exports are deduplicated. Incoming snapshots retain their role even if their bytes equal another revision. Source-read errors are visible in the interface.
 
 No snapshot-retention pruning is implemented yet. Local storage grows with unique saved content, while redundant manifest copies are compacted. All saved revision records and snapshot bytes are retained. The history-size display describes revisions, not necessarily the deduplicated bytes on disk. A retention setting belongs in a later milestone with explicit recovery rules.
+
+## Manual sharing
+
+A `.milisync` package contains a bounded JSON manifest and two complete GIL files: the declared base and the changed revision. The native and TypeScript implementations use the same strict format, size limits, SHA-256 checks, and synthetic interoperability fixtures. There are no embedded filesystem paths, executable hooks, archive extraction, remote URLs, or account tokens.
+
+Import requires an exact base already present in the selected project's history and rechecks its stored bytes. The imported revision retains paired `baseRevisionId` and `baseContentHash` fields that resolve within that project. Malformed packages and missing bases reject before adding history. Later I/O failure may leave an unreferenced immutable snapshot; imports do not rewrite the monitored source. Export is new-file-only and does not add a history revision. The sender's package timestamp is metadata, not the local history clock.
+
+Package checks do not widen merge support. A valid package may still contain edits that the comparison engine blocks. The [format specification](change-packages.md) describes these boundaries.
 
 ## Online collaboration later
 

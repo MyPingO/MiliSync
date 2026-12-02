@@ -5,6 +5,8 @@ export interface RevisionSummary {
   label: string;
   kind: 'baseline' | 'checkpoint' | 'automatic' | 'incoming' | 'merge';
   byteLength: number;
+  baseRevisionId?: string;
+  baseContentHash?: string;
 }
 
 export interface ProjectSummary {
@@ -32,6 +34,7 @@ export interface DesktopBridge {
   readRevision(projectId: string, revisionId: string): Promise<Uint8Array>;
   exportRevision(projectId: string, revisionId: string): Promise<string | null>;
   exportMerge(projectId: string, bytes: Uint8Array, label: string): Promise<string | null>;
+  exportChangePackage(projectId: string, baseRevisionId: string, revisionId: string, label: string): Promise<string | null>;
   setMonitoring(projectId: string, monitoring: boolean): Promise<ProjectSummary>;
   subscribe(listener: () => void): Promise<() => void>;
 }

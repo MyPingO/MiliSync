@@ -1,0 +1,59 @@
+# Windows desktop builds
+
+MiliSync targets 64-bit Windows through Tauri 2 and the Rust `x86_64-pc-windows-msvc` target. The application configuration produces an NSIS installer for the current Windows user. These build commands run locally and do not require GitHub Actions.
+
+## Build on Windows
+
+Install the [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows): Microsoft C++ Build Tools with the desktop C++ workload, the Windows SDK, and WebView2. Install Node.js 24 or newer and Rust stable with the MSVC toolchain. Open a PowerShell terminal in the repository and run:
+
+```powershell
+.\scripts\windows-build.ps1
+```
+
+The script installs the locked npm dependencies, adds the Rust Windows target, builds the frontend, and runs the release build with the Rust dependency lockfile. The expected installer location is:
+
+```text
+src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/
+```
+
+`CARGO_TARGET_DIR`, when set, changes the target directory. Tauri prints the exact installer path after a successful build. The standalone `milisync.exe` is in the target's `release` directory. Prefer the installer for testing because it also handles the configured WebView2 bootstrapper when needed.
+
+## Cross compile on Linux
+
+Tauri documents [Linux to Windows cross compilation](https://v2.tauri.app/distribute/windows-installer/#cross-compiling-windows-apps-on-linux-and-macos) with `cargo-xwin`. This route produces an NSIS installer; Tauri's MSI packaging requires Windows. Tauri supports the MSVC target for this workflow.
+
+Install LLVM, Clang, LLD, and NSIS using your distribution's normal package tooling. Ensure `clang-cl`, `lld-link`, `llvm-rc`, and `makensis` are available on `PATH`. Then install the Rust target and the cross compiler:
+
+```bash
+rustup target add x86_64-pc-windows-msvc
+cargo install --locked --version 0.24.2 cargo-xwin
+bash scripts/windows-build.sh
+```
+
+`cargo-xwin` downloads the Microsoft CRT and Windows SDK. It needs normal HTTPS access to Microsoft's distribution endpoints as well as access to the npm and Cargo registries. Tauri may also download NSIS helper components during packaging. Use your environment's approved network configuration; a failed dependency download does not establish that the application failed to compile.
+
+Optional environment settings:
+
+```bash
+export XWIN_ARCH=x86_64
+export XWIN_CACHE_DIR=/path/to/a/reusable/windows-sdk-cache
+export CARGO_TARGET_DIR=/path/to/a/reusable/windows-target
+```
+
+For an NSIS installation extracted into a local directory, `NSISDIR` must identify its `share/nsis` directory. LLVM shared libraries may also need the local toolchain's library directory on `LD_LIBRARY_PATH`. These settings belong to the build environment and are not required by the installed Windows app.
+
+The installer is unsigned unless a signing configuration is supplied. Record the artifact's SHA-256 and exact source revision when sharing a test build. A successful cross build verifies compilation and packaging; it does not verify application behavior on Windows.
+
+## Windows smoke checks
+
+Use a disposable project folder and copies of sample saves for the first run.
+
+1. Install, launch, close, and reopen MiliSync. Confirm that the window renders and that there are no unexpected permission prompts after installation.
+2. Open a `.gil` save through the native file picker. Capture a version, restart MiliSync, and confirm that the version history and file contents survive the restart.
+3. Use a folder containing spaces and non-ASCII characters. Confirm file selection, snapshots, and exports work there.
+4. Compare a common ancestor with two independently edited copies. Resolve a supported conflict, then export the reviewed result to a new file.
+5. Confirm that the application prevents export over the active source file and blocks unresolved or unsupported changes.
+6. Import the new export into the official editor. Check the expected edits, save, re-export, and retain the resulting file for round-trip verification.
+7. Uninstall the app and record whether the intended project data remains available. Do not remove the project folder during this check.
+
+Record the Windows version, installer SHA-256, WebView2 version, source revision, and observed results. Keep Windows execution results separate from frontend/browser tests, Rust tests on another operating system, and official-editor import results.
