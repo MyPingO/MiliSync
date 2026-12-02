@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-02T06:54:22.288546+00:00",
+  "sourceCommit": "c7f7374ce29e64a7a79bc89395359122ed359a6e",
+  "sourceBranch": "feature/signed-updater",
+  "applicationVersion": "0.3.0",
+  "updaterPluginVersion": "2.14.1",
+  "status": "candidate-validation-incomplete",
+  "environment": {
+    "operatingSystem": "Debian 13 Linux",
+    "rust": "1.100.1",
+    "node": "24.22.3",
+    "chromium": "156.0.8078.79"
+  },
+  "checks": {
+    "mergeAndPackageTests": {
+      "status": "passed",
+      "passed": 36,
+      "skipped": 2,
+      "skipReason": "Optional private native fixtures were not configured in the isolated updater worktree."
+    },
+    "updateManifestAndReleaseSourceTests": {
+      "status": "passed",
+      "passed": 7
+    },
+    "releaseSignatureTests": {
+      "status": "passed",
+      "passed": 9,
+      "fixtures": "Authenticated public Tauri updater fixtures; no private key or signing operation."
+    },
+    "typescript": {
+      "status": "passed"
+    },
+    "frontendProductionBuild": {
+      "status": "passed"
+    },
+    "nativeCheck": {
+      "status": "passed",
+      "command": "cargo check --locked --manifest-path src-tauri/Cargo.toml",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "nativeUnitTests": {
+      "status": "passed",
+      "command": "cargo test --locked --manifest-path src-tauri/Cargo.toml --lib",
+      "passed": 1,
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "rustFormatting": {
+      "status": "passed"
+    },
+    "releaseSourcePreflight": {
+      "status": "passed",
+      "dirtySourceRejected": true,
+      "checkedSourceTree": "b808ecdd283705dd4db11f7fe4385be69c004ceb"
+    },
+    "desktopUpdaterBrowserTests": {
+      "status": "blocked",
+      "testsAdded": 4,
+      "assertionsExecuted": false,
+      "reason": "Chromium aborted before loading the app: process_singleton_posix.cc: socket() failed: Operation not permitted."
+    },
+    "desktopVisualInspection": {
+      "status": "not-run",
+      "reason": "Browser execution restriction.",
+      "cloudBrowser": "The provided cloud-browser surface could not access the local preview and then rejected error-page observation under its URL policy; no workaround was attempted."
+    },
+    "windowsTargetCheck": {
+      "status": "blocked",
+      "reason": "MSVC lib.exe / Windows cross-compilation prerequisites unavailable."
+    },
+    "windowsReleaseScript": {
+      "status": "not-run",
+      "reason": "Requires the Windows release machine and owner-controlled signing identity."
+    },
+    "windowsInstallAndUpgrade": {
+      "status": "not-run"
+    }
+  },
+  "release": {
+    "signingIdentityProvisioned": false,
+    "privateKeyGeneratedOrRead": false,
+    "signedInstallerProduced": false,
+    "releasePublished": false,
+    "eligibleForDevelopMerge": false,
+    "remainingGates": [
+      "Execute desktop browser tests and inspect layout at wide and compact widths.",
+      "Compile and package for Windows.",
+      "Provision owner-controlled signing identity and pin its public key.",
+      "Perform Windows installation and same-key upgrade with preserved project history."
+    ]
+  },
+  "sourceTree": "b808ecdd283705dd4db11f7fe4385be69c004ceb",
+  "validationProvenance": "The exact source tree was validated locally before publication; commit metadata was recreated when publishing through the GitHub API."
+}
