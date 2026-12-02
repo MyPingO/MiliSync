@@ -37,6 +37,10 @@ The independent check is required because the pinned [Tauri CLI 2.13.0 signing p
 
 The desktop-mode browser tests cover an available update, choosing Later without downloading, offline retry, progress, failed verification recovery, and the development-build message. They mock only the native IPC boundary; they do not prove that a Windows installer launched or that history survived an upgrade. In the current execution environment Chromium exits before loading the application because socket creation is denied, so those browser assertions and visual layout checks remain unexecuted.
 
+## Executed integration validation
+
+The [integrated candidate receipt](../validation/updater/0.3.0-integrated.json) records the December 2, 2026 merge of the validated production corpus and resource index into this feature branch. Its exact source tree passed 60 Node tests with one optional re-export-pair skip, seven update-manifest/release-source tests, nine signature-verifier tests, TypeScript checking, the frontend production build, Linux native compilation, one native unit test and clean-source release preflight. The unchanged storage crate retains its earlier 33-test result. Browser assertions, visual inspection, Windows packaging and install/upgrade acceptance remain open; no signing identity or signed installer was produced.
+
 ## One-time owner-controlled signing key
 
 On the intended release machine, using the installed Tauri CLI:
