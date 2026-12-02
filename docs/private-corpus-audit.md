@@ -39,7 +39,17 @@ Run from the repository with Node 24 or later:
 node scripts/verify-private-corpus.ts "C:\private\game.gil" "C:\private\map.gia"
 ```
 
-The production-core script is staged for execution on a build machine with the repository available. The current isolated audit environment had no GitHub network access or complete local source checkout, so the independent Python results must not be described as a pass of this TypeScript harness. The previously published desktop implementation is unchanged.
+### Executed production-core checkpoint — December 2, 2026
+
+The TypeScript harness has now run successfully on the complete 21,832,332-byte save and all nine distinct GIA exports using Node.js 24.22.3 on Linux. The production parser found 531 entities across 42 root sections, with 519 entities in the supported placed-object transform namespace. The GIA files contain 190 primary and 23,148 secondary resource records in total.
+
+The actual `planMerge` and `resolveMerge` implementation combined independent position and rotation edits, retained all 41 unrelated root spans and all 530 unrelated entity records byte-for-byte, detected a competing position edit, refused an unresolved conflict, and blocked an opaque-root edit. The original in-memory source and file remained unchanged. Every GIA container round-tripped exactly and every declared record had the basic descriptor required by this harness. This is a production-core regression pass; it does not enable GIA resource merging or prove complete dependency closure.
+
+The first run exposed avoidable allocation: each parsed source retained both the container's owned file bytes and a second complete round-trip copy. The parser now retains a view of the already-owned container buffer after the same round-trip validation. Caller input remains independently owned, including nonzero-offset input views. A new regression checks that later caller mutations cannot affect parsed source bytes or exports. No merge admission or preservation rules changed.
+
+Across single local runs of the same full regression, peak resident memory decreased from 991,224 KiB to 742,756 KiB, approximately 25%. Wall time was 6.42 seconds before and 6.77 seconds after; no speed improvement is claimed. These process measurements include several simultaneously retained merge plans and are not the memory cost of one comparison or a Windows/WebView guarantee. Further large-project work should reduce retained plans and measure the actual desktop workflow.
+
+The sanitized [validation receipt](../validation/private-corpus/production-core-2026-12-02.json) records file hashes, exact source-file hashes, aggregate counts, executed checks and measurement methods. The Node test run also passed 38 tests with the five retained native torch fixtures enabled; one optional official-editor re-export-pair test was skipped because those two paths were not provided to that run. A new full-game native import, gameplay check, Windows launch and desktop UI measurement remain untested.
 
 ## Implications for the merge engine
 
@@ -49,4 +59,4 @@ The production-core script is staged for execution on a build machine with the r
 - Map replacement needs explicit parent-to-decoration ownership and dependency checks; unrelated lighting, SFX, collision and gameplay references must not disappear.
 - Test native no-change re-exports, independently edited copies from an identical baseline, competing creation identities, dependency-preserving deletion, and an official-editor re-export of merged copies before enabling broader merge categories.
 
-The updater candidate remains separate and unbuilt. This audit does not resolve its dependency-lock, signing-key, and Windows-runtime gates.
+The updater candidate is developed separately on `feature/signed-updater`. This corpus audit does not establish updater readiness, release signing or Windows runtime acceptance; those checks have their own receipts and release gates.

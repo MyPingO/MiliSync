@@ -1,5 +1,15 @@
 # Validation checkpoint
 
+## Production-core and retained-corpus checkpoint — December 2, 2026
+
+The complete private save and nine distinct GIA packages passed the actual production-core regression. The memory ownership change retains exact parsing and merge gates while reducing peak memory in the same full harness by approximately 25%; see [the detailed receipt](../validation/private-corpus/production-core-2026-12-02.json) and [corpus audit](private-corpus-audit.md). Node core/package tests passed 38 cases with the original native torch fixtures enabled; the separate official-editor re-export-pair test was not supplied and remained skipped. All 33 Rust storage/package tests, TypeScript checking and the production frontend build passed.
+
+The [ten-file private reference index](private-reference-corpus.md) is committed and verified separately. Its recovery script checked every original's byte length, SHA-256 and Git blob identity, then recovered all ten files without changing their bytes.
+
+This checkpoint changes the parser's retained allocation and development documentation. It changes no desktop command or frontend layout. The historical visual checks below are not a fresh browser run: a local Chromium launch was denied by the environment, and the provided cloud browser could not access the local preview. No browser-policy workaround was attempted. The separate updater candidate retains its own native, browser, signing and Windows release gates.
+
+## Historical 0.2 desktop sharing milestone
+
 Executed for the 0.2 desktop sharing milestone, December 1, 2026 (America/New_York).
 
 ## Checks executed

@@ -75,6 +75,8 @@ Tests exercise binary preservation, semantic conflicts, unknown-data gates, immu
 
 Development takes place on `develop`. GitHub Actions are not required or configured.
 
+The owner's complete private regression corpus is retained separately, with original filenames, version notes, checksums and a recovery script. See [private reference retrieval](docs/private-reference-corpus.md) and the [production corpus audit](docs/private-corpus-audit.md).
+
 ## Source and licensing
 
 The file-format core reuses the owner's existing Miliastra Scene Editor modules. Exact upstream paths, commit and content hashes are recorded under `src/core/vendor/provenance.json`. No public licence has been granted by this repository; `UNLICENSED` is intentional. This is an independent tool and is not an official HoYoverse product.
