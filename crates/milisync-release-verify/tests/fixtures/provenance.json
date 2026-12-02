@@ -1,0 +1,26 @@
+{
+  "upstreamRepository": "https://github.com/tauri-apps/plugins-workspace",
+  "upstreamCommit": "128190689dbe59b59d344e01bf07b00862aa3791",
+  "upstreamPath": "plugins/updater/src/updater.rs",
+  "upstreamSha256": "79ed11ecdb3d22410f71d7adb9f7bcbcab00f888cd8892e2268639085df044ce",
+  "upstreamPackage": "tauri-plugin-updater 2.14.1",
+  "contents": "Public keys, signatures and public four-byte test payload only. No private key.",
+  "files": {
+    "versioned-public-key.txt": {
+      "upstreamConstant": "PUBLIC_KEY",
+      "sha256": "23ca6a03c1413cf5895bcdbe98663abd8a2cff87b516e5b62897a097ab431a7b"
+    },
+    "versioned-signature.txt": {
+      "upstreamConstant": "SIGNATURE",
+      "sha256": "36aff737d55b023443b8f1084c63246c1d0b4574429155bdad6bf0d56ad13f25"
+    },
+    "unversioned-public-key.txt": {
+      "upstreamConstant": "UNVERSIONED_PUBLIC_KEY",
+      "sha256": "ef9c8e0d988a268dafb2eb1fdb66333c971a28d5775edd9d6f8b796ecc1c2169"
+    },
+    "unversioned-signature.txt": {
+      "upstreamConstant": "UNVERSIONED_SIGNATURE",
+      "sha256": "5689b3ada5f081dbefd2c2e8ddbd802609ea7e3c6af4cb78a73e9e9b2d37bce1"
+    }
+  }
+}

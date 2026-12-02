@@ -36,10 +36,10 @@ function Invoke-CheckedCommand {
     if ($LASTEXITCODE -ne 0) { throw "$Command failed with exit code $LASTEXITCODE." }
 }
 
-$Version = (Get-Content -LiteralPath (Join-Path $RepositoryDirectory "src-tauri\tauri.conf.json") -Raw | ConvertFrom-Json).version
-if ($Version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
-    throw "A stable three-part release version is required."
-}
+$SourceInformation = & node (Join-Path $PSScriptRoot "release-source.mjs") $RepositoryDirectory
+if ($LASTEXITCODE -ne 0) { throw "Release source verification failed." }
+$ReleaseSource = $SourceInformation | ConvertFrom-Json
+$Version = $ReleaseSource.version
 $OutputDirectory = Join-Path $RepositoryDirectory "release-output\v$Version"
 if (Test-Path -LiteralPath $OutputDirectory) {
     throw "A release directory for this version already exists. Use a new version; do not replace a published artifact."
@@ -51,6 +51,7 @@ $PreviousSigningPassword = $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 $PreviousReleaseFlag = $env:MILISYNC_SIGNED_RELEASE
 $PreviousTarget = $env:CARGO_TARGET_DIR
 $TargetDirectory = Join-Path $RepositoryDirectory "src-tauri\target"
+$StagingDirectory = Join-Path $RepositoryDirectory ("release-output\.v$Version-" + [guid]::NewGuid().ToString("N"))
 
 Push-Location $RepositoryDirectory
 try {
@@ -59,8 +60,10 @@ try {
     Invoke-CheckedCommand "npm.cmd" @("test")
     Invoke-CheckedCommand "npm.cmd" @("run", "test:updates")
     Invoke-CheckedCommand "cargo" @("test", "--locked", "--manifest-path", "crates/milisync-store/Cargo.toml")
+    Invoke-CheckedCommand "cargo" @("test", "--locked", "--manifest-path", "crates/milisync-release-verify/Cargo.toml")
     Invoke-CheckedCommand "cargo" @("check", "--locked", "--manifest-path", "src-tauri/Cargo.toml")
     Invoke-CheckedCommand "cargo" @("test", "--locked", "--manifest-path", "src-tauri/Cargo.toml", "--lib")
+    Invoke-CheckedCommand "npm.cmd" @("run", "test:browser")
     Invoke-CheckedCommand "rustup" @("target", "add", "x86_64-pc-windows-msvc")
 
     $Overlay = @{
@@ -98,16 +101,38 @@ try {
         throw "The expected installer and updater signature were not produced."
     }
 
-    New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
-    $ReleaseInstallerPath = Join-Path $OutputDirectory $InstallerName
+    $VerifiedSourceInformation = & node (Join-Path $PSScriptRoot "release-source.mjs") $RepositoryDirectory
+    if ($LASTEXITCODE -ne 0) { throw "Release sources changed during the build." }
+    $VerifiedSource = $VerifiedSourceInformation | ConvertFrom-Json
+    if ($VerifiedSource.sourceCommit -cne $ReleaseSource.sourceCommit) {
+        throw "The source commit changed during the build."
+    }
+
+    [System.IO.Directory]::CreateDirectory($StagingDirectory) | Out-Null
+    $ReleaseInstallerPath = Join-Path $StagingDirectory $InstallerName
     Copy-Item -LiteralPath $InstallerPath -Destination $ReleaseInstallerPath
     Copy-Item -LiteralPath "$InstallerPath.sig" -Destination "$ReleaseInstallerPath.sig"
-    Invoke-CheckedCommand "node" @("scripts/update-manifest.mjs", $Version, $ReleaseInstallerPath, $ResolvedNotes, (Join-Path $OutputDirectory "latest.json"))
+    Invoke-CheckedCommand "cargo" @("run", "--locked", "--manifest-path", "crates/milisync-release-verify/Cargo.toml", "--", $Version, $ReleaseInstallerPath, $PinnedPublicKeyPath)
+    Invoke-CheckedCommand "node" @("scripts/update-manifest.mjs", $Version, $ReleaseInstallerPath, $ResolvedNotes, (Join-Path $StagingDirectory "latest.json"))
 
-    Get-ChildItem -LiteralPath $OutputDirectory -File | ForEach-Object {
+    $Receipt = @{
+        version = $Version
+        sourceCommit = $ReleaseSource.sourceCommit
+        updaterVersion = $ReleaseSource.updaterVersion
+        target = "x86_64-pc-windows-msvc"
+        createdAt = [DateTime]::UtcNow.ToString("o")
+        publicKeySha256 = (Get-FileHash -LiteralPath $PinnedPublicKeyPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        installerSha256 = (Get-FileHash -LiteralPath $ReleaseInstallerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        checked = @("merge and package tests", "updater manifest and source tests", "storage tests", "release signature tests", "native check and tests", "frontend build", "browser tests", "signed NSIS build", "installer signature and signed version")
+        windowsUpgradeAcceptance = "pending"
+    }
+    [System.IO.File]::WriteAllText((Join-Path $StagingDirectory "build-receipt.json"), ($Receipt | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))
+
+    Get-ChildItem -LiteralPath $StagingDirectory -File | Sort-Object Name | ForEach-Object {
         $Hash = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
         "$($Hash.Hash.ToLowerInvariant())  $($_.Name)"
-    } | Set-Content -LiteralPath (Join-Path $OutputDirectory "SHA256SUMS.txt") -Encoding ASCII
+    } | Set-Content -LiteralPath (Join-Path $StagingDirectory "SHA256SUMS.txt") -Encoding ASCII
+    [System.IO.Directory]::Move($StagingDirectory, $OutputDirectory)
     Write-Output "Release files are staged in $OutputDirectory. Run the Windows upgrade checks before publishing."
 } finally {
     $env:TAURI_SIGNING_PRIVATE_KEY = $PreviousPrivateKey
@@ -115,5 +140,8 @@ try {
     $env:MILISYNC_SIGNED_RELEASE = $PreviousReleaseFlag
     $env:CARGO_TARGET_DIR = $PreviousTarget
     Remove-Item -LiteralPath $OverlayPath -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $StagingDirectory) {
+        Remove-Item -LiteralPath $StagingDirectory -Recurse -Force
+    }
     Pop-Location
 }

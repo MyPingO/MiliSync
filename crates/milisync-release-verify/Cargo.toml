@@ -1,0 +1,10 @@
+[package]
+name = "milisync-release-verify"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Verifies staged MiliSync updater artifacts before release promotion"
+
+[dependencies]
+base64 = "=0.22.1"
+minisign-verify = "=0.3.0"

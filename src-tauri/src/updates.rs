@@ -88,7 +88,10 @@ pub async fn check_for_updates(
     }
 
     let _operation = session.begin()?;
-    *session.pending.lock().map_err(|_| "Update state is unavailable.")? = None;
+    *session
+        .pending
+        .lock()
+        .map_err(|_| "Update state is unavailable.")? = None;
     let update = app
         .updater_builder()
         .timeout(Duration::from_secs(20))
@@ -102,7 +105,9 @@ pub async fn check_for_updates(
         let approved_url = approved_installer_url(&candidate.version)
             .ok_or_else(|| "The release version is not supported.".to_owned())?;
         if candidate.download_url.as_str() != approved_url.as_str() {
-            return Err("The update installer is not an approved MiliSync release asset.".to_owned());
+            return Err(
+                "The update installer is not an approved MiliSync release asset.".to_owned(),
+            );
         }
 
         Some(UpdateInformation {
@@ -113,7 +118,10 @@ pub async fn check_for_updates(
         None
     };
 
-    *session.pending.lock().map_err(|_| "Update state is unavailable.")? = update;
+    *session
+        .pending
+        .lock()
+        .map_err(|_| "Update state is unavailable.")? = update;
     Ok(UpdateCheck {
         enabled: true,
         current_version,
@@ -168,7 +176,9 @@ pub async fn install_update(
         .map_err(|error| error.to_string())?;
 
     // Do not interrupt an in-progress history write when handing off to the installer.
-    let _workspace = store.lock().map_err(|_| "The local workspace is unavailable.")?;
+    let _workspace = store
+        .lock()
+        .map_err(|_| "The local workspace is unavailable.")?;
     let _ = progress.send(UpdateProgress {
         phase: "installing",
         downloaded_bytes: bytes.len() as u64,

@@ -20,7 +20,7 @@
     "test:storage": "cargo test --manifest-path crates/milisync-store/Cargo.toml",
     "check": "npm test && npm run build",
     "test:browser": "npm run build && playwright test",
-    "test:updates": "node --test scripts/update-manifest.test.mjs"
+    "test:updates": "node --test scripts/update-manifest.test.mjs scripts/release-source.test.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",

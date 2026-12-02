@@ -244,7 +244,8 @@ pub fn run() {
         .setup(move |app| {
             app.manage(updates::UpdateSession::default());
             if updates::enabled() {
-                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
             }
             let storage_path = app.path().app_data_dir()?.join("workspace");
             let store = Arc::new(Mutex::new(Store::open(storage_path)?));
