@@ -30,7 +30,8 @@ This closes only this specific import/re-export case. Further trials need the ga
 ## Milestone 3: richer GIL merges
 
 - Implemented foundation: a bounded, read-only [resource and dependency index](resource-index.md), exercised against the complete save and all nine GIA packages. It retains unknown entries and reports incomplete identity namespaces explicitly; no additional merge categories are enabled.
-- Next decoding gap: 5,596 opaque field-1 entries alongside the verified field-2 decorations in root 27. Establish their identity and ownership rules before treating the full-save decoration namespace as complete.
+- Implemented: the verified decoration-definition profile at root 27 field 1. All 5,596 records in the complete save have reciprocal prefab ownership; shared-namespace collision checks and unsupported-profile blockers are retained. See [native evidence and limits](decoration-definitions.md).
+- Next evidence gaps: 2,776 decoration records reference 67 owners outside the indexed owner collections, and field-12 metadata semantics remain unverified. Establish the relevant rules before dependency-based removal or reference rewriting.
 - Independent object creation after verified identity allocation and registry handling.
 - Explicit add/add identity collision review; no blind global replacement of integers.
 - Deletion with dependency checks and deletion/edit conflicts.

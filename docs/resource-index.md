@@ -11,7 +11,8 @@ This is a foundation for broader merge work. It does not enable object creation,
 | Both | Every root field, retaining occurrence and order | Encoded size, SHA-256, wire type, and whether known records or only opaque bytes are inspected |
 | GIL | Root 5, repeated child 1 | Entity identity and model/prefab reference; component collections 5/6/7 |
 | GIL | Root 4, repeated child 1 | Definition identity and model reference; component collections 6/7/8 |
-| GIL | Root 27, repeated child 2 | Decoration identity, model reference, components 4/5, and recorded parent |
+| GIL | Root 27, repeated child 1 | Verified definition-decoration profile: identity, model, components 4/5 and prefab ownership; marker 3 = 1, empty tail 11, no field 12 |
+| GIL | Root 27, repeated child 2 | Instance-decoration identity, model reference, components 4/5, and recorded parent |
 | GIL | Other entries within known collections | Opaque entry size, exact fingerprint and path; no guessed identity or nested decoder |
 | GIL | Root 6, tab kinds 3/6 | Group identities and known kind-200 entity / kind-100 prefab memberships; unrelated registry kinds remain opaque |
 | GIL | Root 15, repeated child 1 | Class-26 environment / class-27 light identities and component inventory; other resource classes remain opaque |
@@ -22,11 +23,15 @@ Unknown component payloads, GIL graph/UI/Lua internals, terrain internals, envir
 
 Identity keys include a namespace. An entity and a prefab may legitimately have the same numeric identity; neither is silently substituted for the other. GIA namespace and resource-type fields are retained separately, including whether a discriminator is omitted. The index does not assume an omitted discriminator equals an explicitly encoded zero.
 
+Both GIL decoration collections share the conservative `gil:decoration` namespace, so a duplicate across fields 1 and 2 remains ambiguous. `decorationRole` distinguishes `definition`, `instance` and GIA `package` records; other categories use `null`. The summary includes role counts. The [definition-profile evidence](decoration-definitions.md) combines reciprocal ownership in the complete save with the same layout in a native GIA export. Field 11 is an empty raw tail in the admitted profile, not a nested message; field-12 contents remain uninterpreted.
+
 ## Relationship checks
 
 Parent membership uses the known type-40 component, payload 50, repeated field 501. The verified entity collection is 5; definition components use collection 6. Both packed and unpacked membership values retain their full multiplicity. A decoration's parent comes from collection 4, type 40, payload 50, field 502. A parent reference becomes resolved only when a unique indexed entity or definition and exactly one reciprocal membership corroborate the association. A numerically matching parent alone is insufficient.
 
 A parent missing from the indexed entities may instead be a definition, external parent, or unsupported form. Such cases are reported as unresolved. Duplicate ownership and nonreciprocal evidence are visible diagnostics, not claims that an otherwise valid native project is damaged.
+
+Newly decoded GIL definition decorations require a prefab parent. An entity with the same numeric identity cannot satisfy either the parent relationship or the corresponding membership. Existing field-2 and GIA parent handling is retained. Unsupported definition marker/tail variants remain opaque and keep the shared decoration namespace incomplete.
 
 Entity-to-prefab references additionally require the established object identity range, the exact reference-only field shape, a unique valid definition with the supported model/class fields, and an identical model mirror. GIA requires the definition to be a dependency resource, a matching wrapper mirror, and exactly one applicable prefab declaration. Invalid source records, incomplete definition inventories and ambiguous definitions cannot establish a corroborated prefab relationship.
 
@@ -48,15 +53,17 @@ The CLI writes JSON to standard output only. Inputs are distinguished by ordinal
 
 ## Executed corpus validation — December 2, 2026
 
-The production index ran on the current complete save and all nine related GIA exports. Each original was SHA-256 checked before and after the run and remained unchanged. The aggregate receipt is [`validation/resource-index-corpus.json`](../validation/resource-index-corpus.json). No generated game file was saved, imported into the native editor, or published.
+The extended production index ran on the current complete save and all nine related GIA exports. Each original was SHA-256 checked before and after the run and remained unchanged. The current aggregate receipt is [the decoration-definition checkpoint](../validation/resource-index/decoration-definitions-2026-12-02.json). The [initial inventory receipt](../validation/resource-index-corpus.json) preserves the earlier incomplete-field-1 baseline. No generated private game file was saved, imported into the native editor, or published.
 
-The complete 21,832,332-byte save has 42 root fields. The index retains 31,322 records/opaque collection entries: 531 entities, 140 definitions, 24,934 decoded decorations, five environments, 116 opaque root-15 resources, and 5,596 opaque root-27 entries. All 30,530 entries in root 27 are therefore retained, while only the verified field-2 subset is decoded. The field-1 subset is deliberately not treated as equivalent to field 2.
+The complete 21,832,332-byte save has 42 root fields. The index retains 31,322 records: 531 entities, 140 definitions, 30,530 decoded decorations, five environments and 116 opaque root-15 resources. The decoration roles are 5,596 definitions and 24,934 instances. All root-27 entries in this sample now have a supported identity layout, and no opaque collection entries remain. The index inventories 233,909 components and 90,161 dependency edges.
 
-This distinction matters: the decoded subset does not establish the complete decoration identity namespace. All 27,754 indexed membership edges and 24,934 indexed parent edges therefore stay unresolved, including references whose numeric value matches a decoded record. The index does not claim that these 52,688 relationships are broken; it cannot yet exclude hidden duplicates or unsupported ownership forms. The 5,596 field-1 entries are the next concrete decoding target. The other 37 root sections remain opaque, and internal dependency closure is still incomplete.
+All 5,596 definition decorations have exactly one reciprocal prefab membership. Another 22,158 instance decorations have exactly one reciprocal entity membership. Across the whole index, 56,502 internal relationships resolve, while 2,776 decoration-parent edges remain unresolved. Those records refer to 67 owner values absent from the indexed owner collections. Each produces an unresolved-parent and a nonreciprocal-ownership observation: the 5,552 diagnostic count is two observations per relationship, not 5,552 broken objects. The index does not establish that these records are corrupt or safe to remove.
+
+The decoration identity namespace is no longer incomplete in this sample; the separate `gil:resource` namespace remains incomplete. The other 37 root sections, field-12 metadata and unknown component internals remain outside complete dependency coverage. No deletion, remapping or broader merge is enabled.
 
 All nine GIA packages completed with zero index diagnostics. The original map contains 108 entity and 10,621 decoration descriptors; its 31,863 indexed internal relationships resolve. The revised map contains 12 entity and 10,680 decoration descriptors; its 32,040 indexed internal relationships resolve. The package collection also exercises explicit descriptors for resource kinds whose bodies stay opaque. These results establish the checked descriptor/ownership relationships only, not graph, UI or script merge support.
 
-The full-save index took approximately three seconds in the recorded environment; the revised map took approximately one second. These are headless indexing measurements, not desktop UI latency or a Windows benchmark. Twenty-two synthetic regression tests cover namespace collisions, malformed/duplicate descriptors, omitted discriminators, packed membership multiplicity, incomplete collections, hidden duplicate identities, source/target validation, prefab mirrors and declaration scope, bounded duplicate-candidate expansion, privacy of summaries, and input preservation. No UI was changed.
+The full-save index took approximately three seconds in the recorded environment. This is a headless indexing observation, not desktop UI latency or a Windows benchmark. All 29 focused index tests passed, including seven new definition-profile cases. The complete Node suite passed 67 tests with one optional native re-export-pair skip; TypeScript and the production build passed. No UI was changed.
 
 ## Source provenance
 
@@ -72,4 +79,4 @@ The index is newly implemented against retained format evidence, using MiliSync'
 | `docs/native-unit-placement.md` | `842dd606768ff8bdd15dbe02ad396459d5912ba04fc18098f314253a8316b279` |
 | `docs/environment-inspection.md` | `35b81d01afe4d2b8ece2cb69c2cc98105f2101fc50af90f8d0925ce6c57d29f1` |
 
-The owner's existing `UNLICENSED` designation is retained. Broader merge support still requires source-backed identity rules, complete dependencies for each admitted operation, native import/re-export evidence, and production regression tests.
+Additional pinned community-schema corroboration and direct native evidence for the field-1 profile are recorded in [decoration-definitions.md](decoration-definitions.md). No external implementation or schema file was copied. The owner's existing `UNLICENSED` designation is retained. Broader merge support still requires source-backed identity rules, complete dependencies for each admitted operation, native import/re-export evidence, and production regression tests.

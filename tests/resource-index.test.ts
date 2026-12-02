@@ -33,6 +33,10 @@ function decoration(identity = childIdentity, parent = parentIdentity): Uint8Arr
   return concatenateBytes([encodeUnsignedField(1, identity), encodeUnsignedField(2, modelIdentity), ownership(4, [], parent)]);
 }
 
+function decorationDefinition(identity = childIdentity, parent = parentIdentity): Uint8Array {
+  return concatenateBytes([decoration(identity, parent), encodeUnsignedField(3, 1n), encodeBytesField(11, new Uint8Array())]);
+}
+
 function gil(...roots: Uint8Array[]): Uint8Array {
   return syntheticContainer(concatenateBytes(roots));
 }
@@ -305,5 +309,120 @@ test('malformed known model fields invalidate a target even when its identity is
       resource(2, profile.locator, profile.kind, profile.body, [], profile.payload)));
     assert.equal(index.resources[1]!.bodyInspection, 'invalid');
     assert.equal(index.dependencies.find(dependency => dependency.kind === 'declared-resource')!.resolution, 'unresolved');
+  }
+});
+
+test('definition and instance records share one identity namespace with explicit roles', () => {
+  const instanceParent = parentIdentity + 1n;
+  const instanceChild = childIdentity + 1n;
+  const bytes = gil(message(4, encodeBytesField(1, prefab(parentIdentity, [childIdentity]))),
+    message(5, encodeBytesField(1, entity(instanceParent, [instanceChild]))),
+    message(27, encodeBytesField(1, decorationDefinition()), encodeBytesField(2, decoration(instanceChild, instanceParent))));
+  const original = bytes.slice();
+  const index = buildResourceIndex(bytes);
+  const decorations = index.resources.filter(resource => resource.category === 'decoration');
+  assert.deepEqual(bytes, original);
+  assert.deepEqual(decorations.map(resource => resource.decorationRole), ['definition', 'instance']);
+  assert.deepEqual(decorations.map(resource => resource.identity!.namespace), ['gil:decoration', 'gil:decoration']);
+  assert.deepEqual(summarizeResourceIndex(index).decorationRoles, { definition: 1, instance: 1 });
+  assert.deepEqual(index.incompleteIdentityNamespaces, []);
+  assert.equal(index.diagnosticCount, 0);
+  assert.equal(index.dependencies.filter(dependency => dependency.kind.startsWith('decoration-')
+    && dependency.resolution === 'resolved').length, 4);
+  assert.equal(index.completeDependencyClosure, false);
+});
+
+test('packaged definition-profile decorations retain the shared native descriptor and prefab ownership', () => {
+  const childLocator = descriptor(1n, 14n, childIdentity);
+  const bytes = gia(resource(1, descriptor(1n, 1n, parentIdentity), 1n,
+    prefab(parentIdentity, [childIdentity]), [childLocator], 11),
+  resource(2, childLocator, 28n, decorationDefinition(), [], 21));
+  const original = bytes.slice();
+  const index = buildResourceIndex(bytes);
+  const decorationRecord = index.resources.find(resource => resource.category === 'decoration')!;
+  assert.deepEqual(bytes, original);
+  assert.equal(decorationRecord.identity!.namespace, 'gia:1:14');
+  assert.equal(decorationRecord.decorationRole, 'package');
+  assert.equal(index.diagnosticCount, 0);
+  assert.equal(index.dependencies.filter(dependency => dependency.resolution === 'resolved').length, 3);
+  assert.equal(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolvedPaths[0], '1[0]');
+});
+
+test('duplicate identities across definition and instance fields remain ambiguous', () => {
+  const index = buildResourceIndex(gil(message(4, encodeBytesField(1, prefab(parentIdentity, [childIdentity]))),
+    message(5, encodeBytesField(1, entity(parentIdentity + 1n, [childIdentity]))),
+    message(27, encodeBytesField(1, decorationDefinition()),
+      encodeBytesField(2, decoration(childIdentity, parentIdentity + 1n)))));
+  assert.equal(index.diagnosticCodes['duplicate-resource-identity'], 1);
+  assert.equal(index.dependencies.filter(dependency => dependency.kind === 'decoration-member'
+    && dependency.resolution === 'ambiguous').length, 2);
+  assert.ok(index.dependencies.filter(dependency => dependency.kind === 'decoration-parent')
+    .every(dependency => dependency.resolution !== 'resolved'));
+});
+
+test('unknown definition markers and tails stay opaque and keep both decoration fields uncertain', () => {
+  const variations = [
+    decoration(),
+    concatenateBytes([decoration(), encodeUnsignedField(3, 0n), encodeBytesField(11, new Uint8Array())]),
+    concatenateBytes([decoration(), encodeUnsignedField(3, 1n)]),
+    concatenateBytes([decoration(), encodeUnsignedField(3, 1n), encodeBytesField(11, Uint8Array.of(0xff))]),
+    concatenateBytes([decorationDefinition(), encodeBytesField(11, new Uint8Array())]),
+    concatenateBytes([decorationDefinition(), encodeBytesField(12, new Uint8Array())]),
+    concatenateBytes([decoration(), encodeUnsignedField(3, 1n), encodeUnsignedField(11, 0n)]),
+  ];
+  for (const unknownDefinition of variations) {
+    const bytes = gil(message(5, encodeBytesField(1, entity(parentIdentity, [childIdentity + 1n]))),
+      message(27, encodeBytesField(1, unknownDefinition), encodeBytesField(2, decoration(childIdentity + 1n))));
+    const original = bytes.slice();
+    const index = buildResourceIndex(bytes);
+    const unknownRecord = index.resources.find(resource => resource.path === '27[0]/1[0]')!;
+    assert.deepEqual(bytes, original);
+    assert.equal(unknownRecord.category, 'opaque-collection-entry');
+    assert.equal(unknownRecord.identity, null);
+    assert.equal(unknownRecord.decorationRole, null);
+    assert.equal(unknownRecord.bodyInspection, 'opaque');
+    assert.ok(index.incompleteIdentityNamespaces.includes('gil:decoration'));
+    assert.equal(index.dependencies.find(dependency => dependency.kind === 'decoration-member')!.resolution, 'unresolved');
+    assert.equal(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolution, 'unresolved');
+  }
+});
+
+test('malformed known definition identities and ownership cannot conceal a second matching record', () => {
+  const variations = [
+    concatenateBytes([decorationDefinition(), encodeUnsignedField(1, childIdentity)]),
+    concatenateBytes([decorationDefinition(), encodeUnsignedField(2, modelIdentity)]),
+    concatenateBytes([decorationDefinition(), ownership(4, [], parentIdentity)]),
+    concatenateBytes([encodeUnsignedField(1, childIdentity), encodeUnsignedField(3, 1n),
+      encodeBytesField(11, new Uint8Array()), ownership(4, [], parentIdentity)]),
+  ];
+  for (const invalidDefinition of variations) {
+    const index = buildResourceIndex(gil(message(5, encodeBytesField(1, entity(parentIdentity, [childIdentity]))),
+      message(27, encodeBytesField(1, invalidDefinition), encodeBytesField(2, decoration()))));
+    assert.equal(index.resources.find(resource => resource.path === '27[0]/1[0]')!.bodyInspection, 'invalid');
+    assert.ok(index.incompleteIdentityNamespaces.includes('gil:decoration'));
+    assert.ok(index.dependencies.filter(dependency => dependency.kind.startsWith('decoration-'))
+      .every(dependency => dependency.resolution !== 'resolved'));
+  }
+});
+
+test('an entity with a matching numeric parent identity cannot own a definition record', () => {
+  const index = buildResourceIndex(gil(message(4, encodeBytesField(1, prefab())),
+    message(5, encodeBytesField(1, entity(parentIdentity, [childIdentity]))),
+    message(27, encodeBytesField(1, decorationDefinition()))));
+  const parent = index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!;
+  assert.deepEqual(parent.targets.map(target => target.namespace), ['gil:prefab']);
+  assert.equal(parent.resolution, 'unresolved');
+  assert.equal(index.dependencies.find(dependency => dependency.kind === 'decoration-member')!.resolution, 'unresolved');
+  assert.equal(index.diagnosticCodes['decoration-role-mismatch'], 1);
+});
+
+test('extra unknown root27 fields and duplicate collections retain namespace uncertainty after definition decoding', () => {
+  const validCollection = message(27, encodeBytesField(1, decorationDefinition()));
+  for (const collections of [[validCollection, message(27)],
+    [message(27, encodeBytesField(1, decorationDefinition()), encodeBytesField(9, new Uint8Array()))]]) {
+    const index = buildResourceIndex(gil(message(4, encodeBytesField(1, prefab(parentIdentity, [childIdentity]))), ...collections));
+    assert.ok(index.incompleteIdentityNamespaces.includes('gil:decoration'));
+    assert.ok(index.dependencies.filter(dependency => dependency.kind.startsWith('decoration-'))
+      .every(dependency => dependency.resolution !== 'resolved'));
   }
 });

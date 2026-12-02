@@ -1,6 +1,14 @@
 # Validation checkpoint
 
-## Resource-index checkpoint — December 2, 2026
+## Decoration-definition checkpoint — December 2, 2026
+
+The read-only index now recognizes the verified root-27 field-1 definition profile. All 29 focused index tests passed; the complete Node suite passed 67 tests with one optional official-editor re-export-pair skip. The retained native torch fixture regression passed. TypeScript, the production frontend build and whitespace validation passed. Two independent reviews checked the profile, shared identity namespace, malformed-record uncertainty, wrong-owner rejection and privacy boundaries.
+
+All ten originals were indexed and checked unchanged. The complete save now exposes all 30,530 decoration identities: 5,596 definition records and 24,934 instance records. The index inventories 233,909 components and 90,161 edges; 56,502 internal relationships resolve and 2,776 parent edges remain unresolved. All nine GIA packages retain zero index diagnostics. See the [current receipt](../validation/resource-index/decoration-definitions-2026-12-02.json) and [native evidence](decoration-definitions.md).
+
+This checkpoint changes only the read-only index, its tests and documentation. Merge admission, frontend behavior and native/storage source are unchanged. The storage crate retains its prior 33-test result with identical Git tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b`; it was not rerun for this TypeScript-only extension. No new browser, Windows or native-editor validation is claimed. The updater release gates remain open on their separate feature branch.
+
+## Initial resource-index checkpoint — December 2, 2026
 
 The read-only resource index passed all 22 focused regression tests and inspected all ten retained originals without changing their hashes. The complete integrated Node suite passed 60 tests; the one optional official-editor re-export-pair test remained skipped because its two explicit input paths were not configured. The retained native torch fixture test passed. TypeScript checking, the production frontend build and whitespace validation passed. The Rust storage implementation is unchanged from the 33-test checkpoint below.
 

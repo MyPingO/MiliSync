@@ -16,6 +16,7 @@ export interface ResourceIdentity {
 export interface IndexedResource {
   path: string;
   category: ResourceCategory;
+  decorationRole: 'definition' | 'instance' | 'package' | null;
   identity: ResourceIdentity | null;
   source: 'gil' | 'gia-primary' | 'gia-dependency';
   encodedByteLength: number;
@@ -269,9 +270,10 @@ function inspectComponents(context: InspectionContext, resource: IndexedResource
     } else {
       const parentIdentity = scalar(payload, 502);
       if (parentIdentity !== null) {
+        const parentCategories = resource.decorationRole === 'definition' ? ['prefab'] as const : ['entity', 'prefab'] as const;
         addDependency(context, { sourcePath: `${ownershipPath}/502[0]`, resourcePath: resource.path,
-          kind: 'decoration-parent', targets: ['entity', 'prefab'].map(category => ({
-            namespace: namespaceFor(context, category as 'entity' | 'prefab'), value: parentIdentity,
+          kind: 'decoration-parent', targets: parentCategories.map(category => ({
+            namespace: namespaceFor(context, category), value: parentIdentity,
           })) });
       }
     }
@@ -318,6 +320,7 @@ function addResource(context: InspectionContext, located: LocatedField, category
     throw new IndexLimitError('Resource index record limit exceeded.');
   }
   const resource: IndexedResource = { path: located.path, category, source, identity, resourceKind,
+    decorationRole: category === 'decoration' ? source === 'gil' ? 'instance' : 'package' : null,
     encodedByteLength: located.field.encoded.length, fingerprint: sha256Fingerprint(located.field.encoded),
     bodyInspection: category.startsWith('opaque-') ? 'opaque' : 'known-fields' };
   context.result.resources.push(resource);
@@ -332,15 +335,29 @@ function inspectGilCollection(context: InspectionContext, located: LocatedField)
   const recordFieldNumber = located.field.fieldNumber === 27 ? 2 : 1;
   const namespace = located.field.fieldNumber === 15 ? 'gil:resource' : `gil:${category}`;
   for (const entry of children(collection, located.path)) {
-    if (entry.field.fieldNumber !== recordFieldNumber) {
+    const definitionDecoration = located.field.fieldNumber === 27 && entry.field.fieldNumber === 1;
+    if (entry.field.fieldNumber !== recordFieldNumber && !definitionDecoration) {
       addResource(context, entry, 'opaque-collection-entry', 'gil', null);
       context.incompleteNamespaces.add(namespace);
       continue;
     }
-    const resource = addResource(context, entry, category, 'gil', null);
+    const resource = addResource(context, entry, definitionDecoration ? 'opaque-collection-entry' : category, 'gil', null);
     const valid = inspect(context, entry.path, () => {
       requireWireType(entry.field, 2, 'GIL resource record');
       const fields = parse(context, entry.field.value);
+      if (definitionDecoration) {
+        const definitionMarker = scalar(fields, 3);
+        const definitionTail = uniqueField(fields, 11, 2, 'Decoration definition tail');
+        if (definitionMarker !== '1' || !definitionTail || definitionTail.value.length !== 0
+          || fields.some(field => field.fieldNumber === 12)) {
+          report(context, 'unsupported-decoration-definition', entry.path,
+            'This definition record does not match the observed marker and empty-tail profile; its bytes remain opaque.');
+          return;
+        }
+        resource.category = 'decoration';
+        resource.decorationRole = 'definition';
+        scalar(fields, 2, true);
+      }
       const identity = scalar(fields, 1, true)!;
       if (located.field.fieldNumber === 15) {
         const resourceClass = scalar(fields, 2);
@@ -351,7 +368,7 @@ function inspectGilCollection(context: InspectionContext, located: LocatedField)
       resource.bodyInspection = resource.category === 'opaque-resource' ? 'opaque' : 'known-fields';
       if (resource.category !== 'opaque-resource') inspectBody(context, resource, fields, entry.path);
     });
-    if (!valid) resource.bodyInspection = 'invalid';
+    if (!valid && resource.category !== 'opaque-collection-entry') resource.bodyInspection = 'invalid';
     if (resource.identity === null || resource.bodyInspection === 'invalid') context.incompleteNamespaces.add(namespace);
   }
 }
@@ -393,6 +410,7 @@ function inspectGiaResource(context: InspectionContext, located: LocatedField): 
     const profile = known.find(profile => profile.namespace === resource.identity!.namespace && profile.kind === resource.resourceKind);
     if (!profile) return;
     resource.category = profile.category;
+    resource.decorationRole = profile.category === 'decoration' ? 'package' : null;
     resource.bodyInspection = 'known-fields';
     const payloadFields = requiredNested(context, fields, profile.payload);
     const body = requiredNested(context, payloadFields, 1);
@@ -501,6 +519,13 @@ function resolveDependencies(context: InspectionContext): void {
     if (dependency.resourcePath && resourcesByPath.get(dependency.resourcePath)?.bodyInspection === 'invalid') dependency.resolution = 'unresolved';
     if (dependency.resolution !== 'ambiguous' && (sourceIncomplete(dependency.resourcePath)
       || dependency.targets.some(target => namespaceIncomplete(target.namespace)))) dependency.resolution = 'unresolved';
+    if (dependency.kind === 'decoration-member' && matching.length === 1
+      && matching[0]!.decorationRole === 'definition'
+      && resourcesByPath.get(dependency.resourcePath!)?.category !== 'prefab') {
+      dependency.resolution = 'unresolved';
+      report(context, 'decoration-role-mismatch', dependency.sourcePath,
+        'A definition decoration requires a definition owner; an entity membership cannot establish that relationship.');
+    }
     if (dependency.kind === 'decoration-parent' || dependency.kind === 'prefab-reference') continue;
     if (dependency.resolution !== 'resolved') report(context, `${dependency.resolution}-reference`, dependency.sourcePath,
       dependency.resolution === 'missing' ? 'The referenced typed resource is absent from this indexed file.'
@@ -648,6 +673,8 @@ export function summarizeResourceIndex(index: ResourceIndex) {
     knownResourceRecords: index.resources.filter(resource => !resource.category.startsWith('opaque-')).length,
     opaqueCollectionEntries: index.resources.filter(resource => resource.category === 'opaque-collection-entry').length,
     resourceCategories: counts(index.resources.map(resource => resource.category)),
+    decorationRoles: counts(index.resources.filter(resource => resource.decorationRole !== null)
+      .map(resource => resource.decorationRole!)),
     components: index.components.length,
     opaqueComponents: index.components.filter(component => component.referenceCoverage === 'opaque').length,
     dependencies: index.dependencies.length,
