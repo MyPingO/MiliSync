@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-02",
+  "candidateSourceCommit": "ca9e3c67c0c8c72ffbf3c03b888739c70dd95156",
+  "status": "focused-binary-checks-passed-full-validation-pending",
+  "method": {
+    "execution": "Isolated V8 execution of the pinned repository's addition and ordinary object merge source, with a custom syntactic TypeScript type-erasure loader.",
+    "runtimeCompatibility": [
+      "UTF-8 encoder/decoder compatibility helpers",
+      "plain-data structuredClone compatibility helper"
+    ],
+    "excludedImport": "The decoration locator was replaced by a throwing guard; the guard was invoked zero times. The actual decoration merge module, including its container and transform preservation helpers, was loaded.",
+    "actualAdditionWriterExecuted": true,
+    "mockedAdditionWriter": false,
+    "lockedTypeScriptCompilation": false,
+    "completeNodeTestSuite": false,
+    "fullSourceEquivalenceOfCustomTypeErasureProven": false,
+    "qualification": "Supplementary execution evidence, not a replacement for the locked TypeScript/Node test suite, decoration regression, frontend build, storage tests, or browser and Windows acceptance."
+  },
+  "sourceGitBlobs": [
+    {
+      "path": "src/core/merge.ts",
+      "sha": "9e5c49f3905c7d2bbb71d7d7cde39c6581e77dcc"
+    },
+    {
+      "path": "src/core/vendor/binary/container.ts",
+      "sha": "f71d47b821f2ec2ec876f200337c800dc20f9c4c"
+    },
+    {
+      "path": "src/core/vendor/binary/wire.ts",
+      "sha": "b043731cba618a06c882f6f4fb1053c816b45d29"
+    },
+    {
+      "path": "src/core/vendor/scene/identifiers.ts",
+      "sha": "ba6b64d01620f489ef3a2b74b541b07cde08567a"
+    },
+    {
+      "path": "src/core/vendor/scene/types.ts",
+      "sha": "72bcaaf75d8fd80af231926eaccf507f259f6c68"
+    },
+    {
+      "path": "src/core/vendor/scene/fields.ts",
+      "sha": "a836c39f3758dddd2d47e7376b895e85acd24db2"
+    },
+    {
+      "path": "src/core/gil.ts",
+      "sha": "997651519353f1c62fcd9cab58ac66725ceb1baf"
+    },
+    {
+      "path": "src/core/vendor/binary/fingerprint.ts",
+      "sha": "720a8f8d05be3b2d94b317f18c30c7ed7bf3a891"
+    },
+    {
+      "path": "src/core/vendor/scene/transforms.ts",
+      "sha": "592f0951245e0a617112aceab3e91cec04663c67"
+    },
+    {
+      "path": "src/core/decoration-merge.ts",
+      "sha": "ef5c43100705c0bf4e377b424b3fd43e6345560d"
+    },
+    {
+      "path": "src/core/standalone-addition-integration.ts",
+      "sha": "36edf1428d481e76182d23e26dcb98edf5dc77c4"
+    },
+    {
+      "path": "src/core/standalone-addition-trial.ts",
+      "sha": "6bd605449005e640a91112a9f903a7edc787d617"
+    },
+    {
+      "path": "src/core/standalone-addition-source.ts",
+      "sha": "dda5049efb77afc4267499fdda43c19450e60169"
+    },
+    {
+      "path": "tests/fixtures/standalone-addition-fixtures.ts",
+      "sha": "73a07e9e2b7eb7010f1c8d713a76568e58a5da79"
+    },
+    {
+      "path": "tests/fixtures/gil-fixtures.ts",
+      "sha": "4180ca82b427068f647300cd7ceaa42c3b5ad138"
+    }
+  ],
+  "nativeReplay": {
+    "privateArchiveCommit": "31a22a6a2973280a83ea6c13328d0cc6ee15f50f",
+    "inputsSha256": {
+      "base": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+      "local": "2163c0c866611d1117678cd960f1d1e5a444c22bbd403851aac3401be23a3cd9",
+      "incoming": "8b2b82e04e517e97e470344b3c59aa81ccf51322f61e02bd6347a5808646d5a0",
+      "acceptedMerged": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a",
+      "nativeReturned": "040c4a072aa245715efdbd9c55de6c4ddbd4e341d50eb3beea4b32ce6813fd60"
+    },
+    "ready": true,
+    "additions": 2,
+    "exactAcceptedOutput": true,
+    "outputBytes": 27982,
+    "outputSha256": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a",
+    "entityCollectionEqualsReturn": true,
+    "entityRecords": 41,
+    "registryEqualsReturn": true,
+    "newNativeImport": false
+  },
+  "checks": [
+    "Native hash: base",
+    "Native hash: local",
+    "Native hash: incoming",
+    "Native hash: accepted merged file",
+    "Native hash: returned export",
+    "Native addition plan ready",
+    "Ordinary merge reproduces accepted file exactly",
+    "All 41 entity records preserved",
+    "Registry preserved",
+    "Synthetic exact union",
+    "Refuses matching collision",
+    "Refuses different collision",
+    "Refuses existing edit",
+    "Refuses deletion",
+    "Refuses new model",
+    "Envelope conflict visible",
+    "Envelope base exact strict output",
+    "Envelope local exact strict output",
+    "Envelope incoming exact strict output",
+    "Transform-only plan ready",
+    "Transform-only output correct",
+    "No excluded decoration-index path was called"
+  ],
+  "counts": {
+    "passed": 22,
+    "failed": 0
+  },
+  "environment": {
+    "normalGitCheckout": "DNS resolution failed",
+    "localNode": "22.16.0",
+    "localTypeScript": "5.8.3",
+    "lockedDependenciesInstalled": false,
+    "fullBuildRun": false,
+    "repositorySuiteRun": false,
+    "storageRun": false,
+    "browserRun": false,
+    "windowsRun": false
+  },
+  "unchanged": {
+    "productionSource": true,
+    "develop": true,
+    "main": true,
+    "installer": true,
+    "updater": true
+  },
+  "next": "Run the existing integration tests on a full checkout using Node 24 and actual repository dependencies. Run the complete tests, build, storage, browser and applicable Windows checks before promotion. Do not request a repeat of the completed native trial."
+}
