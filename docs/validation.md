@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Actual independent native branch experiment — December 3, 2026
+
+The owner supplied the untouched control and two independently edited native exports. Both new objects share a naturally allocated ID; both retain exact observed expanded component profiles. The deletion versus scale edit and the independent crate vectors match the intended experiment. Independent Python reconstruction reproduced all three complete exports byte-for-byte, retaining each source's own metadata. Control changes only root 40. Edited files change 1, 2, 5, 6, 40, 46, with only the placed registry tab changing; root 46 retains the two original pairs as a suffix and prepends one new pair. The [receipt](../validation/independent-native/2026-12-03.json) and private archive pin all four files. This is a read-only native-source comparison, not an admitted merged output, generalized metadata policy, or full locked build. No ordinary admission change.
+
 ## Expanded-static native acceptance — December 3, 2026
 
 The owner confirmed the final successive-merge trial and supplied the native re-export. The 49,107-byte input and return have identical complete collections of 69 entities (53 expanded static records, twelve profile fingerprints), 59 known registry memberships, and 44 of 45 root occurrences. Both intended deletions remain absent, and the expected retained object transforms match. Header and footer are exact. Only two root-40 bytes changed; no component expansion occurred. See the [native receipt](../validation/native-editor/expanded-static-reexport.json) and private archive. The accepted case uses constructed histories from an actual native ancestor, not genuine independent editing histories. Ordinary merge admission, full locked-suite/build/platform checks and general structural support remain unchanged. Do not repeat this completed native gate.

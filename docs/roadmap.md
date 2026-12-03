@@ -81,3 +81,7 @@ The [deletion trial](standalone-deletion-trial.md) admits exact minimal-static r
 ## Expanded-static candidate — December 3, 2026
 
 The [expanded static profile candidate](expanded-static-trial.md) now recognizes twelve exact native-observed model/component profiles. Two successive constructed merge rounds passed from the actual expanded return, retaining full component data and all unrelated roots. The controlled native return passed: all 69 records, including 53 expanded records, all 59 memberships and 44 of 45 roots are exact; only two root-40 bytes changed. Next investigate genuine independent native editing branches and metadata deltas, then unify structural operations and validate the locked build. Ordinary integration remains separate.
+
+## Actual independent native branch evidence — December 3, 2026
+
+The [independent editing experiment](independent-native-branch-experiment.md) received all three actual native exports. Both official duplicates naturally allocated the same ID; the expanded profiles remain exact. Every intended object edit and registry change reconstructs exactly, including a genuine delete/modify conflict. The untouched control changes only root 40; edited projects additionally change roots 1, 2 and 46 alongside entity/registry updates. The four inputs are archived. Next: unified structural planning and controlled metadata handling against these actual histories, not another constructed-only trial. Full locked build/platform validation and ordinary admission remain pending.

@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "protocolCommit": "d15e5f64f218ef483ef5351c4ac9cf428efe4e65",
+  "scope": "Read-only audit of the actual independent native editor branch experiment. A shared native-export ancestor and the three owner-returned native exports, not generated branch fixtures. No merged output is authorized by this audit.",
+  "evidence": {
+    "ownerPerformedBothBranches": true,
+    "separateProjectsPerProtocol": true,
+    "crossAccountOrConcurrentEditingTested": false,
+    "editorVersion": null,
+    "ancestry": "Owner-reported editing protocol; hashes identify exact files, not independent proof of ancestry.",
+    "privateArchiveCommit": "40faf0df7d90e9ff3d72054c439900de7b45ec54",
+    "privateArchive": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/40faf0df7d90e9ff3d72054c439900de7b45ec54/generated/milisync/independent-native-2026-12-03",
+    "exactArchivedGitBlobAndLengthReadbackVerified": 4
+  },
+  "inputs": {
+    "base": {
+      "bytes": 49107,
+      "sha256": "ece008b4146c6973ecc48aab0fe27fe1723286d137a33f54cfc07cd52a26c2a7",
+      "entities": 69,
+      "memberships": 59
+    },
+    "control": {
+      "bytes": 49107,
+      "sha256": "3d8b38979b631b4074875647df32b5d690a068edd204bf796a1e2f4d7e09bf92",
+      "entities": 69,
+      "memberships": 59
+    },
+    "local": {
+      "bytes": 49115,
+      "sha256": "a11df9a9390d80f6c3ee408d70e044a43161810419910d466f172250bca0aa7e",
+      "entities": 69,
+      "memberships": 59
+    },
+    "incoming": {
+      "bytes": 49573,
+      "sha256": "5227ad09fdf559b403a7d2b3bb74d840c9f953a8a82d5d6dfb9441533e561290",
+      "entities": 70,
+      "memberships": 60
+    }
+  },
+  "observations": {
+    "control": {
+      "changedRoots": [
+        40
+      ],
+      "exactEntityRecords": 69,
+      "entireRegistryExact": true,
+      "rootOccurrences": 45,
+      "unchangedRoots": 44,
+      "exactBranchReconstruction": true
+    },
+    "local": {
+      "changedRoots": [
+        1,
+        2,
+        5,
+        6,
+        40,
+        46
+      ],
+      "additions": 1,
+      "deletions": 1,
+      "existingObjectsModified": 1,
+      "modifiedVectors": [
+        "position"
+      ],
+      "exactRetainedEntityRecords": 67,
+      "addedMemberships": 1,
+      "removedMemberships": 1,
+      "changedRetainedMemberships": 0,
+      "ancestorProfileMatches": 7,
+      "exactBranchReconstruction": true
+    },
+    "incoming": {
+      "changedRoots": [
+        1,
+        2,
+        5,
+        6,
+        40,
+        46
+      ],
+      "additions": 1,
+      "deletions": 0,
+      "existingObjectsModified": 2,
+      "modifiedVectors": [
+        "rotation",
+        "scale"
+      ],
+      "exactRetainedEntityRecords": 67,
+      "addedMemberships": 1,
+      "removedMemberships": 0,
+      "changedRetainedMemberships": 0,
+      "ancestorProfileMatches": 15,
+      "exactBranchReconstruction": true
+    },
+    "bothEditedBranches": {
+      "naturalSameIdentityCollision": true,
+      "newRecordsHaveObservedExpandedProfile": true,
+      "newComponentSlotsPerRecord": 23,
+      "expandedComponentFingerprints": [
+        "5ddc07d48cb9418edd5ca8315ffb18b9767e09b34c9ea5360534e37007d735ac",
+        "513ae2bac17fc2b19b3ae6e2f29c229603085d714ce4e1496c9681d9630b5ece"
+      ],
+      "unrelatedExistingRecordRewrites": 0,
+      "allRetainedIdentityAndMembershipOrderExact": true,
+      "registryTabs": 44,
+      "onlyPlacedEntityTabChanged": true,
+      "unchangedRegistryTabs": 43,
+      "deleteModifyConflicts": 1,
+      "independentExistingVectorEdits": 2,
+      "rootOccurrences": 45,
+      "unchangedRootOccurrences": 39,
+      "root29Unchanged": true,
+      "headerNonLengthBytesExact": true,
+      "footerExact": true
+    },
+    "metadata": {
+      "root1": {
+        "canonicalScalar": true,
+        "controlExact": true,
+        "editedBranchesDifferFromAncestorAndEachOther": true,
+        "otherScreenedOccurrencesOfObservedRoot1Values": 0,
+        "meaningEstablished": false
+      },
+      "root2": {
+        "controlExact": true,
+        "editedValuesCorrelateWithImportedProjectNames": true,
+        "meaningEstablished": false
+      },
+      "root40": {
+        "changedInAllThreeExports": true
+      },
+      "root46": {
+        "ancestorPairs": 2,
+        "controlPairs": 2,
+        "eachEditedBranchPairs": 3,
+        "oldPairsExactOrderedSuffix": true,
+        "oneDistinctPairPrependedPerEditedBranch": true,
+        "generalHistorySemanticsEstablished": false
+      }
+    },
+    "identityScreen": {
+      "encodings": [
+        "canonical varint",
+        "zero-padded varint",
+        "fixed-width 32-bit little-endian",
+        "fixed-width 32-bit big-endian",
+        "decimal UTF-8"
+      ],
+      "competingNewIdentityOccurrencesOnlyInNewObjectAndMembership": true,
+      "deletedOrModifiedTargetOccurrencesOnlyInObjectAndMembershipWhenPresent": true,
+      "nextCandidateAbsentInAllFourInputs": true,
+      "completeDependencyClosure": false
+    }
+  },
+  "validation": {
+    "method": "Independent Python standard-library wire parser of mounted ancestor and all three uploaded GILs. Reconstruct each complete branch from ancestor record and registry collections, substituting only specified raw transform vectors, deleting exact targeted records and memberships, appending actual native new records and memberships at verified insertion points, and preserving that branch's own complete root 1/2/40/46 bytes. Recompute only container lengths and compare all bytes to original upload. Metadata copied solely to prove reconstruction, not admitted as interchangeable or disposable.",
+    "exactReconstructionChecks": 3,
+    "allPassed": true,
+    "originalInputBuffersUnchanged": true
+  },
+  "limits": {
+    "root1And2MergePolicyEstablished": false,
+    "root46MergePolicyEstablished": false,
+    "unifiedStructuralWriterImplemented": false,
+    "newNativeMergedFile": false,
+    "ordinaryAdmissionChanged": false,
+    "fullLockedSuiteRun": false,
+    "productionBuildRun": false,
+    "windowsRun": false
+  },
+  "next": "Implement isolated unified structural planning for addition, collision, deletion and existing vector edits together, without filtering unsupported changes. Use the retained actual native branches as required regression inputs. Separately establish or explicitly validate a controlled native metadata envelope policy; do not infer permission to drop roots 1/2 or branch-specific root 46 data. Full locked build gates remain."
+}
