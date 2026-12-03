@@ -244,7 +244,7 @@ test('public blocker removal cannot authorize collisions or cross the normal mer
   assert.equal(blocked.status, 'blocked');
   Object.assign(blocked, { status: 'ready', blockers: [], additions: [] });
   assert.throws(() => resolveStandaloneAdditionTrial(blocked, {}));
-  const normal = planMerge(base, local, base);
+  const normal = planMerge(base, local, local);
   assert.equal(normal.status, 'blocked');
   assert.throws(() => resolveMerge(normal, {}));
   const trial = planStandaloneAdditionTrial(base, local, base);

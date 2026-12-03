@@ -45,7 +45,7 @@ export interface GilSummary {
 
 export interface GilChange {
   id: string;
-  kind: 'transform' | 'metadata' | 'unsupported';
+  kind: 'transform' | 'addition' | 'metadata' | 'unsupported';
   label: string;
   description: string;
   entityId?: string;
@@ -140,6 +140,17 @@ export interface MetadataConflict {
 export type MergeConflict = TransformConflict | DecorationTransformConflict | MetadataConflict;
 export type MergeResolutions = Record<string, MergeSource>;
 
+export interface StandaloneMergeAddition {
+  id: string;
+  kind: 'addition';
+  source: 'local' | 'incoming';
+  entityId: string;
+  assetId: string;
+  name: string | null;
+  registryGroupId: string;
+  profile: 'minimal-static';
+}
+
 export interface MergePlan {
   base: GilSummary;
   local: GilSummary;
@@ -147,6 +158,7 @@ export interface MergePlan {
   localChanges: GilChange[];
   incomingChanges: GilChange[];
   changes: MergeChange[];
+  additions?: StandaloneMergeAddition[];
   conflicts: MergeConflict[];
   blockers: MergeIssue[];
   warnings: string[];

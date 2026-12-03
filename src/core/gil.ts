@@ -109,7 +109,7 @@ export function parseGil(input: Uint8Array): ParsedGil {
     rootFields: rootFields.map(field => field.fieldNumber),
     entities: entities.map(entity => structuredClone(entity.object)),
     warnings: [
-      'Merge support covers existing placed-object transforms and a restricted set of parent-local decoration transforms with unchanged parents.',
+      'Merge support covers existing placed-object transforms, eligible parent-local decoration transforms with unchanged parents, and a separate restricted standalone static addition path.',
       'Local binary validation does not establish successful import into the native editor.',
       ...(!collection ? ['This save has no initialized entity collection.'] : []),
     ],

@@ -11,6 +11,7 @@ import { locateDecorationTrialSource } from './decoration-trial-source.ts';
 import type { LocatedTrialDecoration, ParsedDecorationTrialSource } from './decoration-trial-source.ts';
 import { compareDecorationCollections, containerMetadataEqual, planDecorationVectors, replaceDecorationVectors,
   verifyDecorationCollection, verifyPreservedFields, verifyTransformRecord } from './decoration-merge.ts';
+import { tryStandaloneAdditionPlan, standaloneAdditionComparison, resolveStandaloneAdditionPlan } from './standalone-addition-integration.ts';
 import type { DecorationTransformTarget, EntityTransformTarget, GilChange, GilComparison, MergeChange, MergeConflict,
   MergeIssue, MergePlan, MergeResolutions, MergeSource, TransformProperty } from './types.ts';
 
@@ -122,7 +123,7 @@ function compareParsed(base: ParsedGil, changed: ParsedGil,
   for (const entity of changed.entities) {
     if (!baseEntities.has(entity.object.entityId)) {
       recordBlocker({ id: `added:${entity.object.entityId}`, code: 'entity-added', entityId: entity.object.entityId,
-        message: `${entityLabel(entity)} was added. Object creation, registry updates and ID collision resolution are not supported yet.` }, `${entityLabel(entity)} · added`);
+        message: `${entityLabel(entity)} was added. This addition is outside a verified complete standalone-addition merge. Review the structural blockers before exporting.` }, `${entityLabel(entity)} · added`);
     }
   }
   for (const [entityId, baseEntity] of baseEntities) {
@@ -217,7 +218,16 @@ function compareParsed(base: ParsedGil, changed: ParsedGil,
 export function compareGil(base: Uint8Array, changed: Uint8Array): GilComparison {
   const original = parseGil(base);
   const current = parseGil(changed);
-  if (decorationCollectionsEqual(original, current)) return compareParsed(original, current);
+  const additionAttempt = tryStandaloneAdditionPlan({ base: original, local: current, incoming: original });
+  if (additionAttempt?.plan) return standaloneAdditionComparison(additionAttempt.plan, original, current);
+  function includeAdditionDiagnostics(comparison: GilComparison): GilComparison {
+    for (const issue of additionAttempt?.blockers ?? []) {
+      comparison.blockers.push(issue);
+      comparison.changes.push({ ...issue, kind: 'unsupported', label: 'Unsupported object addition', description: issue.message });
+    }
+    return comparison;
+  }
+  if (decorationCollectionsEqual(original, current)) return includeAdditionDiagnostics(compareParsed(original, current));
   let decorations: { base: ParsedDecorationTrialSource; changed: ParsedDecorationTrialSource };
   try {
     decorations = { base: locateDecorationTrialSource(original), changed: locateDecorationTrialSource(current) };
@@ -226,13 +236,15 @@ export function compareGil(base: Uint8Array, changed: Uint8Array): GilComparison
     comparison.blockers.push(structuredClone(decorationParseIssue));
     comparison.changes.push({ ...structuredClone(decorationParseIssue), kind: 'unsupported', label: 'Unsupported decoration data',
       description: decorationParseIssue.message });
-    return comparison;
+    return includeAdditionDiagnostics(comparison);
   }
-  return compareParsed(original, current, decorations);
+  return includeAdditionDiagnostics(compareParsed(original, current, decorations));
 }
 
 export function planMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomingBytes: Uint8Array): MergePlan {
   const sources = { base: parseGil(baseBytes), local: parseGil(localBytes), incoming: parseGil(incomingBytes) };
+  const additionAttempt = tryStandaloneAdditionPlan(sources);
+  if (additionAttempt?.plan) return additionAttempt.plan;
   let decorations: PlanState['decorations'] = null;
   let decorationFailure = false;
   if (!decorationCollectionsEqual(sources.base, sources.local) || !decorationCollectionsEqual(sources.base, sources.incoming)) {
@@ -250,6 +262,7 @@ export function planMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomin
   const blockers: MergeIssue[] = [
     ...localComparison.blockers.map(issue => ({ ...issue, id: `local:${issue.id}`, message: `Your copy: ${issue.message}` })),
     ...incomingComparison.blockers.map(issue => ({ ...issue, id: `incoming:${issue.id}`, message: `Incoming copy: ${issue.message}` })),
+    ...(additionAttempt?.blockers ?? []),
   ];
   if (decorationFailure) blockers.push(structuredClone(decorationParseIssue));
   if (!sources.base.collection) blockers.push({ id: 'missing-collection', code: 'missing-collection', message: 'Choose an initialized GIL save with an entity collection as the common ancestor.' });
@@ -336,7 +349,7 @@ export function planMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomin
   const plan: MergePlan = {
     base: structuredClone(sources.base.summary), local: structuredClone(sources.local.summary), incoming: structuredClone(sources.incoming.summary),
     localChanges: localComparison.changes, incomingChanges: incomingComparison.changes, changes, conflicts, blockers,
-    warnings: ['This merge supports existing placed-object transforms and eligible parent-local decoration transforms. Decoration parents must remain unchanged; definitions, inherited decorations, additions, deletion, scripts, terrain and other structural changes block export.',
+    warnings: ['This merge supports existing placed-object transforms and eligible parent-local decoration transforms. Decoration parents must remain unchanged. Eligible standalone additions use a separate complete merge path; mixed structural and transform edits, deletion, definitions, inherited decorations, scripts, terrain and other unsupported changes block export.',
       'Export creates a new file. Import it into a disposable native-editor copy and check it before using it as a shared baseline.',
       ...(conflicts.some(conflict => conflict.kind === 'metadata') ? [metadataWarning] : [])],
     status: blockers.length ? 'blocked' : conflicts.length ? 'conflicts' : 'ready',
@@ -376,6 +389,8 @@ function verifyEntityCollection(original: ParsedGil, output: ParsedGil,
 }
 
 export function resolveMerge(plan: MergePlan, resolutions: MergeResolutions): Uint8Array {
+  const additionOutput = resolveStandaloneAdditionPlan(plan, resolutions);
+  if (additionOutput !== null) return additionOutput;
   const state = planStates.get(plan);
   if (!state) throw new TypeError('This merge plan is no longer available. Compare the three source files again.');
   if (state.blockers.length) throw new SceneFormatError('This merge contains unsupported changes and cannot be exported');

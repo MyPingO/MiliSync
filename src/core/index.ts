@@ -15,5 +15,5 @@ export type {
 export type {
   Vector3, TransformProperty, MergeSource, GilEntitySummary, GilSummary, GilChange, MergeIssue,
   EntityTransformTarget, DecorationTransformTarget, TransformTarget, EntityMergeChange, DecorationMergeChange,
-  GilComparison, MergeChange, TransformConflict, DecorationTransformConflict, MetadataConflict, MergeConflict, MergeResolutions, MergePlan,
+  GilComparison, MergeChange, StandaloneMergeAddition, TransformConflict, DecorationTransformConflict, MetadataConflict, MergeConflict, MergeResolutions, MergePlan,
 } from './types.ts';

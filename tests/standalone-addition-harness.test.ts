@@ -98,7 +98,9 @@ test('the harness constructs two distinct model copies and verifies exact union 
   }
   assert.equal(result.report.refusals.sameIdentityCollision, true);
   assert.equal(result.report.refusals.matchingConcurrentAddition, true);
-  assert.equal(result.report.refusals.ordinaryMerger, true);
+  assert.equal(result.report.ordinaryIntegration.exactTrialOutput, true);
+  assert.equal(result.report.refusals.ordinaryCollision, true);
+  assert.equal(result.report.refusals.ordinaryMatching, true);
   assert.equal(result.report.completeDependencyClosure, false);
   assert.equal(result.report.authenticThreeWayHistory, false);
   assert.equal(result.report.nativeEditorValidation, 'pending');

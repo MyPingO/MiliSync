@@ -9,6 +9,8 @@ import { planMerge } from '../src/core/merge.ts';
 import type { DecorationTransformConflict, DecorationTransformTarget, MergePlan, MergeResolutions, TransformConflict } from '../src/core/types.ts';
 import { decorationUiFixture, decorationUiIdentities } from './fixtures/decoration-ui-fixtures.ts';
 
+import { standaloneFixtureIdentities, syntheticStandaloneSave } from './fixtures/standalone-addition-fixtures.ts';
+
 let compiler: ViteDevServer;
 let MergeReview: typeof import('../src/ui/MergeView.tsx').MergeReview;
 
@@ -170,4 +172,22 @@ test('one reviewed child keeps its visible identity when an unchanged sibling ha
   assert.ok(markup.includes(`<p class="decoration-target-context">Decoration ${decorationUiIdentities.firstDecoration} in North platform · Local to parent</p>`));
   assert.ok(!markup.includes(decorationUiIdentities.secondDecoration.toString()));
   assert.ok(conflictGroups(markup)[0]!.includes(`aria-label="Lantern · position · Decoration ${decorationUiIdentities.firstDecoration} in North platform · Local to parent"`));
+});
+
+test('ordinary addition review names each new object and its ID, counts additions and uses the same export gate', () => {
+  const base = syntheticStandaloneSave();
+  const local = syntheticStandaloneSave({ entities: [{}, { identity: standaloneFixtureIdentities.local, name: 'New scenery' }] });
+  const incoming = syntheticStandaloneSave({ entities: [{}, { identity: standaloneFixtureIdentities.incoming, name: 'New scenery' }] });
+  const plan = planMerge(base, local, incoming);
+  assert.equal(plan.status, 'ready');
+  const markup = render(plan);
+  assert.match(markup, /2 supported edits reviewed/);
+  assert.match(markup, /2 new objects/);
+  assert.match(markup, /New scenery · added/);
+  assert.ok(markup.includes('ID ' + standaloneFixtureIdentities.local));
+  assert.ok(markup.includes('ID ' + standaloneFixtureIdentities.incoming));
+  assert.doesNotMatch(exportButton(markup), /disabled=/);
+  const collision = planMerge(base, local, local);
+  assert.equal(collision.status, 'blocked');
+  assert.match(exportButton(render(collision)), /disabled=""/);
 });

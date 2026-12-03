@@ -226,7 +226,7 @@ function verifyTrialRefusal(base: Uint8Array, local: Uint8Array, incoming: Uint8
 
 function verifyOrdinaryRefusal(base: Uint8Array, local: Uint8Array, incoming: Uint8Array): number {
   const plan = planMerge(base, local, incoming);
-  assert.equal(plan.status, 'blocked', 'Ordinary merge admission must continue to refuse object additions.');
+  assert.equal(plan.status, 'blocked', 'Ordinary merge admission must refuse competing additions under one identity.');
   assert.ok(plan.blockers.length > 0, 'The ordinary merge requires visible blockers.');
   assert.throws(() => resolveMerge(plan, {}), 'The ordinary merger exported unadmitted object additions.');
   return plan.blockers.length;
@@ -257,10 +257,16 @@ export function exerciseStandaloneAdditionTrial(baseBytes: Uint8Array) {
   const collisionAddition = fixtureAddition(incomingTemplate, incomingPrototype, localAddition.identity);
   const collisionBlockers = verifyTrialRefusal(base, local, buildFixtureBranch(source, [collisionAddition]), 'addition-id-collision');
   const matchingBlockers = verifyTrialRefusal(base, local, local, 'matching-concurrent-addition');
-  const ordinaryBlockers = verifyOrdinaryRefusal(base, local, incoming);
+  const ordinary = planMerge(base, local, incoming);
+  assert.equal(ordinary.status, 'ready');
+  assert.equal(ordinary.additions?.length, 2);
+  assert.equal(ordinary.changes.length, 0);
+  assert.ok(bytesEqual(resolveMerge(ordinary, {}), output), 'Ordinary output must match the exact strict trial output.');
+  const ordinaryCollisionBlockers = verifyOrdinaryRefusal(base, local, buildFixtureBranch(source, [collisionAddition]));
+  const ordinaryMatchingBlockers = verifyOrdinaryRefusal(base, local, local);
   assert.equal(sha256Fingerprint(baseBytes), inputFingerprint, 'The caller input was mutated.');
   const report = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     readOnly: true,
     gameFilesWritten: 0,
     constructedBranches: true,
@@ -280,8 +286,9 @@ export function exerciseStandaloneAdditionTrial(baseBytes: Uint8Array) {
       oldRecordsByteIdentical: true, oldMembershipsByteIdentical: true, addedRecordsByteIdentical: true,
       addedMembershipsByteIdentical: true, registrySiblingBytesPreserved: true, untouchedRootBytesPreserved: true,
       rootOrderPreserved: true, containerFramingValid: true, inputUnchanged: true },
-    refusals: { sameIdentityCollision: true, matchingConcurrentAddition: true, ordinaryMerger: true,
-      collisionBlockers, matchingBlockers, ordinaryBlockers },
+    ordinaryIntegration: { exactTrialOutput: true, admittedAdditions: 2, transformChanges: 0 },
+    refusals: { sameIdentityCollision: true, matchingConcurrentAddition: true, ordinaryCollision: true, ordinaryMatching: true,
+      collisionBlockers, matchingBlockers, ordinaryCollisionBlockers, ordinaryMatchingBlockers },
     fixtureAllocation: allocation,
     planningIdentityScanBytes: merged.planningIdentityScanBytes,
     limits: { inputBytes: maximumGilBytes, trialAdditions: standaloneAdditionTrialLimits.additions,
