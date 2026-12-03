@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DesktopBridge, ProjectSummary, RevisionSummary } from '../contracts';
-import { planMerge, resolveMerge } from '../core/index';
-import type { DecorationTransformTarget, GilChange, MergeConflict, MergePlan, MergeResolutions, MergeSource, TransformTarget, Vector3 } from '../core/types';
+import { planDesktopMerge, resolveDesktopMerge } from '../core/index';
+import type { DesktopMergeConflict, DesktopMergePlan, WholeObjectConflict } from '../core/unified-standalone';
+import type { DecorationTransformTarget, GilChange, MergeResolutions, MergeSource, TransformTarget, Vector3 } from '../core/types';
 import { Icon } from './Icons';
 import { errorMessage, formatTimestamp } from './format';
 
@@ -25,7 +26,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   const [localRevisionId, setLocalRevisionId] = useState([...sortedRevisions].reverse().find(revision => revision.kind === 'automatic' || revision.kind === 'checkpoint' || revision.kind === 'baseline')?.revisionId ?? '');
   const [incomingRevisionId, setIncomingRevisionId] = useState(preferredIncomingRevision?.revisionId ?? '');
   const [originConfirmed, setOriginConfirmed] = useState(false);
-  const [plan, setPlan] = useState<MergePlan | null>(null);
+  const [plan, setPlan] = useState<DesktopMergePlan | null>(null);
   const [resolutions, setResolutions] = useState<MergeResolutions>({});
   const [operation, setOperation] = useState<'analyze' | 'export' | null>(null);
   const [mergeLabel, setMergeLabel] = useState('Merged changes');
@@ -87,7 +88,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
         bridge.readRevision(project.projectId, localRevisionId),
         bridge.readRevision(project.projectId, incomingRevisionId),
       ]);
-      const nextPlan = planMerge(baseBytes, localBytes, incomingBytes);
+      const nextPlan = planDesktopMerge(baseBytes, localBytes, incomingBytes);
       if (mounted.current && sequence === analysisSequence.current) setPlan(nextPlan);
     } catch (error) {
       if (mounted.current && sequence === analysisSequence.current) setAnalysisError(errorMessage(error));
@@ -103,7 +104,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     onBusyChange(true);
     setAnalysisError(null);
     try {
-      const mergedBytes = resolveMerge(plan, resolutions);
+      const mergedBytes = resolveDesktopMerge(plan, resolutions);
       const exportPath = await bridge.exportMerge(project.projectId, mergedBytes, mergeLabel.trim() || 'Merged changes');
       if (exportPath) {
         await onWorkspaceChanged();
@@ -131,7 +132,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
 
     {analysisError && <div className="notice notice-error" role="alert"><Icon name="warning" /><span>{analysisError}</span></div>}
 
-    {!plan && !analysisError && <div className="merge-explainer"><div className="merge-explainer-symbol"><Icon name="merge" size={28} /></div><div><h3>Start with a shared version</h3><p>Combine supported position, rotation, and scale edits on existing objects and attached decorations. If both copies change the same vector, choose one complete value. Unsupported changes stop the export.</p><span>Your working file stays separate from the merged copy.</span></div></div>}
+    {!plan && !analysisError && <div className="merge-explainer"><div className="merge-explainer-symbol"><Icon name="merge" size={28} /></div><div><h3>Start with a shared version</h3><p>Combine supported object transforms, eligible decoration transforms, and verified static object additions and deletions. Review conflicting edits before exporting. Unsupported changes stop the export.</p><span>Your working file stays separate from the merged copy.</span></div></div>}
 
     {plan && <MergeReview plan={plan} resolutions={resolutions} disabled={controlsDisabled} exporting={operation === 'export'}
       mergeLabel={mergeLabel} onLabelChange={setMergeLabel}
@@ -141,7 +142,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
 }
 
 interface MergeReviewProps {
-  plan: MergePlan;
+  plan: DesktopMergePlan;
   resolutions: MergeResolutions;
   disabled: boolean;
   exporting: boolean;
@@ -156,7 +157,7 @@ interface MergeReviewLabels {
   parents: Map<string, string>;
 }
 
-function reviewLabels(plan: MergePlan): MergeReviewLabels {
+function reviewLabels(plan: DesktopMergePlan): MergeReviewLabels {
   const targets = new Map<string, DecorationTransformTarget>();
   const parentNames = new Map<string, Set<string>>();
   function addName(names: Map<string, Set<string>>, name: string, identity: string): void {
@@ -171,7 +172,7 @@ function reviewLabels(plan: MergePlan): MergeReviewLabels {
     if (entity.name?.trim()) addName(parentNames, entity.name.trim(), entity.entityId);
   }
   for (const change of [...plan.localChanges, ...plan.incomingChanges, ...plan.changes, ...plan.blockers]) addTarget(change.target);
-  for (const conflict of plan.conflicts) if (conflict.kind !== 'metadata') addTarget(conflict.target);
+  for (const conflict of plan.conflicts) if (conflict.kind === 'transform' || conflict.kind === 'decoration-transform') addTarget(conflict.target);
   for (const target of targets.values()) {
     if (target.parentName?.trim()) addName(parentNames, target.parentName.trim(), target.parentEntityId);
   }
@@ -200,20 +201,25 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
   const labels = useMemo(() => reviewLabels(plan), [plan]);
   const remainingConflicts = plan.conflicts.filter(conflict => !resolutions[conflict.id]).length;
   const readyToExport = plan.blockers.length === 0 && remainingConflicts === 0;
+  const structural = plan.structuralOperations ?? [];
+  const automaticEdits = plan.changes.filter(change => change.source !== 'conflict').length + structural.filter(change => change.source !== 'conflict').length;
+  const reviewedEdits = plan.changes.length + structural.length;
   return <div className="merge-results">
-    <div className={`merge-status ${plan.blockers.length ? 'status-blocked' : remainingConflicts ? 'status-review' : 'status-ready'}`} role="status"><span className="merge-status-symbol"><Icon name={plan.blockers.length ? 'warning' : readyToExport ? 'check' : 'merge'} size={22} /></span><div><strong>{plan.blockers.length ? 'This merge needs unsupported changes' : readyToExport ? 'Ready to export a merged copy' : 'A few decisions before we combine'}</strong><p>{plan.blockers.length ? 'Review the blocked changes below. All three source versions are still available in History.' : remainingConflicts ? `${remainingConflicts} ${remainingConflicts === 1 ? 'decision' : 'decisions'} to review · ${plan.changes.filter(change => change.source !== 'conflict').length} supported edits can be combined automatically.` : `${plan.changes.length} supported ${plan.changes.length === 1 ? 'edit' : 'edits'} reviewed. The result will be a new GIL file.`}</p></div><span className="merge-entity-count"><span>{plan.base.entityCount} {plan.base.entityCount === 1 ? 'object' : 'objects'}</span>{labels.decorations.size > 0 && <span>{labels.decorations.size} {labels.decorations.size === 1 ? 'decoration' : 'decorations'} with changes</span>}</span></div>
+    <div className={`merge-status ${plan.blockers.length ? 'status-blocked' : remainingConflicts ? 'status-review' : 'status-ready'}`} role="status"><span className="merge-status-symbol"><Icon name={plan.blockers.length ? 'warning' : readyToExport ? 'check' : 'merge'} size={22} /></span><div><strong>{plan.blockers.length ? 'This merge needs unsupported changes' : readyToExport ? 'Ready to export a merged copy' : 'A few decisions before we combine'}</strong><p>{plan.blockers.length ? 'Review the blocked changes below. All three source versions are still available in History.' : remainingConflicts ? `${remainingConflicts} ${remainingConflicts === 1 ? 'decision' : 'decisions'} to review · ${automaticEdits} supported edits can be combined automatically.` : `${reviewedEdits} supported ${reviewedEdits === 1 ? 'edit' : 'edits'} reviewed. The result will be a new GIL file.`}</p></div><span className="merge-entity-count"><span>{plan.base.entityCount} {plan.base.entityCount === 1 ? 'object' : 'objects'}</span>{labels.decorations.size > 0 && <span>{labels.decorations.size} {labels.decorations.size === 1 ? 'decoration' : 'decorations'} with changes</span>}</span></div>
 
     {plan.blockers.length > 0 && <section className="panel blockers-panel"><div className="panel-heading"><div className="title-with-icon"><Icon name="warning" /><h3>Changes this build cannot combine</h3></div><span className="count-badge">{plan.blockers.length}</span></div><ul>{plan.blockers.map(issue => <li key={issue.id}><strong>{issue.message}</strong>{issue.target?.kind === 'decoration'
       ? <span>{decorationName(issue.target, labels)} · {decorationContext(issue.target, labels)}</span>
       : issue.decorationId ? <span>Decoration {issue.decorationId}</span>
         : issue.entityId && <span>Object {issue.entityId}</span>}</li>)}</ul><p className="help-text">Continue from an original copy or make these changes in Miliastra after exporting a supported merge. This result cannot be exported.</p></section>}
 
+    {structural.length > 0 && <section className="panel structural-review"><div className="panel-heading"><h3>Object changes</h3><span className="count-badge">{structural.length}</span></div><ul>{structural.map(operation => <li key={operation.id}><div><strong>{operation.name || 'Object ' + operation.entityId}</strong><p>{operation.kind === 'addition' ? 'Add object' : operation.source === 'conflict' ? 'Delete or keep — choose below' : 'Delete object'} · {operation.source === 'both' ? 'Both copies' : operation.source === 'conflict' ? 'Needs a decision' : sourceLabels[operation.source]}</p>{operation.originalIdentity && <p>Preserve both additions · ID {operation.originalIdentity} → {operation.entityId}</p>}</div></li>)}</ul></section>}
+
     {labels.decorations.size > 0 && <p className="decoration-merge-context">Decoration values are relative to their parent. The parent must stay unchanged in both copies.</p>}
     <div className="branch-changes-grid"><ChangeList title="Changes in my copy" changes={plan.localChanges} tone="local" labels={labels} /><ChangeList title="Changes in teammate copy" changes={plan.incomingChanges} tone="incoming" labels={labels} /></div>
 
-    {plan.conflicts.length > 0 && <section className="conflict-section"><div className="section-heading"><div><h2>Choose what to keep</h2><p>Each choice keeps one complete position, rotation, scale or set of save information.</p></div><span className="subtle-tag">{plan.conflicts.length - remainingConflicts} / {plan.conflicts.length} decided</span></div>{plan.conflicts.map(conflict => <ConflictCard key={conflict.id} conflict={conflict} labels={labels} selectedSource={resolutions[conflict.id]} disabled={disabled || plan.blockers.length > 0} onSelect={source => onResolve(conflict.id, source)} />)}</section>}
+    {plan.conflicts.length > 0 && <section className="conflict-section"><div className="section-heading"><div><h2>Choose what to keep</h2><p>Each choice keeps one complete vector, object record or set of save information.</p></div><span className="subtle-tag">{plan.conflicts.length - remainingConflicts} / {plan.conflicts.length} decided</span></div>{plan.conflicts.map(conflict => <ConflictCard key={conflict.id} conflict={conflict} labels={labels} selectedSource={resolutions[conflict.id]} disabled={disabled || plan.blockers.length > 0} onSelect={source => onResolve(conflict.id, source)} />)}</section>}
 
-    {plan.warnings.length > 0 && <details className="merge-limitations"><summary><Icon name="info" size={16} /><span>Merge limitations</span><Icon name="chevron" size={13} /></summary><div>{[...new Set(plan.warnings)].map(warning => <p key={warning}>{warning}</p>)}{plan.conflicts.filter(conflict => conflict.kind === 'metadata').map(conflict => <div className="metadata-details" key={conflict.id}><p>Changed save sections: {conflict.rootFields.join(', ')}. Sections 40 and 46 are selected together.</p><dl><dt>Shared version</dt><dd>{conflict.base}</dd><dt>My copy</dt><dd>{conflict.local}</dd><dt>Teammate copy</dt><dd>{conflict.incoming}</dd></dl></div>)}</div></details>}
+    {plan.warnings.length > 0 && <details className="merge-limitations"><summary><Icon name="info" size={16} /><span>Merge limitations</span><Icon name="chevron" size={13} /></summary><div>{[...new Set(plan.warnings)].map(warning => <p key={warning}>{warning}</p>)}{plan.conflicts.filter(conflict => conflict.kind === 'metadata').map(conflict => <div className="metadata-details" key={conflict.id}><p>Changed save sections: {conflict.rootFields.join(', ')}. All sections in this save-information choice are selected together.</p><dl><dt>Shared version</dt><dd>{conflict.base}</dd><dt>My copy</dt><dd>{conflict.local}</dd><dt>Teammate copy</dt><dd>{conflict.incoming}</dd></dl></div>)}</div></details>}
 
     <div className="merge-export-panel"><div><h3>Export the next version</h3><p>Import the new GIL in Miliastra and check the result before continuing.</p></div><div className="merge-export-controls"><label className="visually-hidden" htmlFor="merge-label">Merged version name</label><input id="merge-label" value={mergeLabel} onChange={event => onLabelChange(event.target.value)} maxLength={160} disabled={disabled || !readyToExport} /><button className="button button-primary" disabled={!readyToExport || disabled} onClick={onExport}><Icon name="download" size={17} />{exporting ? 'Exporting…' : 'Export merged GIL'}</button></div></div>
   </div>;
@@ -234,11 +240,16 @@ function ChangeList({ title, changes, tone, labels }: { title: string; changes: 
 
 const sourceLabels: Record<MergeSource, string> = { base: 'Shared version', local: 'My copy', incoming: 'Teammate copy' };
 
-function ConflictCard({ conflict, selectedSource, disabled, onSelect, labels }: { conflict: MergeConflict; selectedSource?: MergeSource; disabled: boolean; onSelect: (source: MergeSource) => void; labels: MergeReviewLabels }) {
+function ConflictCard({ conflict, selectedSource, disabled, onSelect, labels }: { conflict: DesktopMergeConflict; selectedSource?: MergeSource; disabled: boolean; onSelect: (source: MergeSource) => void; labels: MergeReviewLabels }) {
   const choices: MergeSource[] = ['base', 'local', 'incoming'];
   const label = conflict.kind === 'decoration-transform' ? `${decorationName(conflict.target, labels)} · ${conflict.property}` : conflict.label;
   const context = conflict.kind === 'decoration-transform' ? decorationContext(conflict.target, labels) : null;
-  return <fieldset className={`conflict-card ${conflict.kind === 'metadata' ? 'metadata-conflict' : ''} ${selectedSource ? 'conflict-decided' : ''}`} aria-label={context ? `${label} · ${context}` : undefined} disabled={disabled}><legend><Icon name={conflict.kind === 'metadata' ? 'file' : 'merge'} size={17} /><span className="conflict-title">{conflict.kind === 'metadata' ? 'Other save information' : label}</span>{selectedSource && <span className="decision-check"><Icon name="check" size={14} />Decided</span>}</legend>{context && <p className="decoration-target-context">{context}</p>}<p className="conflict-description">{conflict.kind === 'metadata' ? 'Miliastra changed information MiliSync cannot combine yet. Choose one copy’s complete values; the other copies’ changes to this information will be excluded.' : conflict.description}</p><div className="conflict-choices">{choices.map(source => <label key={source} className={`conflict-choice ${selectedSource === source ? 'chosen' : ''}`}><div><input type="radio" name={`conflict-${conflict.id}`} value={source} checked={selectedSource === source} onChange={() => onSelect(source)} /><strong>{sourceLabels[source]}</strong></div>{conflict.kind !== 'metadata' && <VectorValue value={conflict[source]} />}</label>)}</div></fieldset>;
+  return <fieldset className={`conflict-card ${conflict.kind === 'metadata' ? 'metadata-conflict' : ''} ${selectedSource ? 'conflict-decided' : ''}`} aria-label={context ? `${label} · ${context}` : undefined} disabled={disabled}><legend><Icon name={conflict.kind === 'metadata' ? 'file' : 'merge'} size={17} /><span className="conflict-title">{conflict.kind === 'metadata' ? 'Other save information' : label}</span>{selectedSource && <span className="decision-check"><Icon name="check" size={14} />Decided</span>}</legend>{context && <p className="decoration-target-context">{context}</p>}<p className="conflict-description">{conflict.kind === 'metadata' ? 'Miliastra changed information MiliSync cannot combine yet. Choose one copy’s complete values; the other copies’ changes to this information will be excluded.' : conflict.description}</p><div className="conflict-choices">{choices.map(source => <label key={source} className={`conflict-choice ${selectedSource === source ? 'chosen' : ''}`}><div><input type="radio" name={`conflict-${conflict.id}`} value={source} checked={selectedSource === source} onChange={() => onSelect(source)} /><strong>{sourceLabels[source]}</strong></div>{conflict.kind === 'delete-modify' ? <ObjectChoice value={conflict[source]} /> : conflict.kind !== 'metadata' && <VectorValue value={conflict[source]} />}</label>)}</div></fieldset>;
+}
+
+function ObjectChoice({ value }: { value: WholeObjectConflict['base'] | null }) {
+  if (!value) return <span className="object-choice-deleted">Delete object</span>;
+  return <div className="object-choice-details"><strong>Keep object</strong>{value.transform && Object.entries(value.transform).map(([property, vector]) => <span key={property}><span className="object-choice-property">{property}</span><VectorValue value={vector} /></span>)}</div>;
 }
 
 function VectorValue({ value }: { value: Vector3 }) {

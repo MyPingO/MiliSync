@@ -45,7 +45,7 @@ export interface GilSummary {
 
 export interface GilChange {
   id: string;
-  kind: 'transform' | 'metadata' | 'unsupported';
+  kind: 'transform' | 'metadata' | 'unsupported' | 'addition' | 'deletion';
   label: string;
   description: string;
   entityId?: string;

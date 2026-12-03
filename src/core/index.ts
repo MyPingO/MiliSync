@@ -17,3 +17,6 @@ export type {
   EntityTransformTarget, DecorationTransformTarget, TransformTarget, EntityMergeChange, DecorationMergeChange,
   GilComparison, MergeChange, TransformConflict, DecorationTransformConflict, MetadataConflict, MergeConflict, MergeResolutions, MergePlan,
 } from './types.ts';
+
+export { planDesktopMerge, resolveDesktopMerge } from './unified-standalone.ts';
+export type { DesktopMergePlan, DesktopMergeConflict, WholeObjectConflict, StructuralMergeOperation } from './unified-standalone.ts';
