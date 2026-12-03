@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "implementationCommit": "5ce3d82d732bdeb7769dd48d75693773802abe5c",
+  "scope": "Native import and re-export acceptance of the constructed 32-addition, 12-collision batch fixture.",
+  "nativeImport": "passed",
+  "nativeEditorVersion": null,
+  "visualCheck": {
+    "bothGroupsVisible": true,
+    "objectsPerGroup": 16,
+    "wholeSceneExhaustiveReview": false
+  },
+  "sources": {
+    "merged": {
+      "byteLength": 31477,
+      "sha256": "f5cfbc1e75f9378d6044a54f6556281e71e1ffe7eac248e225e2db22fb51b17a"
+    },
+    "nativeReturn": {
+      "byteLength": 31477,
+      "sha256": "6d753b2a5d5bb5669cabdbb1ad6757de965872bc258f70d1be478b7f78d26afb"
+    }
+  },
+  "binaryComparison": {
+    "method": "Independent Python wire decoder and direct comparison of the actual uploaded files",
+    "entityRecords": 71,
+    "registryMemberships": 61,
+    "addedObjectsVerified": 32,
+    "remappedIdentitiesVerified": 12,
+    "allAddedModelsNamesTransformsGroupsMatched": true,
+    "entityCollectionByteIdentical": true,
+    "registryByteIdentical": true,
+    "rootOccurrences": 45,
+    "unchangedRootOccurrences": 44,
+    "changedRoots": [
+      40
+    ],
+    "changedBytes": 3,
+    "headerExact": true,
+    "footerExact": true
+  },
+  "privateArchive": {
+    "commit": "90c024621f02656925e8001bdc2c523f9434ba6e",
+    "url": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/90c024621f02656925e8001bdc2c523f9434ba6e/generated/milisync/standalone-batch-collision-2026-12-03/native-return",
+    "returnedGitBlobSha": "7d5f85b617e822081a20072fd473609d513c1092",
+    "exactReadbackVerified": true,
+    "screenshotArchived": false
+  },
+  "limits": {
+    "constructedBranches": true,
+    "authenticIndependentNativeEditHistory": false,
+    "completeDependencyClosure": false,
+    "ordinaryMergeAdmissionChanged": false,
+    "newFullSuiteRun": false,
+    "newInstaller": false
+  }
+}

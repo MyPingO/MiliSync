@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Batch collision native acceptance — December 3, 2026
+
+The owner returned the exact 31,477-byte batch after native import, with a screenshot of both groups of sixteen added scenery objects. Independent binary comparison verifies all 32 expected additions and 12 remapped identities, the complete 71-record entity collection, 61 known registry memberships and 44 of 45 root occurrences. Only three bytes in root 40 changed. Header and footer remain exact. The [native receipt](../validation/native-editor/batch-collision-reexport.json) and private return archive retain the evidence. This closes the specific constructed batch's native gate. The editor version, exhaustive runtime behavior, complete dependency closure, ordinary integration and locked build/platform validation remain unverified. No new full-suite run or installer is claimed.
+
 ## Batch collision developer candidate — December 3, 2026
 
 Seven real Node scanner tests and seven isolated actual-source batch cases passed. The native-derived 32-addition fixture, with twelve collisions, reproduced an independently constructed exact 31,477-byte output, with all 39 prior entity records and 29 prior memberships unchanged. The new native import/re-export remains pending. See the [scope](standalone-batch-collision-trial.md) and [receipt](../validation/standalone-batch-collisions/2026-12-03.json). No full locked build or desktop validation is claimed.
