@@ -31,6 +31,14 @@ This package is generated test evidence, separate from the ten original corpus f
 
 Retrieve and verify this evidence before requesting the same files again. The controlled import/displayed-transform and re-export check passed. Normal comparison/review/export integration is implemented in source; browser/Windows checks and broader native compatibility remain separate. See the [current decoration scope](decoration-merging.md), [public trial verifier](decoration-transform-trial.md) and [aggregate native receipt](../validation/native-editor/decoration-merge-reexport.json).
 
+## Controlled standalone-addition trial
+
+The new [standalone scenery addition package](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/974aa7860c09eef3c60e4171813fd6d3c975464c/generated/milisync/standalone-addition-2026-12-02) is retained under `generated/milisync/standalone-addition-2026-12-02/` at private commit `974aa7860c09eef3c60e4171813fd6d3c975464c`. Its README explains the owner check; its manifest binds the public base revision and exact new implementation hashes, the retained native baseline, all four GIL hashes, and the two private target details. All six package files were read back from that commit and compared with the uploaded bytes.
+
+The single merged import file is 27,982 bytes, SHA-256 `be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a`. The ancestor, local and incoming files remain separately available in `reference-inputs/`. This case combines two constructed additions on the accepted 39-entity scenery baseline and preserves every pre-existing entity and membership. Its own native import/re-export result remains pending. Keep any future returned GIL separate from these immutable inputs and retain its original bytes and fingerprint.
+
+The package is separate from the ten originals and the completed decoration trial. Future work should retrieve it instead of reconstructing the same owner test. See the [standalone trial guide](standalone-addition-trial.md) and [aggregate receipt](../validation/standalone-additions/2026-12-02.json).
+
 ## Public/private boundary
 
 MiliSync may contain retrieval instructions, artificial fixtures, source provenance, and aggregate verification receipts. Original saves, extracted resources, decoded scripts, object names, object identities and modified private projects must not be committed here or published in releases or hosted app source.

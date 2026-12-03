@@ -1,5 +1,28 @@
 # Validation checkpoint
 
+## Standalone scenery addition trial — December 2, 2026
+
+A separate developer API now combines disjoint additions of template-bound minimal static objects and their exact registry memberships. The normal desktop workflow still blocks structural writes. The trial preserves both branch identities, refuses even identical additions under the same identity, reconstructs both changed collections exactly, and verifies the actual combined output. See the [trial guide](standalone-addition-trial.md) and [source-hashed receipt](../validation/standalone-additions/2026-12-02.json).
+
+| Check | Current result |
+| --- | --- |
+| Complete Node suite with native torch fixtures and the accepted decoration return configured | 240 passed, zero failures; one optional historical torch re-export-pair test not configured |
+| New standalone source, merge, adversarial, file-command and harness cases | 64 passed, included above: 12 source, 17 merge, 20 adversarial, six file-command and nine harness cases |
+| TypeScript, strict standalone script/test checking and production frontend build | Passed |
+| Fresh locked offline Rust storage tests | 33 passed; unchanged crate tree `21db73fe0d94fcc2a3f82e102d6923109e8dae0b` |
+| Controlled small native baseline with constructed local/incoming additions | Passed: 39 to 41 entities, 29 to 31 known registry memberships, two distinct copied models |
+| Independent raw-container/wire verification of the written trial | Passed; exact branch union, retained records, registry insertion, unrelated sections and framing |
+| Constructed fixture based on the complete private save | Passed: one seed added to the 531 original entities, then two branch additions combined; 534 output entities |
+| All ten retained original files | Byte lengths and SHA-256 hashes unchanged |
+
+The small trial uses a retained native baseline whose 23 eligible records cover seven models. The previous scenery import/re-export preserved those records and the complete registry, with only root 40 changing. The new merged file contains two constructed additions and is 27,982 bytes, SHA-256 `be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a`. All 39 ancestor entity records, 29 original memberships and 43 unrelated root occurrences remain exact. The actual file command produced the same bytes as the independently constructed expected union. This new combined file has not yet been imported into the official editor; its private package retains the ancestor and both branches for comparison with a future native return.
+
+The unmodified full save has no ancestor template eligible for this narrow profile. Its large preservation test therefore explicitly adds one validated external seed to a constructed ancestor. The harness then creates two branch copies and exercises the real trial merger, matching-ID refusal, differing-ID-content collision refusal and ordinary-core export refusal. All 531 original records and 521 original registry memberships remain byte-identical, as do the 40 root occurrences outside roots 5 and 6. The seed-augmented ancestor and output are not native exports or evidence of an actual three-way editing history. This multi-case harness took 10.468 seconds and peaked at 622,496 KiB resident memory; it is not a single-merge benchmark or a full-project creation-compatibility claim.
+
+Independent review found no blocking issue in the trial or its fixture harness. Adversarial checks include possible identity matches inside names and opaque bytes, padded encodings, changed registry placement, all explicit envelope choices, public-plan mutation, excessive additions and protected output destinations. Conservative raw identity screening remains incomplete reference coverage and can reject innocent byte coincidences. It does not authorize arbitrary deletion, remapping, components, dynamic objects or prefab writes.
+
+No ordinary merge-admission rule, desktop interface, native command, updater runtime or dependency changed. The fresh storage checks used Rust/Cargo 1.100.1. The existing complete-corpus production regression remains recorded in the preceding checkpoint; this pass added the structural fixture run and rechecked every original hash. No new browser, Windows, installer or native-editor acceptance result is claimed. The new combined-file native gate remains open before ordinary integration; the completed decoration and historical scenery cases do not need to be repeated.
+
 ## Structural diagnostics, native rewrites and portable release tools — December 2, 2026
 
 The current development source adds a read-only entity-structure planner, a specific normal-merge blocker for competing additions under one identity, a native-save rewrite classifier, and portable tools for preparing a separate updater candidate. Creation, deletion and identity remapping remain disabled. The ordinary decoration integration recorded below remains in place.

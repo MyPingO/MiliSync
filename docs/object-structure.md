@@ -46,6 +46,8 @@ Deletion needs an equally explicit policy for dependents, parent membership, reg
 
 ## Next write milestone
 
-The smallest useful next writer is a separately verified standalone-object profile, with exact registry handling and no unverified children or dependency paths. It should first support disjoint additions without remapping. Add/add collision resolution and deletion can follow only when the references affected by each operation are accounted for. Broader prefabs, gameplay components and decorations require their own operation profiles.
+A separate [standalone-addition trial](standalone-addition-trial.md) now implements the first narrow writer: disjoint minimal-static copies whose model already has an eligible ancestor template, with exact existing-group registry handling. It copies raw branch records without allocating or remapping IDs. The planner described on this page remains read-only, and ordinary merges still block all structural additions. The new combined output needs its own native acceptance evidence before integration.
+
+Add/add collision resolution and deletion can follow only when the references affected by each operation are accounted for. Broader prefabs, gameplay components, decorations and model introduction require their own operation profiles.
 
 See the [resource-index limits](resource-index.md), [ordinary decoration scope](decoration-merging.md), [source-hashed structural receipt](../validation/object-structure/2026-12-02.json), and [validation checkpoint](validation.md). The read-only planner is a foundation for those writes, not a claim that creation, deletion or collision remapping already merges.

@@ -1,0 +1,647 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "repository": "MyPingO/MiliSync",
+  "targetBranch": "develop",
+  "baseCommit": "ddbf32eab1f5bc5bf8f27f3692084f0eb4e9d2ec",
+  "scope": "Separate developer trial for disjoint template-bound minimal static object additions and exact existing-group registry memberships. Ordinary structural admission remains disabled; the new combined file awaits native import/re-export.",
+  "sourceFiles": [
+    {
+      "path": "src/core/standalone-addition-source.ts",
+      "byteLength": 11243,
+      "sha256": "cea349d55282b50506276e3d7cc14987b30938a7bb4ce99905228be8e7d0945a"
+    },
+    {
+      "path": "src/core/standalone-addition-trial.ts",
+      "byteLength": 25764,
+      "sha256": "492323b91206966923022136eadf61755feacc93be7f82c0ff0d402f8cd75397"
+    },
+    {
+      "path": "scripts/standalone-addition-trial.ts",
+      "byteLength": 7209,
+      "sha256": "718cc253e6c4951db0bb0e12754c25146f26f71ef841aa21570f3d4d64a68d67"
+    },
+    {
+      "path": "scripts/verify-standalone-addition-trial.ts",
+      "byteLength": 24458,
+      "sha256": "24a45b73fcd43f9cdc64a927958224d2a97ca91714cc64ab8271c90ebc97f097"
+    },
+    {
+      "path": "tests/fixtures/standalone-addition-fixtures.ts",
+      "byteLength": 5331,
+      "sha256": "a99daa9013912457cab641405672526a1f2e91c176d2e76705569179c73678ae"
+    },
+    {
+      "path": "tests/standalone-addition-source.test.ts",
+      "byteLength": 14092,
+      "sha256": "f94dc3cb9c821a0b9e0e138d9cd48ff5e87e6aaa2df3281af872a201229d83ec"
+    },
+    {
+      "path": "tests/standalone-addition-trial.test.ts",
+      "byteLength": 18676,
+      "sha256": "6b3533167673620cd55116e071c27525be6d0b5203bf8035c80200fb98bbebb0"
+    },
+    {
+      "path": "tests/standalone-addition-adversarial.test.ts",
+      "byteLength": 14153,
+      "sha256": "999df9dc8e1ca15b50844e694252d85684c1ca0ac2751b6b6627a2bd9dfe7921"
+    },
+    {
+      "path": "tests/standalone-addition-cli.test.ts",
+      "byteLength": 8251,
+      "sha256": "e8cfb220d1f75b134a8991155dbe8029c445cb950f9ff97b57228a3fd06889a8"
+    },
+    {
+      "path": "tests/standalone-addition-harness.test.ts",
+      "byteLength": 14351,
+      "sha256": "0b0839d0cb0ba4b6e6b2a59429bc22993f979cc0773d8cba17a2ec56055b8c97"
+    }
+  ],
+  "sourceProvenance": {
+    "repository": "MyPingO/Miliastra-Scene-Editor-Tool",
+    "commit": "ca1432b3cf447b495967843afec0dca4177e5ab8",
+    "purpose": "Retained native shape, identity-range and registry insertion evidence; no private native payloads or asset catalogues copied into public fixtures.",
+    "files": [
+      {
+        "path": "src/scene/registry.ts",
+        "byteLength": 9639,
+        "sha256": "73956c227ca7175522b6ce52da2835fffc4c988e177449183d7fc32a41e1123e"
+      },
+      {
+        "path": "src/scene/seed-support.ts",
+        "byteLength": 8163,
+        "sha256": "1f89eb26645ee853a7c5715fe6ed5154720d8c9dcb16fb090e4c8af5978c5aa6"
+      },
+      {
+        "path": "src/scene/identifiers.ts",
+        "byteLength": 3239,
+        "sha256": "dd827b3cdf9269ee05f07a1e16f4acc899068f6c7440a71ccc40087acab53fb7"
+      },
+      {
+        "path": "src/scene/placement.ts",
+        "byteLength": 17563,
+        "sha256": "b1449567153bfd0ebca2df94d02f6f6c3f45c9910c2ec03e6c8b670d223cb59f"
+      }
+    ]
+  },
+  "checks": {
+    "completeNodeSuite": {
+      "total": 241,
+      "passed": 240,
+      "failed": 0,
+      "skipped": 1,
+      "durationMilliseconds": 3910.991353,
+      "skip": "Optional historical torch native re-export pair not configured; native torch fixtures and the accepted decoration pair both ran."
+    },
+    "newFocusedCasesIncludedInCompleteSuite": {
+      "source": 12,
+      "trial": 17,
+      "adversarial": 20,
+      "fileCommand": 6,
+      "fixtureHarness": 9,
+      "total": 64
+    },
+    "typescript": "passed",
+    "newScriptsAndTestsStandaloneStrictTypeScript": "passed",
+    "productionFrontendBuild": "passed",
+    "stagedWhitespaceCheck": "passed",
+    "storage": {
+      "passed": 33,
+      "failed": 0,
+      "freshRun": true,
+      "offline": true,
+      "locked": true,
+      "sourceTree": "21db73fe0d94fcc2a3f82e102d6923109e8dae0b",
+      "rustAndCargo": "1.100.1"
+    },
+    "independentReviews": [
+      "Core admission, exact reconstruction, reference-screen spans and adversarial cases reviewed with no unresolved blocking finding.",
+      "Fixture harness bounds, report privacy and test coverage reviewed with no unresolved blocking finding.",
+      "Documentation and public/private boundary reviewed with no unresolved blocking finding."
+    ],
+    "nodeVersion": "v24.22.3"
+  },
+  "smallControlledCase": {
+    "inMemoryHarnessReport": {
+      "schemaVersion": 1,
+      "readOnly": true,
+      "gameFilesWritten": 0,
+      "constructedBranches": true,
+      "authenticThreeWayHistory": false,
+      "nativeImport": "not performed",
+      "nativeEditorValidation": "pending",
+      "completeDependencyClosure": false,
+      "productionIdentityAllocation": false,
+      "fixtureIdentityAllocation": true,
+      "sources": {
+        "base": {
+          "byteLength": 27749,
+          "sha256": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+          "entityRecords": 39,
+          "registryMemberships": 29
+        },
+        "local": {
+          "byteLength": 27864,
+          "sha256": "2163c0c866611d1117678cd960f1d1e5a444c22bbd403851aac3401be23a3cd9",
+          "entityRecords": 40,
+          "registryMemberships": 30
+        },
+        "incoming": {
+          "byteLength": 27867,
+          "sha256": "8b2b82e04e517e97e470344b3c59aa81ccf51322f61e02bd6347a5808646d5a0",
+          "entityRecords": 40,
+          "registryMemberships": 30
+        },
+        "output": {
+          "byteLength": 27982,
+          "sha256": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a",
+          "entityRecords": 41,
+          "registryMemberships": 31
+        }
+      },
+      "templates": {
+        "validatedAncestorRecords": 23,
+        "distinctAncestorModels": 7,
+        "distinctCopiedModels": 2
+      },
+      "additions": {
+        "local": 1,
+        "incoming": 1,
+        "merged": 2
+      },
+      "preservation": {
+        "exactExpectedUnion": true,
+        "ancestorEntityRecords": 39,
+        "ancestorRegistryMemberships": 29,
+        "untouchedRootOccurrences": 43,
+        "oldRecordsByteIdentical": true,
+        "oldMembershipsByteIdentical": true,
+        "addedRecordsByteIdentical": true,
+        "addedMembershipsByteIdentical": true,
+        "registrySiblingBytesPreserved": true,
+        "untouchedRootBytesPreserved": true,
+        "rootOrderPreserved": true,
+        "containerFramingValid": true,
+        "inputUnchanged": true
+      },
+      "refusals": {
+        "sameIdentityCollision": true,
+        "matchingConcurrentAddition": true,
+        "ordinaryMerger": true,
+        "collisionBlockers": 1,
+        "matchingBlockers": 1,
+        "ordinaryBlockers": 4
+      },
+      "fixtureAllocation": {
+        "attempts": 2,
+        "screenedBytesUpperBound": 55864
+      },
+      "planningIdentityScanBytes": 166796,
+      "limits": {
+        "inputBytes": 67108864,
+        "trialAdditions": 128,
+        "trialIdentityScanBytes": 536870912,
+        "fixtureAllocationAttempts": 128,
+        "fixtureAllocationScanBytes": 536870912
+      },
+      "artificialInput": false,
+      "fixtureBaseAugmentation": {
+        "performed": false
+      }
+    },
+    "actualFileCommand": {
+      "schemaVersion": 1,
+      "kind": "standalone-addition-trial",
+      "nativeEditorValidation": "pending",
+      "completeDependencyClosure": false,
+      "sources": {
+        "base": {
+          "byteLength": 27749,
+          "fingerprint": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+          "entityRecords": 39,
+          "registryMemberships": 29
+        },
+        "local": {
+          "byteLength": 27864,
+          "fingerprint": "2163c0c866611d1117678cd960f1d1e5a444c22bbd403851aac3401be23a3cd9",
+          "entityRecords": 40,
+          "registryMemberships": 30
+        },
+        "incoming": {
+          "byteLength": 27867,
+          "fingerprint": "8b2b82e04e517e97e470344b3c59aa81ccf51322f61e02bd6347a5808646d5a0",
+          "entityRecords": 40,
+          "registryMemberships": 30
+        }
+      },
+      "observedAdditions": {
+        "local": 1,
+        "incoming": 1,
+        "total": 2
+      },
+      "reportedAdditions": {
+        "local": 1,
+        "incoming": 1,
+        "total": 2
+      },
+      "blockersByCode": {},
+      "envelopeConflictCount": 0,
+      "envelopeChoice": null,
+      "inputIdentityScreenBytes": 166796,
+      "limits": {
+        "additions": 128,
+        "identityScanBytes": 536870912,
+        "sourceBytes": 67108864
+      },
+      "status": "verified",
+      "fileWritten": true,
+      "verifiedOutput": {
+        "byteLength": 27982,
+        "sha256": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a"
+      }
+    },
+    "independentRawDecoder": {
+      "schemaVersion": 1,
+      "status": "passed",
+      "scope": "Independent local verification of constructed standalone-addition branches and their merged bytes; no new native-editor import.",
+      "implementation": {
+        "language": "Python standard library",
+        "productionWriterHelperOrHarnessImported": false,
+        "verifierSha256": "9e5195872f278d5bf0d72c93b7fa6280e5c7e0ce2e01c916eabc2eeae6bac0ed"
+      },
+      "sources": {
+        "base": {
+          "byteLength": 27749,
+          "sha256": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+          "entityRecords": 39,
+          "knownRegistryMemberships": 29,
+          "rootOccurrences": 45
+        },
+        "local": {
+          "byteLength": 27864,
+          "sha256": "2163c0c866611d1117678cd960f1d1e5a444c22bbd403851aac3401be23a3cd9",
+          "entityRecords": 40,
+          "knownRegistryMemberships": 30,
+          "rootOccurrences": 45
+        },
+        "incoming": {
+          "byteLength": 27867,
+          "sha256": "8b2b82e04e517e97e470344b3c59aa81ccf51322f61e02bd6347a5808646d5a0",
+          "entityRecords": 40,
+          "knownRegistryMemberships": 30,
+          "rootOccurrences": 45
+        },
+        "output": {
+          "byteLength": 27982,
+          "sha256": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a",
+          "entityRecords": 41,
+          "knownRegistryMemberships": 31,
+          "rootOccurrences": 45
+        }
+      },
+      "additionChecks": {
+        "localAddedRecords": 1,
+        "incomingAddedRecords": 1,
+        "disjointNewIdentities": true,
+        "retainedAncestorRecordsByteIdentical": 39,
+        "rawAddedRecordsCopiedExactly": 2,
+        "retainedAncestorMembershipsByteIdentical": 29,
+        "rawAddedMembershipsCopiedExactly": 2,
+        "validatedAncestorTemplates": 23,
+        "validatedAncestorModels": 7,
+        "distinctAddedModels": 2,
+        "minimalStaticProfilesVerifiedIndependently": true,
+        "completeEntityAndMembershipUnionsVerified": true,
+        "entityOrder": "ancestor records, then local additions, then incoming additions",
+        "registryInsertion": "after the final existing field-5 entry in each original group, or at group end when absent",
+        "existingGroupPlacementAndEntryOrderPreserved": true,
+        "canonicalAndPaddedIdentityPatternsConfinedToApprovedScalarValues": true,
+        "completeDependencyClosure": false
+      },
+      "binaryPreservation": {
+        "changedRootFields": [
+          5,
+          6
+        ],
+        "untouchedRootOccurrences": 43,
+        "rootOccurrencesAndOrderPreserved": true,
+        "entityCollectionReconstructedExactly": true,
+        "registryReconstructedExactly": true,
+        "registryGroupCountPreserved": 1,
+        "otherRegistryTabsByteIdentical": 41,
+        "allRegistrySiblingFieldsAndOrderPreserved": true,
+        "enclosingTagsAndRequiredLengthFramingVerified": true,
+        "nonLengthHeaderWordsAndFooterPreserved": true,
+        "wholeExpectedContainerByteIdentical": true
+      },
+      "historicalNativePair": {
+        "scope": "Previously retained native import/re-export evidence; only binary re-verification occurred here.",
+        "sources": {
+          "generated": {
+            "byteLength": 27749,
+            "sha256": "4aaa3d3069acc4f4c785adc61c280cd41d5c0bc221f68d7f5c51d98f54d0e589"
+          },
+          "returned": {
+            "byteLength": 27749,
+            "sha256": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee"
+          }
+        },
+        "changedRootFields": [
+          40
+        ],
+        "allEntityAndRegistryBytesPreserved": true,
+        "returnedFileIsTrialAncestor": true
+      },
+      "allSixFilesUnchanged": true,
+      "privateNamesIdentitiesCoordinatesOrPayloadsIncluded": false,
+      "nativeEditorImportOfCombinedTrial": "not performed; remains pending"
+    },
+    "nativeImportOfNewCombinedFile": "pending"
+  },
+  "fullSaveConstructedFixture": {
+    "originalProfileInventory": {
+      "byteLength": 21832332,
+      "sha256": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+      "entityRecords": 531,
+      "registryMemberships": 521,
+      "eligibleMinimalStaticAncestorTemplates": 0,
+      "readOnly": true
+    },
+    "report": {
+      "schemaVersion": 1,
+      "readOnly": true,
+      "gameFilesWritten": 0,
+      "constructedBranches": true,
+      "authenticThreeWayHistory": false,
+      "nativeImport": "not performed",
+      "nativeEditorValidation": "pending",
+      "completeDependencyClosure": false,
+      "productionIdentityAllocation": false,
+      "fixtureIdentityAllocation": true,
+      "sources": {
+        "base": {
+          "byteLength": 21832445,
+          "sha256": "93ac03d6501debc3b12f604cfd3b29c0ab1f974409fa75e4a68d1f4c50a10f64",
+          "entityRecords": 532,
+          "registryMemberships": 522
+        },
+        "local": {
+          "byteLength": 21832560,
+          "sha256": "700b4127c34047ae570355c1aada36669c866586a64e6c958a98ed764f7e2528",
+          "entityRecords": 533,
+          "registryMemberships": 523
+        },
+        "incoming": {
+          "byteLength": 21832563,
+          "sha256": "b2f735c6efc7ea51c38f1b42824c94bcff49a8a0022cbb132f81ee134c74eb0d",
+          "entityRecords": 533,
+          "registryMemberships": 523
+        },
+        "output": {
+          "byteLength": 21832678,
+          "sha256": "d8013820436b039e078d7a87ddf5fdcf23fbf308ad49b59435d85efed1fbf13c",
+          "entityRecords": 534,
+          "registryMemberships": 524
+        }
+      },
+      "templates": {
+        "validatedAncestorRecords": 1,
+        "distinctAncestorModels": 1,
+        "distinctCopiedModels": 1
+      },
+      "additions": {
+        "local": 1,
+        "incoming": 1,
+        "merged": 2
+      },
+      "preservation": {
+        "exactExpectedUnion": true,
+        "ancestorEntityRecords": 532,
+        "ancestorRegistryMemberships": 522,
+        "untouchedRootOccurrences": 40,
+        "oldRecordsByteIdentical": true,
+        "oldMembershipsByteIdentical": true,
+        "addedRecordsByteIdentical": true,
+        "addedMembershipsByteIdentical": true,
+        "registrySiblingBytesPreserved": true,
+        "untouchedRootBytesPreserved": true,
+        "rootOrderPreserved": true,
+        "containerFramingValid": true,
+        "inputUnchanged": true
+      },
+      "refusals": {
+        "sameIdentityCollision": true,
+        "matchingConcurrentAddition": true,
+        "ordinaryMerger": true,
+        "collisionBlockers": 1,
+        "matchingBlockers": 1,
+        "ordinaryBlockers": 4
+      },
+      "fixtureAllocation": {
+        "attempts": 2,
+        "screenedBytesUpperBound": 43665256
+      },
+      "planningIdentityScanBytes": 130994972,
+      "limits": {
+        "inputBytes": 67108864,
+        "trialAdditions": 128,
+        "trialIdentityScanBytes": 536870912,
+        "fixtureAllocationAttempts": 128,
+        "fixtureAllocationScanBytes": 536870912
+      },
+      "artificialInput": false,
+      "fixtureBaseAugmentation": {
+        "performed": true,
+        "fixtureOnly": true,
+        "augmentedBaseIsNativeExport": false,
+        "authenticThreeWayHistory": false,
+        "nativeImport": "not performed",
+        "nativeEditorValidation": "pending",
+        "addedSeedRecords": 1,
+        "addedSeedMemberships": 1,
+        "productionIdentityAllocation": false,
+        "original": {
+          "byteLength": 21832332,
+          "sha256": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+          "entityRecords": 531,
+          "registryMemberships": 521
+        },
+        "seedSource": {
+          "byteLength": 27749,
+          "sha256": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+          "entityRecords": 39,
+          "registryMemberships": 29
+        },
+        "augmented": {
+          "byteLength": 21832445,
+          "sha256": "93ac03d6501debc3b12f604cfd3b29c0ab1f974409fa75e4a68d1f4c50a10f64",
+          "entityRecords": 532,
+          "registryMemberships": 522
+        },
+        "originalRecordsByteIdentical": true,
+        "originalMembershipsByteIdentical": true,
+        "untouchedRootBytesPreserved": true,
+        "inputsUnchanged": true,
+        "fixtureAllocation": {
+          "attempts": 1,
+          "screenedBytesUpperBound": 21832408
+        }
+      }
+    },
+    "measurement": {
+      "exitCode": 0,
+      "elapsedSeconds": 10.467901,
+      "peakResidentKiB": 622496,
+      "scope": "Complete multi-case harness on a constructed seed-augmented full-save fixture; not a single merge benchmark or native acceptance."
+    },
+    "qualification": "One validated external seed was inserted into an in-memory fixture ancestor because the original full save has no eligible minimal static template. Two constructed branch additions were then combined. This is preservation and refusal testing, not native acceptance, an authentic three-way history or generalized full-project object creation."
+  },
+  "originalPreservation": {
+    "checkedFiles": 10,
+    "allUnchanged": true,
+    "files": [
+      {
+        "ordinal": 0,
+        "byteLength": 21832332,
+        "sha256": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1"
+      },
+      {
+        "ordinal": 1,
+        "byteLength": 1877862,
+        "sha256": "5bce1bb6310e0e9e6b383e81b821baf4cfd757a47f82cef812736a5eeb466af3"
+      },
+      {
+        "ordinal": 2,
+        "byteLength": 2212696,
+        "sha256": "79d5dcb95aa88f759cccbd3db5a6fe50b9eb27d8ca0c1ac79bed49f592d42b64"
+      },
+      {
+        "ordinal": 3,
+        "byteLength": 200569,
+        "sha256": "fa5b45f30782865f2a4a45a41ae5acc9c3339271a6d0874df132dcc089c7f923"
+      },
+      {
+        "ordinal": 4,
+        "byteLength": 28535,
+        "sha256": "0c0de45c49fb4eb2688e8f0e7cf6536e56d5f3576ddf2977018f6f3431d363a9"
+      },
+      {
+        "ordinal": 5,
+        "byteLength": 15871,
+        "sha256": "167135ad7b34730c13209f048ca229110c4a444f1fc14c28d8aca2f35f3326ac"
+      },
+      {
+        "ordinal": 6,
+        "byteLength": 35150,
+        "sha256": "c47c5b3ba1a1a7632d7398b65cb7e65b9020fbdcfb3ae5f7a70556d23d5ad39f"
+      },
+      {
+        "ordinal": 7,
+        "byteLength": 2922,
+        "sha256": "e2cc50aba4d60ec1f71f58b1dfdb434e4dd7fa4f705808969704cf8a26c08a6c"
+      },
+      {
+        "ordinal": 8,
+        "byteLength": 181077,
+        "sha256": "c07a8363aee91fbfa30516c11fbf77e47bcaea4e780aef126abc59a446833792"
+      },
+      {
+        "ordinal": 9,
+        "byteLength": 9090,
+        "sha256": "d4fbb476f93d63144f804325aa933dcb80b4743f9bf2f5dd255f432d77deb2b3"
+      }
+    ]
+  },
+  "priorNormalCoreCorpusRegression": {
+    "rerunInThisCheckpoint": false,
+    "normalCoreAndExistingCorpusHarnessUnchanged": true,
+    "receipt": "validation/object-structure/2026-12-02.json",
+    "reason": "The preceding checkpoint executed the unchanged normal core on the full save and nine GIA packages. This pass ran the new structural fixture and rechecked all ten original hashes."
+  },
+  "privateTrialArchive": {
+    "repository": "MyPingO/Miliastra-Scene-Editor-Tool",
+    "branch": "develop",
+    "commit": "974aa7860c09eef3c60e4171813fd6d3c975464c",
+    "tree": "5aa5043213bbdcc1aeffe8926a0f5369a41ad357",
+    "files": [
+      {
+        "path": "generated/milisync/standalone-addition-2026-12-02/MiliSync_Standalone_Addition_Trial.gil",
+        "byteLength": 27982,
+        "sha256": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a",
+        "gitBlobSha": "d0b537ec6761d5eba1ebf2fc3c8b04aab47d816c"
+      },
+      {
+        "path": "generated/milisync/standalone-addition-2026-12-02/reference-inputs/base.gil",
+        "byteLength": 27749,
+        "sha256": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+        "gitBlobSha": "deb9f8a8d5dbda45808ff364c6f0663e9230e610"
+      },
+      {
+        "path": "generated/milisync/standalone-addition-2026-12-02/reference-inputs/local.gil",
+        "byteLength": 27864,
+        "sha256": "2163c0c866611d1117678cd960f1d1e5a444c22bbd403851aac3401be23a3cd9",
+        "gitBlobSha": "4f17b0d9c4d732a13b09d9b96f1f6ae54a4affbf"
+      },
+      {
+        "path": "generated/milisync/standalone-addition-2026-12-02/reference-inputs/incoming.gil",
+        "byteLength": 27867,
+        "sha256": "8b2b82e04e517e97e470344b3c59aa81ccf51322f61e02bd6347a5808646d5a0",
+        "gitBlobSha": "bb07631952de0c581b1835ca625d86eb2939052e"
+      },
+      {
+        "path": "generated/milisync/standalone-addition-2026-12-02/README.md",
+        "byteLength": 2083,
+        "sha256": "fa53cd45e825092621bae55339eb0e96f321954d18db0a695332ee8e59dbc39e",
+        "gitBlobSha": "204685ca683c4784b066785f9acc46fe04efccab"
+      },
+      {
+        "path": "generated/milisync/standalone-addition-2026-12-02/manifest.json",
+        "byteLength": 7874,
+        "sha256": "78f3557da38deb8d503c4fa843c7416c4b09fbba56b30917450747071dc56ed1",
+        "gitBlobSha": "cd199bb7244355d83e766872049cf00da0b20813"
+      }
+    ],
+    "allBytesReadBackExactly": true
+  },
+  "limitsAndAdmission": {
+    "maximumInputAndOutputBytes": 67108864,
+    "maximumCombinedAdditions": 128,
+    "maximumIdentityScreenBytes": 536870912,
+    "registryInspectionFieldBudget": 1000000,
+    "completeDependencyClosure": false,
+    "canonicalAndPaddedVarintScreening": true,
+    "rawCoincidencesMayRefuseSafeFiles": true,
+    "onlyOwnVerifiedIdentityValueSpansExcluded": true,
+    "existingAncestorObjectsAndMembershipsImmutable": true,
+    "templateMustExistInAncestor": true,
+    "sameIdMatchingAdditionsBlocked": true,
+    "sameIdDifferingAdditionsBlocked": true,
+    "productionIdentityAllocation": false,
+    "productionIdentityRemapping": false,
+    "newRegistryGroupsOrTabs": false,
+    "allExplicitEnvelopeSourcesRetainBothAdditions": true,
+    "actualOutputReparsedAndRevalidated": true,
+    "exclusiveNewFileOutput": true
+  },
+  "unchangedAreas": [
+    "ordinary merge admission",
+    "desktop interface",
+    "native commands",
+    "storage implementation",
+    "dependencies and versions",
+    "updater runtime and separate updater branch"
+  ],
+  "remainingGates": [
+    "Native import, appearance confirmation and re-export of the newly combined standalone-addition file.",
+    "Any later ordinary integration requires its own review and applicable validation.",
+    "The existing browser and Windows runtime/installer gates remain open; browser execution was not retried after the recorded environment policy rejection.",
+    "Permanent updater signing identity and Windows install/upgrade acceptance remain separate release gates."
+  ],
+  "noGitHubActionsRun": true,
+  "newNativeImportPerformed": false,
+  "newBrowserExecutionPerformed": false,
+  "newWindowsExecutionPerformed": false,
+  "ordinaryDesktopStructuralWritesEnabled": false,
+  "newReleaseOrInstallerCreated": false
+}
