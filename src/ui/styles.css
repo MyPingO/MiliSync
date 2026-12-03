@@ -385,3 +385,11 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .object-choice-details > span { display: grid; gap: 2px; }
 .object-choice-property { color: #87a7b7; font-size: 10px; text-transform: capitalize; }
 .object-choice-deleted { color: #e0b3ae; font-size: 11px; }
+
+.structural-review { min-width: 0; margin-bottom: 16px; }
+.structural-review li strong { overflow-wrap: anywhere; }
+.object-choice-details > span { min-width: 0; }
+.object-choice-details .vector-value { min-width: 0; max-width: 100%; }
+@media (max-width: 960px) {
+  .conflict-choice .object-choice-details { gap: 6px; }
+}
