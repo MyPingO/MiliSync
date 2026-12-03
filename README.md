@@ -90,7 +90,7 @@ The [read-only object-structure planner](docs/object-structure.md) distinguishes
 
 The verified [decoration-transform subset](docs/decoration-merging.md) is integrated into normal comparison, conflict review and export in the current source. It combines eligible parent-local decoration vectors with unrelated object transforms. An edited child's complete parent record must remain unchanged in both copies. The normal API reproduces the exact [controlled native trial](docs/decoration-transform-trial.md) output whose decoration records, six vectors, owner collections and displayed values were preserved. Current browser layout and Windows runtime checks remain pending; this source update does not replace the previously built installer.
 
-The separate [standalone-addition developer trial](docs/standalone-addition-trial.md) combines disjoint copies of eligible minimal static scenery with exact registry updates. It requires a valid ancestor template for each model and retains pending native acceptance; the normal desktop workflow continues to block structural additions.
+The separate [standalone-addition developer trial](docs/standalone-addition-trial.md) combines disjoint copies of eligible minimal static scenery with exact registry updates. It requires a valid ancestor template for each model and its controlled native import/re-export check passed; the normal desktop workflow continues to block structural additions until integration is implemented and validated.
 
 ## Source and licensing
 

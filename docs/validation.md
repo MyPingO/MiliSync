@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Standalone addition native acceptance — December 2, 2026
+
+The owner returned the exact standalone trial after native import, and screenshots show both new static models and matching inspector transforms. Independent binary comparison passed: 41/41 entity records, the complete registry with 31 known memberships, and 44/45 root occurrences remain identical. Only three bytes in root 40 changed; header, footer and 27,982-byte length are unchanged. The returned file is retained in the verified private archive. See the [native receipt](../validation/native-editor/standalone-addition-reexport.json) and [trial guide](standalone-addition-trial.md#native-return--december-2-2026). The native acceptance gate for this particular constructed trial is closed. Editor version and exhaustive scene review remain unverified. No ordinary merge-admission code changed and no new full test suite, browser, Windows or installer run was performed at this evidence checkpoint. The preceding test results remain historical results.
+
 ## Standalone scenery addition trial — December 2, 2026
 
 A separate developer API now combines disjoint additions of template-bound minimal static objects and their exact registry memberships. The normal desktop workflow still blocks structural writes. The trial preserves both branch identities, refuses even identical additions under the same identity, reconstructs both changed collections exactly, and verifies the actual combined output. See the [trial guide](standalone-addition-trial.md) and [source-hashed receipt](../validation/standalone-additions/2026-12-02.json).

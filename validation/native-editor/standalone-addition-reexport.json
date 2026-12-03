@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-02",
+  "implementationCommit": "91d7bd589cca5347809996fb93844d7607a53120",
+  "scope": "Native import and re-export acceptance of the exact constructed disjoint minimal-static standalone addition trial.",
+  "nativeImport": "passed",
+  "nativeEditorVersion": null,
+  "visualCheck": {
+    "bothAddedModelsVisible": true,
+    "displayedPositionRotationScaleMatched": true,
+    "wholeSceneExhaustiveReview": false
+  },
+  "sources": {
+    "merged": {
+      "byteLength": 27982,
+      "sha256": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a"
+    },
+    "nativeReturn": {
+      "byteLength": 27982,
+      "sha256": "040c4a072aa245715efdbd9c55de6c4ddbd4e341d50eb3beea4b32ce6813fd60"
+    }
+  },
+  "binaryComparison": {
+    "method": "Independent Python standard-library protobuf wire reader and direct byte comparison of the actual two files",
+    "rootOccurrences": 45,
+    "unchangedRootOccurrences": 44,
+    "changedRootFields": [
+      40
+    ],
+    "changedBytes": 3,
+    "headerByteIdentical": true,
+    "footerByteIdentical": true,
+    "entityCollectionByteIdentical": true,
+    "entityRecords": 41,
+    "addedRecordsByteIdentical": 2,
+    "registryByteIdentical": true,
+    "knownRegistryMemberships": 31,
+    "addedMembershipsByteIdentical": 2
+  },
+  "privateArchive": {
+    "commit": "31a22a6a2973280a83ea6c13328d0cc6ee15f50f",
+    "url": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/31a22a6a2973280a83ea6c13328d0cc6ee15f50f/generated/milisync/standalone-addition-2026-12-02/native-return",
+    "returnedGitBlobSha": "6f0a02b76c6b9bf6b570897474ef101453193896",
+    "readbackVerified": true,
+    "screenshotsArchived": false
+  },
+  "limits": {
+    "ordinaryMergeAdmissionChanged": false,
+    "productionIdentityRemapping": false,
+    "completeDependencyClosure": false,
+    "constructedBranches": true,
+    "authenticThreeWayNativeHistory": false,
+    "newFullSuiteRun": false,
+    "newInstaller": false
+  }
+}
