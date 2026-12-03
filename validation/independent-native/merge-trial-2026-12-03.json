@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "scope": "Hash-locked isolated native branch regression; not normal structural admission",
+  "sourceRef": "2b385bdab73cbf18dcd85cf1c1b32f9af1dd2864",
+  "archiveRef": "40faf0df7d90e9ff3d72054c439900de7b45ec54",
+  "inputHashes": {
+    "base": "ece008b4146c6973ecc48aab0fe27fe1723286d137a33f54cfc07cd52a26c2a7",
+    "control": "3d8b38979b631b4074875647df32b5d690a068edd204bf796a1e2f4d7e09bf92",
+    "local": "a11df9a9390d80f6c3ee408d70e044a43161810419910d466f172250bca0aa7e",
+    "incoming": "5227ad09fdf559b403a7d2b3bb74d840c9f953a8a82d5d6dfb9441533e561290"
+  },
+  "outputs": {
+    "base/base": {
+      "bytes": 50002,
+      "entities": 71,
+      "memberships": 61,
+      "sha256": "96a8593d16527ab21c103a6d572d0b4f6307e3a2a213bc4a99dac3d89fca15e5"
+    },
+    "base/local": {
+      "bytes": 49553,
+      "entities": 70,
+      "memberships": 60,
+      "sha256": "77b7f6bb981ed1a0ca50cbd0bc9b9b50344aabbaf5e52ce1bd64284bc1fad95b"
+    },
+    "base/incoming": {
+      "bytes": 50002,
+      "entities": 71,
+      "memberships": 61,
+      "sha256": "2ff14af824a6345d26e76c93ef063f77ffd21a939c106b90c4e1477bd32e41f6"
+    },
+    "local/base": {
+      "bytes": 50015,
+      "entities": 71,
+      "memberships": 61,
+      "sha256": "75eb6da5a2516fe457e9f3e82be7c4ca2362ce8cc73261f0758e27feec6f8cbc"
+    },
+    "local/local": {
+      "bytes": 49566,
+      "entities": 70,
+      "memberships": 60,
+      "sha256": "13de2dab0e2547af8975ce557e3efa4c5ec2d2a216b67626034d7d69ab1b4077"
+    },
+    "local/incoming": {
+      "bytes": 50015,
+      "entities": 71,
+      "memberships": 61,
+      "sha256": "4dab38ef52ff448d35cc580b8c39d848f869bae4e689441ff7f191234adbcf73"
+    },
+    "incoming/base": {
+      "bytes": 50017,
+      "entities": 71,
+      "memberships": 61,
+      "sha256": "839f4edde897e002942a3b3b6c79e1f5b7e78f2e842beb0b93bcdd928a0db02f"
+    },
+    "incoming/local": {
+      "bytes": 49568,
+      "entities": 70,
+      "memberships": 60,
+      "sha256": "c585bd827232b93683859255f3f68afd7017c3e8fa840271bb57f9792a3b46f8"
+    },
+    "incoming/incoming": {
+      "bytes": 50017,
+      "entities": 71,
+      "memberships": 61,
+      "sha256": "a35278929f4a01cc21c8a301ac303f9e877e2b2f4065bb31c88fbdb2ec00135f"
+    }
+  },
+  "checks": {
+    "independentPythonReconstruction": true,
+    "independentJavaScriptReconstruction": true,
+    "matchedOutputs": 9,
+    "sourceReconstruction": true,
+    "fullSourceIdentityScreen": true,
+    "outputIdentityScreen": true,
+    "unchangedComponents": true,
+    "originalsUnchanged": true
+  },
+  "metadata": {
+    "policy": "Explicitly select roots 1, 2, 40 and 46 from one source. Non-selected metadata is not included in the candidate; original snapshots remain in the private archive.",
+    "semanticMergeEstablished": false,
+    "root46UnionTested": false
+  },
+  "limitations": {
+    "completeDependencyClosure": false,
+    "nativeMergedImport": false,
+    "ordinaryCoreChanged": false,
+    "standardNodeRunner": false,
+    "fullTypecheck": false,
+    "productionBuild": false,
+    "windows": false
+  }
+}
