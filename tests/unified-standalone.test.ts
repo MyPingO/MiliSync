@@ -92,6 +92,34 @@ test('unsupported fields, references, registry rewrites, identity provenance and
   assert.equal(planDesktopMerge(base, local, incoming).status, 'conflicts');
 });
 
+test('complete-source reference screening also refuses unchanged opaque references to added or deleted identities', () => {
+  for (const identity of [second.identity, localAddition.identity]) {
+    const otherRoots = [encodeBytesField(100, encodeUnsignedVarint(identity))];
+    const base = syntheticStandaloneSave({ entities: [first, second], otherRoots });
+    const local = syntheticStandaloneSave({ entities: [first, localAddition], otherRoots });
+    const incoming = syntheticStandaloneSave({ entities: [first, second, incomingAddition], otherRoots });
+    const plan = planDesktopMerge(base, local, incoming);
+    assert.equal(plan.status, 'blocked');
+    assert.throws(() => resolveDesktopMerge(plan, {}));
+  }
+});
+
+test('maximum supported structural batch combines 128 additions, 64 collisions and 128 deletions', () => {
+  const removed = Array.from({ length: 128 }, (_, ordinal) => ({ identity: 0x40401100n + BigInt(ordinal), name: 'Old scenery ' + ordinal }));
+  const localAdditions = Array.from({ length: 64 }, (_, ordinal) => ({ identity: 0x40402000n + BigInt(ordinal), name: 'Local scenery ' + ordinal }));
+  const incomingAdditions = localAdditions.map((addition, ordinal) => ({ ...addition, name: 'Incoming scenery ' + ordinal }));
+  const remappedAdditions = incomingAdditions.map((addition, ordinal) => ({ ...addition, identity: 0x40402040n + BigInt(ordinal) }));
+  const base = syntheticStandaloneSave({ entities: [first, ...removed] });
+  const local = syntheticStandaloneSave({ entities: [{ ...first, position: { x: 7 } }, ...localAdditions] });
+  const incoming = syntheticStandaloneSave({ entities: [{ ...first, rotation: { y: 45 } }, ...removed, ...incomingAdditions] });
+  const expected = syntheticStandaloneSave({ entities: [{ ...first, position: { x: 7 }, rotation: { y: 45 } }, ...localAdditions, ...remappedAdditions] });
+  const plan = planDesktopMerge(base, local, incoming);
+  assert.equal(plan.status, 'ready');
+  assert.equal(plan.structuralOperations?.length, 256);
+  assert.equal(plan.structuralOperations?.filter(operation => operation.originalIdentity).length, 64);
+  assert.deepEqual(resolveDesktopMerge(plan, {}), expected);
+});
+
 test('only an owned plan and explicit complete source choices can export', () => {
   const { base, local, incoming } = fixture();
   const plan = planDesktopMerge(base, local, incoming);

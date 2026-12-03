@@ -158,6 +158,7 @@ function screenProjectValues(source: StandaloneAdditionSource, values: readonly 
   const approvedOffset = field.value.byteOffset - bytes.byteOffset;
   requireCondition(field.value.buffer === bytes.buffer && approvedOffset >= 20 && approvedOffset + field.value.length <= bytes.length - 4,
     'Project metadata is outside its owned source.');
+  const patternsByFirstByte = new Map<number, { bytes: Uint8Array; approved: boolean }[]>();
   for (const value of values) {
     const canonical = encodeUnsignedVarint(value);
     const fixed = new Uint8Array(4);
@@ -168,11 +169,19 @@ function screenProjectValues(source: StandaloneAdditionSource, values: readonly 
         new Uint8Array(padding).fill(128), Uint8Array.of(0)]));
     }
     for (const [patternIndex, pattern] of patterns.entries()) {
-      for (let offset = bytes.indexOf(pattern[0]!); offset >= 0; offset = bytes.indexOf(pattern[0]!, offset + 1)) {
-        if (offset + pattern.length > bytes.length || !pattern.every((byte, index) => bytes[offset + index] === byte)) continue;
-        requireCondition(patternIndex === 0 && value === ownValue && offset === approvedOffset,
-          'A project-metadata scalar may occur outside its selected metadata field.');
-      }
+      const firstByte = pattern[0]!;
+      const entries = patternsByFirstByte.get(firstByte) ?? [];
+      entries.push({ bytes: pattern, approved: patternIndex === 0 && value === ownValue });
+      patternsByFirstByte.set(firstByte, entries);
+    }
+  }
+  for (let offset = 0; offset < bytes.length; offset++) {
+    const patterns = patternsByFirstByte.get(bytes[offset]!);
+    if (!patterns) continue;
+    for (const pattern of patterns) {
+      if (offset + pattern.bytes.length > bytes.length || !pattern.bytes.every((byte, index) => bytes[offset + index] === byte)) continue;
+      requireCondition(pattern.approved && offset === approvedOffset,
+        'A project-metadata scalar may occur outside its selected metadata field.');
     }
   }
 }
