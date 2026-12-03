@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Mixed standalone developer candidate — December 3, 2026
+
+Eight focused mixed-merge checks passed using isolated execution of the pinned source after custom type erasure; seven actual repository test callbacks plus the maximum-batch case. A constructed native-derived batch with 32 additions, twelve remappings, five changed existing vectors and one vector conflict matched independent Python output hashes for every choice. New native acceptance remains pending. See the [scope](mixed-standalone-trial.md) and [receipt](../validation/mixed-standalone/2026-12-03.json). Full locked-suite, typecheck, build and platform checks remain outstanding. No ordinary merge or installed application changes are claimed.
+
 ## Batch collision native acceptance — December 3, 2026
 
 The owner returned the exact 31,477-byte batch after native import, with a screenshot of both groups of sixteen added scenery objects. Independent binary comparison verifies all 32 expected additions and 12 remapped identities, the complete 71-record entity collection, 61 known registry memberships and 44 of 45 root occurrences. Only three bytes in root 40 changed. Header and footer remain exact. The [native receipt](../validation/native-editor/batch-collision-reexport.json) and private return archive retain the evidence. This closes the specific constructed batch's native gate. The editor version, exhaustive runtime behavior, complete dependency closure, ordinary integration and locked build/platform validation remain unverified. No new full-suite run or installer is claimed.

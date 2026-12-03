@@ -144,3 +144,22 @@ test('the mixed trial requires both kinds of changes and cannot authorize ordina
   const plan = planMixedStandaloneTrial(base, added, moved);
   assert.throws(() => resolveMerge(plan as unknown as Parameters<typeof resolveMerge>[0], {}));
 });
+
+test('64 collisions combine with existing position, rotation and scale edits at the addition limit', () => {
+  const localObjects = Array.from({ length: 64 }, (_, ordinal) => ({
+    identity: 0x40401000n + BigInt(ordinal), name: 'Local ' + ordinal, position: { x: ordinal + 5 },
+  }));
+  const incomingObjects = localObjects.map((object, ordinal) => ({
+    ...object, name: 'Incoming ' + ordinal, position: { z: ordinal + 3 },
+  }));
+  const base = syntheticStandaloneSave();
+  const local = syntheticStandaloneSave({ entities: [{ position: { x: 10 } }, ...localObjects] });
+  const incoming = syntheticStandaloneSave({ entities: [{ rotation: { y: 45 }, scale: { x: 2 } }, ...incomingObjects] });
+  const expected = syntheticStandaloneSave({ entities: [{ position: { x: 10 }, rotation: { y: 45 }, scale: { x: 2 } },
+    ...localObjects, ...incomingObjects.map(object => ({ ...object, identity: object.identity + 64n }))] });
+  const plan = planMixedStandaloneTrial(base, local, incoming);
+  assert.equal(plan.status, 'ready');
+  assert.equal(plan.mappings.length, 64);
+  assert.equal(plan.changes.length, 3);
+  assert.deepEqual(resolveMixedStandaloneTrial(plan, {}), expected);
+});

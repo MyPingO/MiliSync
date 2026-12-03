@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "implementationCommit": "9f2a4c373cc2b17b1bd2876597746f712d4f5dae",
+  "sourceBranch": "feature/mixed-standalone-trial",
+  "parentBatchCheckpoint": "f423392ba50e2c6d7f3444939345f4e3df845ee7",
+  "scope": "Mixed standalone static addition and existing-entity transform developer trial. Disjoint or batch-remapped additions, existing position/rotation/scale edits, explicit complete-vector and shared envelope choices. No ordinary merge admission changes.",
+  "focusedChecks": {
+    "passed": 8,
+    "failed": 0,
+    "method": "Seven actual repository test callbacks and one inline maximum-batch test executed in isolated V8 with custom syntactic TypeScript erasure and assertion/test/UTF-8/plain-data clone compatibility helpers. Actual pinned addition, batch-collision and ordinary object merge logic executed; decoration locator excluded behind a throwing guard that was invoked zero times. Not the locked Node suite or full TypeScript typecheck.",
+    "originalTestBlob": "ed3a5633a820a609eb2bf737ef234f6bb087596c",
+    "cases": [
+      "Mixed collision with disjoint additions and all three existing vectors",
+      "Disjoint and one-sided additions",
+      "All nine vector/envelope choice combinations",
+      "Unsupported change refusal through split/recombine",
+      "Complete-source identity screening after projection",
+      "Caller and public-plan mutation isolation",
+      "Mixed trial requires both kinds of edits and cannot authorize ordinary plans",
+      "128 additions, 64 collisions, three existing vectors"
+    ]
+  },
+  "sourceGitBlobs": [
+    {
+      "path": "src/core/mixed-standalone-trial.ts",
+      "sha": "af360f731c717d6ea5312149dbf389e4e390d33f"
+    },
+    {
+      "path": "src/core/gil.ts",
+      "sha": "b263869978edffedf5699d85c24796a7f4872f12"
+    },
+    {
+      "path": "src/core/vendor/binary/container.ts",
+      "sha": "f71d47b821f2ec2ec876f200337c800dc20f9c4c"
+    },
+    {
+      "path": "src/core/vendor/binary/wire.ts",
+      "sha": "b043731cba618a06c882f6f4fb1053c816b45d29"
+    },
+    {
+      "path": "src/core/vendor/binary/fingerprint.ts",
+      "sha": "720a8f8d05be3b2d94b317f18c30c7ed7bf3a891"
+    },
+    {
+      "path": "src/core/vendor/scene/fields.ts",
+      "sha": "a836c39f3758dddd2d47e7376b895e85acd24db2"
+    },
+    {
+      "path": "src/core/vendor/scene/types.ts",
+      "sha": "72bcaaf75d8fd80af231926eaccf507f259f6c68"
+    },
+    {
+      "path": "src/core/vendor/scene/transforms.ts",
+      "sha": "592f0951245e0a617112aceab3e91cec04663c67"
+    },
+    {
+      "path": "src/core/merge.ts",
+      "sha": "40990fac3d2cbcc4fd363aabfafab1e48b3f4396"
+    },
+    {
+      "path": "src/core/vendor/scene/identifiers.ts",
+      "sha": "ba6b64d01620f489ef3a2b74b541b07cde08567a"
+    },
+    {
+      "path": "src/core/decoration-merge.ts",
+      "sha": "ef5c43100705c0bf4e377b424b3fd43e6345560d"
+    },
+    {
+      "path": "src/core/standalone-addition-source.ts",
+      "sha": "dda5049efb77afc4267499fdda43c19450e60169"
+    },
+    {
+      "path": "src/core/standalone-addition-trial.ts",
+      "sha": "6bd605449005e640a91112a9f903a7edc787d617"
+    },
+    {
+      "path": "src/core/standalone-batch-collision-trial.ts",
+      "sha": "0afaa230fc49aa0d1f014bc518967eaac0943178"
+    },
+    {
+      "path": "src/core/standalone-batch-collision-identity.ts",
+      "sha": "f9b290fee46dbddf2e227195036c62ab78a9c56a"
+    },
+    {
+      "path": "src/core/standalone-collision-identity.ts",
+      "sha": "dfe5c553b94bd5b23b0936e15bc1baca962f2cd2"
+    },
+    {
+      "path": "tests/fixtures/standalone-addition-fixtures.ts",
+      "sha": "73a07e9e2b7eb7010f1c8d713a76568e58a5da79"
+    },
+    {
+      "path": "tests/fixtures/gil-fixtures.ts",
+      "sha": "4180ca82b427068f647300cd7ceaa42c3b5ad138"
+    }
+  ],
+  "nativeDerivedReplay": {
+    "constructedBranches": true,
+    "authenticIndependentNativeEditingHistory": false,
+    "nativeEditorAcceptance": "pending",
+    "privateArchiveCommit": "c122d5accad6a8ca3fd07a932eb3a313bd740225",
+    "privateArchive": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/c122d5accad6a8ca3fd07a932eb3a313bd740225/generated/milisync/mixed-standalone-2026-12-03",
+    "archiveReadbackBlobAndLengthVerified": 4,
+    "originalEntities": 39,
+    "localAdditions": 16,
+    "incomingAdditions": 16,
+    "remappedIdentities": 12,
+    "noncollidingAdditions": 8,
+    "outputEntities": 71,
+    "registryMemberships": 61,
+    "existingObjectsEdited": 3,
+    "existingVectorChanges": 5,
+    "vectorConflicts": 1,
+    "completeSourceScreenBytes": 86970,
+    "independentPythonInputAndAllChoiceOutputHashesMatched": true,
+    "all32AddedRecordsAndRegistryEqualPriorAcceptedBatch": true,
+    "onlyThreeExistingEntityRecordsDifferFromPriorBatch": true,
+    "unrelatedRootOccurrencesPreservedFromAncestor": 43,
+    "sourceHashes": {
+      "base": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+      "local": "dcf253964466f961fcf1228362ca3e56c570be2bf77631ecea5b4c717ed7750d",
+      "incoming": "eaa6b071ede39079e602bb87e5d051918def28938209891922282fec1de85142"
+    },
+    "choiceOutputs": [
+      {
+        "choice": "base",
+        "bytes": 31482,
+        "sha256": "e6f74acaedc1587e560408f695ee3b51425b923cf6d0f477be805436f12d27df"
+      },
+      {
+        "choice": "local",
+        "bytes": 31477,
+        "sha256": "d07906f872bcc9ebf64691da44f2ba70d8517c4c5bdc6e5d7a14eafe522cfcd9"
+      },
+      {
+        "choice": "incoming",
+        "bytes": 31477,
+        "sha256": "9a39870f391c686130738a46f6d023ba2d733a60c75b0fbc83fe630cfd550dae"
+      }
+    ],
+    "selectedChoice": "incoming",
+    "selectedOutputGitBlob": "c0250152691d05f516d874ac969dd25847217936"
+  },
+  "limits": {
+    "combinedSourceBytes": 67108864,
+    "combinedAdditions": 128,
+    "collisions": 64,
+    "existingStrictWriterLimitsRetained": true,
+    "completeDependencyClosure": false,
+    "decorationsEdited": false,
+    "unsupportedStructuralEditsAdmitted": false,
+    "retryReplacementIfOriginalTransformContainsCandidate": false,
+    "fullLockedTypecheckRun": false,
+    "fullNodeSuiteRun": false,
+    "productionBuildRun": false,
+    "storageTestsRun": false,
+    "browserRun": false,
+    "windowsRun": false,
+    "ordinaryMergeAdmissionChanged": false,
+    "newInstaller": false
+  },
+  "environment": {
+    "localNode": "22.16.0",
+    "gitCheckout": "GitHub hostname resolution failed",
+    "archiveDownload": "Unavailable",
+    "lockedBuildEnvironmentAvailable": false
+  },
+  "next": "Native editor import/re-export of the new mixed trial; run the actual Node 24 test suite, typecheck, frontend build, storage/browser and applicable Windows tests before ordinary integration. Existing candidates and develop remain unchanged."
+}
