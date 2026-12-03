@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "243af595cad9758d61288193f2fa13db9689a5a1",
+  "sourceTree": "901a93bdf118fb3c4fc047829a0976bbfc5e0271",
+  "scope": "Owner-executed Windows round two; verified from uploaded logs, receipt, native browser report and structural screenshots.",
+  "windowsVersion": "10.0.19045",
+  "node": "24.15.0",
+  "rust": "1.100.0",
+  "cargo": "1.100.0",
+  "results": {
+    "lockedNpmInstall": "passed",
+    "unitTests": {
+      "passed": 287,
+      "failed": 0,
+      "skipped": 14
+    },
+    "nativeCoreTests": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "allNineOutputHashesMatched": true
+    },
+    "typecheck": "passed",
+    "frontendBuild": "passed",
+    "releaseToolingTests": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 3
+    },
+    "browserTests": {
+      "passed": 16,
+      "failed": 0,
+      "nativeCasesIncluded": 2
+    },
+    "separateNativeBrowserTests": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exactPreviouslyAcceptedOutputHashesMatched": true
+    },
+    "storageTests": {
+      "passed": 32,
+      "failed": 0
+    },
+    "sourceIntegrity": "passed",
+    "windowsTarget": "passed",
+    "desktopCheck": "failed",
+    "desktopTests": "not run",
+    "installer": "not built"
+  },
+  "failure": {
+    "dependency": "core",
+    "diagnostic": "only metadata stub found for rlib dependency core; corresponding full .rmeta metadata required",
+    "observedIn": [
+      "hashbrown 0.17.2",
+      "erased-serde 0.4.11"
+    ],
+    "rootCauseEstablished": false
+  },
+  "recovery": {
+    "sourceUnchanged": true,
+    "dependencyLocksUnchanged": true,
+    "rustToolchain": "1.100.1-x86_64-pc-windows-msvc",
+    "rationale": "Earlier successful Windows cross build used 1.100.1; not a confirmed fix for the reported diagnostic.",
+    "separateRustupAndCargoHomes": true,
+    "cleanPerPhaseBuildDirectories": true,
+    "cargoJobs": 2,
+    "hostTargetMetadataProbe": true,
+    "launcherWindowsExecution": "pending"
+  },
+  "limitations": {
+    "fullNativeDesktopBuild": false,
+    "windowsRuntimeAcceptance": false,
+    "releasePublished": false,
+    "officialEditorRepeatRequired": false
+  }
+}
