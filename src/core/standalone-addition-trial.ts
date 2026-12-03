@@ -1,7 +1,10 @@
 import { maximumGilBytes, metadataBytes, metadataRootFields, envelopesEqual, parseGil } from './gil.ts';
 import { containerMetadataEqual } from './decoration-merge.ts';
-import { locateStandaloneAdditionSource, requireMinimalStaticAddition } from './standalone-addition-source.ts';
-import type { StandaloneAdditionSource, VerifiedStandaloneAddition } from './standalone-addition-source.ts';
+import { locateStandaloneAdditionSource, requireStandaloneStaticRecord } from './standalone-addition-source.ts';
+import type { StandaloneAdditionSource, VerifiedStandaloneAddition, StandaloneStaticProfile } from './standalone-addition-source.ts';
+import { screenIdentityBatch } from './standalone-batch-collision-identity.ts';
+import type { BatchIdentityRequest } from './standalone-batch-collision-identity.ts';
+import type { IdentityScreenBudget } from './standalone-collision-identity.ts';
 import type { MergeResolutions, MergeSource, MetadataConflict } from './types.ts';
 import { writeContainer } from './vendor/binary/container.ts';
 import { bytesEqual, concatenateBytes, replaceLengthDelimitedPayload } from './vendor/binary/wire.ts';
@@ -31,7 +34,7 @@ export interface StandaloneAdditionTrialAddition {
   assetId: string;
   name: string | null;
   registryGroupId: string;
-  profile: 'minimal-static';
+  profile: StandaloneStaticProfile;
 }
 
 export interface StandaloneAdditionTrialIssue {
@@ -74,11 +77,12 @@ interface TrialPlanState {
   sources: Record<MergeSource, StandaloneAdditionSource>;
   additions: VerifiedStandaloneAddition[];
   memberships: VerifiedStandaloneAddition[];
-  templateAssets: ReadonlySet<string>;
+  templateKeys: ReadonlySet<string>;
   collections: MergedCollections | null;
   conflicts: MetadataConflict[];
   blockers: StandaloneAdditionTrialIssue[];
   identityScanBytes: number;
+  expandedScreenBytes: number;
 }
 
 const trialStates = new WeakMap<StandaloneAdditionTrialPlan, TrialPlanState>();
@@ -134,7 +138,7 @@ function serializeCollections(base: StandaloneAdditionSource, additions: readonl
 }
 
 function compareBranch(base: StandaloneAdditionSource, changed: StandaloneAdditionSource, source: ChangedSource,
-  newIdentities: readonly string[], templateAssets: ReadonlySet<string>, inspectAdditions: boolean,
+  newIdentities: readonly string[], templateKeys: ReadonlySet<string>, inspectAdditions: boolean,
   blockers: StandaloneAdditionTrialIssue[]): BranchAdditions {
   function block(code: string, message: string, entityId?: string, rootFields?: number[]): void {
     blockers.push({ id: source + ':' + code + (entityId ? ':' + entityId : '') + (rootFields ? ':' + rootFields.join(',') : ''), code, source, message,
@@ -152,13 +156,13 @@ function compareBranch(base: StandaloneAdditionSource, changed: StandaloneAdditi
   if (inspectAdditions) for (const entityId of newIdentities) {
     let addition: VerifiedStandaloneAddition;
     try {
-      addition = requireMinimalStaticAddition(changed, entityId);
+      addition = requireStandaloneStaticRecord(changed, entityId);
     } catch {
-      block('unsupported-addition-profile', 'An added record or its registry entry is outside the complete minimal-static profile.', entityId, [5, 6]);
+      block('unsupported-addition-profile', 'An added record or its registry entry is outside a complete supported static profile.', entityId, [5, 6]);
       continue;
     }
-    if (!templateAssets.has(addition.assetId)) {
-      block('unverified-addition-model', 'An added model requires a fully validated minimal-static entity and registry membership in the common ancestor.', entityId, [5, 6]);
+    if (!templateKeys.has(addition.templateKey)) {
+      block('unverified-addition-model', 'An addition requires an exact supported model and component-profile template in the common ancestor.', entityId, [5, 6]);
     }
     if (!baseGroups.has(addition.membership.group.identity)) {
       block('new-registry-group', 'Additions must use an existing ancestor registry group; creating or changing groups is unsupported.', entityId, [6]);
@@ -221,6 +225,23 @@ function containsUnapprovedIdentity(source: StandaloneAdditionSource, entityId: 
   return false;
 }
 
+function screenExpandedAdditions(source: StandaloneAdditionSource, identities: readonly string[], budget: IdentityScreenBudget): Set<string> {
+  const bytes = source.parsed.bytes;
+  const requests: BatchIdentityRequest[] = identities.map(identity => {
+    if (!source.entitiesByIdentity.has(identity)) return { identity, spans: [] };
+    const record = requireStandaloneStaticRecord(source, identity);
+    return { identity, spans: [record.identityField, record.membership.identityField].map(field => {
+      const start = field.value.byteOffset - bytes.byteOffset;
+      const end = start + field.value.length;
+      if (field.value.buffer !== bytes.buffer || start < 20 || end > bytes.length - 4) {
+        throw new SceneFormatError('Expanded identity span is outside the owned source.');
+      }
+      return { start, end };
+    }) };
+  });
+  return screenIdentityBatch(bytes, requests, budget);
+}
+
 function sourceSummary(source: StandaloneAdditionSource): StandaloneAdditionTrialSourceSummary {
   return { byteLength: source.parsed.bytes.length, fingerprint: source.parsed.summary.fingerprint,
     entityRecords: source.entitiesByIdentity.size, registryMemberships: source.membership.size };
@@ -235,9 +256,9 @@ export function planStandaloneAdditionTrial(baseBytes: Uint8Array, localBytes: U
     incoming: locateStandaloneAdditionSource(parseGil(incomingBytes)),
   };
   const blockers: StandaloneAdditionTrialIssue[] = [];
-  const templateAssets = new Set<string>();
+  const templateKeys = new Set<string>();
   for (const entityId of sources.base.entitiesByIdentity.keys()) {
-    try { templateAssets.add(requireMinimalStaticAddition(sources.base, entityId).assetId); } catch { /* Unchanged unsupported ancestor records are preserved. */ }
+    try { templateKeys.add(requireStandaloneStaticRecord(sources.base, entityId).templateKey); } catch { /* Unchanged unsupported ancestor records are preserved. */ }
   }
   const newIdentities = Object.fromEntries(changedSources.map(source => [source,
     [...sources[source].entitiesByIdentity.keys()].filter(identity => !sources.base.entitiesByIdentity.has(identity)),
@@ -264,12 +285,13 @@ export function planStandaloneAdditionTrial(baseBytes: Uint8Array, localBytes: U
         : 'The copies introduce incompatible entity or registry records under one identity. This trial does not select, remap or discard either addition.' });
   }
   const branches = {
-    local: compareBranch(sources.base, sources.local, 'local', newIdentities.local, templateAssets, inspectAdditions, blockers),
-    incoming: compareBranch(sources.base, sources.incoming, 'incoming', newIdentities.incoming, templateAssets, inspectAdditions, blockers),
+    local: compareBranch(sources.base, sources.local, 'local', newIdentities.local, templateKeys, inspectAdditions, blockers),
+    incoming: compareBranch(sources.base, sources.incoming, 'incoming', newIdentities.incoming, templateKeys, inspectAdditions, blockers),
   };
   const additions = [...branches.local.entities, ...branches.incoming.entities];
   const memberships = [...branches.local.memberships, ...branches.incoming.memberships];
   const scanBudget: ScanBudget = { bytes: 0 };
+  const expandedBudget: IdentityScreenBudget = { screenedBytes: 0 };
   let collections: MergedCollections | null = null;
   if (blockers.length === 0) {
     const addedBytes = additions.reduce((total, addition) => total + recordField(addition).encoded.length + addition.membership.field.encoded.length, 0);
@@ -297,6 +319,16 @@ export function planStandaloneAdditionTrial(baseBytes: Uint8Array, localBytes: U
             message: 'A new identity also occurs outside its verified entity and membership identity fields. The conservative byte screen refuses this input without interpreting or rewriting that occurrence.' });
         }
       }
+      if (blockers.length === 0 && additions.some(addition => addition.profile === 'expanded-static')) {
+        // Screen every added identity, including minimal companions, in complete owned sources.
+        const identities = additions.map(addition => addition.entityId);
+        for (const source of mergeSources) {
+          for (const identity of screenExpandedAdditions(sources[source], identities, expandedBudget)) {
+            blockers.push({ id: 'expanded-identity:' + source + ':' + identity, code: 'identity-occurrence', source, entityId: identity,
+              message: 'An identity occurs outside its approved fields in the expanded static addition trial.' });
+          }
+        }
+      }
       if (blockers.length === 0) collections = serializeCollections(sources.base, additions, memberships);
     }
   }
@@ -314,15 +346,16 @@ export function planStandaloneAdditionTrial(baseBytes: Uint8Array, localBytes: U
     base: sourceSummary(sources.base), local: sourceSummary(sources.local), incoming: sourceSummary(sources.incoming),
     observedAdditions, additions: publicAdditions, conflicts, blockers, identityScanBytes: scanBudget.bytes,
     warnings: [
-      'This developer trial copies disjoint minimal-static additions whose models already have a fully validated ancestor template.',
+      'This developer trial copies disjoint supported static additions with an exact model and component-profile template in the ancestor.',
       'Ancestor records and registry data remain exact. Additions retain local order followed by incoming order at verified insertion points.',
       'Identity screening is a conservative byte-level refusal guard, not complete dependency closure. No identity is allocated or remapped.',
       'The combined addition trial has not passed native-editor validation. Use a new file and a disposable editor copy.',
     ],
     status: blockers.length ? 'blocked' : conflicts.length ? 'conflicts' : 'ready',
   };
-  trialStates.set(plan, { sources, additions, memberships, templateAssets, collections,
-    conflicts: structuredClone(conflicts), blockers: structuredClone(blockers), identityScanBytes: scanBudget.bytes });
+  trialStates.set(plan, { sources, additions, memberships, templateKeys, collections,
+    conflicts: structuredClone(conflicts), blockers: structuredClone(blockers), identityScanBytes: scanBudget.bytes,
+    expandedScreenBytes: expandedBudget.screenedBytes });
   return plan;
 }
 
@@ -403,8 +436,8 @@ function verifyOutput(state: TrialPlanState, envelope: StandaloneAdditionSource,
   }
   const budget = { bytes: state.identityScanBytes };
   for (const addition of state.additions) {
-    const actual = requireMinimalStaticAddition(verified, addition.entityId);
-    if (!state.templateAssets.has(actual.assetId) || actual.assetId !== addition.assetId
+    const actual = requireStandaloneStaticRecord(verified, addition.entityId);
+    if (!state.templateKeys.has(actual.templateKey) || actual.templateKey !== addition.templateKey || actual.assetId !== addition.assetId
       || actual.membership.group.identity !== addition.membership.group.identity
       || !bytesEqual(recordField(actual).encoded, recordField(addition).encoded)
       || !bytesEqual(actual.membership.field.encoded, addition.membership.field.encoded)) {
@@ -413,6 +446,10 @@ function verifyOutput(state: TrialPlanState, envelope: StandaloneAdditionSource,
     if (containsUnapprovedIdentity(verified, actual.entityId, actual, budget)) {
       throw new SceneFormatError('Addition verification failed: an identity occurs outside its approved fields.');
     }
+  }
+  if (state.additions.some(addition => addition.profile === 'expanded-static')
+    && screenExpandedAdditions(verified, state.additions.map(addition => addition.entityId), { screenedBytes: state.expandedScreenBytes }).size) {
+    throw new SceneFormatError('Addition verification failed: expanded-profile identity screen refused the final output.');
   }
 }
 

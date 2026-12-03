@@ -1,5 +1,5 @@
 import { parseGil, vectorsEqual, transformProperties } from './gil.ts';
-import { locateStandaloneAdditionSource, requireMinimalStaticAddition } from './standalone-addition-source.ts';
+import { locateStandaloneAdditionSource, requireStandaloneStaticRecord } from './standalone-addition-source.ts';
 import type { StandaloneAdditionSource, VerifiedStandaloneAddition } from './standalone-addition-source.ts';
 import { planStandaloneAdditionTrial, resolveStandaloneAdditionTrial } from './standalone-addition-trial.ts';
 import type { StandaloneAdditionTrialPlan } from './standalone-addition-trial.ts';
@@ -55,7 +55,7 @@ function requireSingleBranch(base: StandaloneAdditionSource, branch: StandaloneA
   if (!bytesEqual(resolveStandaloneAdditionTrial(plan, resolutions), branch.parsed.bytes)) {
     throw new SceneFormatError('The independently verified branch does not reproduce its exact source bytes.');
   }
-  return requireMinimalStaticAddition(branch, plan.additions[0]!.entityId);
+  return requireStandaloneStaticRecord(branch, plan.additions[0]!.entityId);
 }
 
 function hasDistinctObjectValues(local: VerifiedStandaloneAddition, incoming: VerifiedStandaloneAddition): boolean {
@@ -81,7 +81,7 @@ function allocateIdentity(sources: readonly StandaloneAdditionSource[], budget: 
 }
 
 /**
- * Isolated developer trial: exactly one distinct minimal-static addition in each branch,
+ * Isolated developer trial: exactly one distinct supported static addition in each branch,
  * with the same newly observed ID. Ordinary structural admission remains unchanged.
  */
 export function planStandaloneCollisionTrial(baseBytes: Uint8Array, localBytes: Uint8Array,
@@ -117,7 +117,7 @@ export function planStandaloneCollisionTrial(baseBytes: Uint8Array, localBytes: 
     status: strictPlan.status, screenedBytes: budget.screenedBytes,
     warnings: [
       'This developer trial retains the local ID and changes only the incoming record identity and its verified registry identity.',
-      'Only independently verified single minimal-static additions with different object values are admitted. General identity remapping, mixed edits and dependency rewriting remain unsupported.',
+      'Only independently verified single supported static additions with different object values are admitted. General identity remapping, mixed edits and dependency rewriting remain unsupported.',
       'Varint, padded-varint, fixed-width and decimal byte screening can refuse harmless coincidences and does not prove complete reference coverage.',
       'The resulting GIL must be validated against retained native evidence. This trial does not enable ordinary desktop structural exports.',
     ],
@@ -132,8 +132,8 @@ export function resolveStandaloneCollisionTrial(plan: StandaloneCollisionTrialPl
   if (!state) throw new TypeError('This collision trial plan is unavailable. Compare the original files again.');
   const output = resolveStandaloneAdditionTrial(state.strictPlan, resolutions);
   const source = locateStandaloneAdditionSource(parseGil(output));
-  const local = requireMinimalStaticAddition(source, state.originalIdentity);
-  const incoming = requireMinimalStaticAddition(source, state.incomingIdentity);
+  const local = requireStandaloneStaticRecord(source, state.originalIdentity);
+  const incoming = requireStandaloneStaticRecord(source, state.incomingIdentity);
   const budget: IdentityScreenBudget = { screenedBytes: state.screenedBytes };
   if (hasUnapprovedIdentityOccurrence(source.parsed.bytes, state.originalIdentity, identitySpans(source, local), budget)
     || hasUnapprovedIdentityOccurrence(source.parsed.bytes, state.incomingIdentity, identitySpans(source, incoming), budget)) {

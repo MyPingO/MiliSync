@@ -1,5 +1,5 @@
 import { parseGil, transformProperties, vectorsEqual } from './gil.ts';
-import { locateStandaloneAdditionSource, requireMinimalStaticAddition } from './standalone-addition-source.ts';
+import { locateStandaloneAdditionSource, requireStandaloneStaticRecord } from './standalone-addition-source.ts';
 import type { StandaloneAdditionSource, VerifiedStandaloneAddition } from './standalone-addition-source.ts';
 import { planStandaloneAdditionTrial, resolveStandaloneAdditionTrial, standaloneAdditionTrialLimits } from './standalone-addition-trial.ts';
 import type { StandaloneAdditionTrialPlan } from './standalone-addition-trial.ts';
@@ -68,7 +68,7 @@ function requireBranch(base: StandaloneAdditionSource, branch: StandaloneAdditio
   if (!bytesEqual(resolveStandaloneAdditionTrial(plan, resolutions), branch.parsed.bytes)) {
     throw new SceneFormatError('An independently verified batch branch does not reproduce its exact source bytes.');
   }
-  return plan.additions.map(addition => requireMinimalStaticAddition(branch, addition.entityId));
+  return plan.additions.map(addition => requireStandaloneStaticRecord(branch, addition.entityId));
 }
 
 function hasDistinctObjectValues(local: VerifiedStandaloneAddition, incoming: VerifiedStandaloneAddition): boolean {
@@ -150,7 +150,7 @@ export function planStandaloneBatchCollisionTrial(baseBytes: Uint8Array, localBy
     localAdditions: localAdditions.length, incomingAdditions: incomingAdditions.length, mappings: structuredClone(mappings),
     conflicts: structuredClone(strictPlan.conflicts), status: strictPlan.status, screenedBytes: budget.screenedBytes,
     warnings: [
-      'This trial retains all local identities and remaps only distinct colliding incoming minimal-static records and their memberships.',
+      'This trial retains all local identities and remaps only distinct colliding incoming supported static records and their memberships.',
       'Noncolliding additions remain exact. Existing objects, other components and registry group data must remain unchanged.',
       'Batched raw identity screening is conservative, not complete dependency coverage. All original strict addition limits still apply.',
       'Native validation of new multi-addition outputs is pending. The ordinary desktop merge rules are unchanged.',
@@ -167,7 +167,7 @@ export function resolveStandaloneBatchCollisionTrial(plan: StandaloneBatchCollis
   const output = resolveStandaloneAdditionTrial(state.strictPlan, resolutions);
   const source = locateStandaloneAdditionSource(parseGil(output));
   const requests: BatchIdentityRequest[] = state.mappings.flatMap(mapping => [mapping.originalIdentity, mapping.incomingIdentity].map(identity => ({
-    identity, spans: identitySpans(source, requireMinimalStaticAddition(source, identity)),
+    identity, spans: identitySpans(source, requireStandaloneStaticRecord(source, identity)),
   })));
   if (screenIdentityBatch(source.parsed.bytes, requests, { screenedBytes: state.screenedBytes }).size) {
     throw new SceneFormatError('The final batch collision union contains an unapproved identity occurrence.');

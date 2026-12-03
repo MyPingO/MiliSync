@@ -1,7 +1,7 @@
 import { maximumGilBytes, metadataRootFields, parseGil } from './gil.ts';
 import { planMerge, resolveMerge } from './merge.ts';
 import { containerMetadataEqual } from './decoration-merge.ts';
-import { locateStandaloneAdditionSource, requireMinimalStaticAddition } from './standalone-addition-source.ts';
+import { locateStandaloneAdditionSource, requireStandaloneStaticRecord } from './standalone-addition-source.ts';
 import type { StandaloneAdditionSource } from './standalone-addition-source.ts';
 import { screenIdentityBatch } from './standalone-batch-collision-identity.ts';
 import type { BatchIdentityRequest } from './standalone-batch-collision-identity.ts';
@@ -74,7 +74,7 @@ function requireIdentities(expected: readonly string[], actual: readonly string[
 
 function registryWithout(ancestor: StandaloneAdditionSource, removed: ReadonlySet<string>): Uint8Array {
   const removedFields = new Set<WireField>();
-  for (const identity of removed) removedFields.add(requireMinimalStaticAddition(ancestor, identity).membership.field);
+  for (const identity of removed) removedFields.add(requireStandaloneStaticRecord(ancestor, identity).membership.field);
   const groups = new Map<WireField, Uint8Array>();
   for (const group of ancestor.groups) {
     groups.set(group.field, replaceLengthDelimitedPayload(group.field,
@@ -99,7 +99,7 @@ function screenTargets(source: StandaloneAdditionSource, identities: readonly st
   const bytes = source.parsed.bytes;
   const requests: BatchIdentityRequest[] = identities.map(identity => {
     if (!source.entitiesByIdentity.has(identity)) return { identity, spans: [] };
-    const verified = requireMinimalStaticAddition(source, identity);
+    const verified = requireStandaloneStaticRecord(source, identity);
     const spans = [verified.identityField, verified.membership.identityField].map(field => {
       const start = field.value.byteOffset - bytes.byteOffset;
       const end = start + field.value.length;
@@ -211,7 +211,7 @@ export function planStandaloneDeletionTrial(baseBytes: Uint8Array, localBytes: U
       change.entityId !== undefined && !deletionIdentities.has(change.entityId))), conflicts: structuredClone(conflicts),
     status: conflicts.length ? 'conflicts' : 'ready', screenedBytes: budget.screenedBytes,
     warnings: [
-      'Only minimal-static standalone objects with verified registry memberships may be removed.',
+      'Only supported static standalone objects with verified registry memberships may be removed.',
       'Delete/modify requires a complete object choice: original record, local record or deletion, incoming record or deletion.',
       'Both branches must reconstruct exactly; retained objects and group fields stay in ancestor order.',
       'Conservative reference screening is not complete dependency closure. Additions, components and decoration edits remain unsupported.',

@@ -1,4 +1,5 @@
 import type { ParsedGil } from './gil.ts';
+import { observedExpandedStaticProfile } from './expanded-static-profile.ts';
 import { bytesEqual, encodeUnsignedField, parseWireMessage, readFloat32Value, readUnsignedValue } from './vendor/binary/wire.ts';
 import type { WireField } from './vendor/binary/wire.ts';
 import { uniqueField } from './vendor/scene/fields.ts';
@@ -40,10 +41,13 @@ export interface StandaloneAdditionSource {
   entitiesByIdentity: ReadonlyMap<string, LocatedObject>;
 }
 
+export type StandaloneStaticProfile = 'minimal-static' | 'expanded-static';
+
 export interface VerifiedStandaloneAddition {
   entityId: string;
   assetId: string;
-  profile: 'minimal-static';
+  profile: StandaloneStaticProfile;
+  templateKey: string;
   entity: LocatedObject;
   identityField: WireField;
   membership: StandaloneRegistryMembership;
@@ -132,11 +136,27 @@ export function locateStandaloneAdditionSource(parsed: ParsedGil): StandaloneAdd
  * Validates a shape and its membership, not an independent write authorization.
  * The trial must bind its model to a validated ancestor template and verify the full source delta.
  */
-export function requireMinimalStaticAddition(source: StandaloneAdditionSource, entityId: string): VerifiedStandaloneAddition {
+function requireStaticRecord(source: StandaloneAdditionSource, entityId: string, allowExpanded: boolean): VerifiedStandaloneAddition {
   const entity = source.entitiesByIdentity.get(entityId);
-  if (!entity) throw new SceneFormatError('The standalone addition is absent from the source entity collection.');
-  const fields = entity.fields;
-  requireOnlyFields(fields, [1, 2, 5, 6, 8], 'Minimal static entity');
+  if (!entity) throw new SceneFormatError('The standalone record is absent from the source entity collection.');
+  requireOnlyFields(entity.fields, [1, 2, 5, 6, 8], 'Standalone static entity');
+  let fields = entity.fields;
+  let profile: StandaloneStaticProfile = 'minimal-static';
+  let expandedFingerprint: string | null = null;
+  if (allowExpanded && fields.length > 5) {
+    const records = fields.map(field => {
+      const key = field.fieldNumber === 5 || field.fieldNumber === 6
+        ? field.fieldNumber + ':' + readUnsignedValue(requiredField(parseWireMessage(field.value), 1, 0, 'Expanded static component type')).toString()
+        : field.fieldNumber.toString();
+      return { key, encoded: field.encoded, field };
+    });
+    const assetId = entity.object.assetId;
+    expandedFingerprint = assetId === null ? null : observedExpandedStaticProfile(assetId, records);
+    if (!expandedFingerprint) throw new SceneFormatError('The complete expanded static component profile is not observed.');
+    profile = 'expanded-static';
+    // Validate the existing primary fields without altering the actual entity or its bytes.
+    fields = records.filter(record => ['1', '2', '5:1', '6:1', '8'].includes(record.key)).map(record => record.field);
+  }
   const identityField = requiredField(fields, 1, 0, 'Minimal static entity identity');
   const identity = readUnsignedValue(identityField);
   if (!isNativeObjectIdentity(identity) || identity.toString() !== entityId) {
@@ -186,5 +206,17 @@ export function requireMinimalStaticAddition(source: StandaloneAdditionSource, e
   requireScalar(membership.fields, 1, 200n, 'Minimal static registry membership kind');
   requireScalar(membership.fields, 2, identity, 'Minimal static registry membership identity');
   requireCanonicalIdentity(membership.identityField, 'Minimal static registry membership');
-  return { entityId, assetId: modelIdentity.toString(), profile: 'minimal-static', entity, identityField, membership };
+  const assetId = modelIdentity.toString();
+  const templateKey = expandedFingerprint === null ? 'minimal-static:' + assetId : 'expanded-static:' + expandedFingerprint;
+  return { entityId, assetId, profile, templateKey, entity, identityField, membership };
+}
+
+/** Retains the original strict minimal-only admission for existing evidence callers. */
+export function requireMinimalStaticAddition(source: StandaloneAdditionSource, entityId: string): VerifiedStandaloneAddition {
+  return requireStaticRecord(source, entityId, false);
+}
+
+/** Developer candidate: exact observed full profiles in addition to the minimal record. */
+export function requireStandaloneStaticRecord(source: StandaloneAdditionSource, entityId: string): VerifiedStandaloneAddition {
+  return requireStaticRecord(source, entityId, true);
 }

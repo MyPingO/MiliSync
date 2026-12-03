@@ -1,7 +1,7 @@
 import { parseGil, maximumGilBytes } from './gil.ts';
 import { planMerge, resolveMerge } from './merge.ts';
 import { containerMetadataEqual } from './decoration-merge.ts';
-import { locateStandaloneAdditionSource, requireMinimalStaticAddition } from './standalone-addition-source.ts';
+import { locateStandaloneAdditionSource, requireStandaloneStaticRecord } from './standalone-addition-source.ts';
 import type { StandaloneAdditionSource } from './standalone-addition-source.ts';
 import { planStandaloneAdditionTrial, resolveStandaloneAdditionTrial, standaloneAdditionTrialLimits } from './standalone-addition-trial.ts';
 import type { StandaloneAdditionTrialPlan } from './standalone-addition-trial.ts';
@@ -144,7 +144,7 @@ function requireIdentityScreen(source: StandaloneAdditionSource, identities: rea
   const bytes = source.parsed.bytes;
   const requests: BatchIdentityRequest[] = identities.map(identity => {
     if (!source.entitiesByIdentity.has(identity)) return { identity, spans: [] };
-    const addition = requireMinimalStaticAddition(source, identity);
+    const addition = requireStandaloneStaticRecord(source, identity);
     const spans = [addition.identityField, addition.membership.identityField].map(field => {
       const start = field.value.byteOffset - bytes.byteOffset;
       const end = start + field.value.length;
