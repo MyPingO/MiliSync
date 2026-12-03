@@ -84,7 +84,7 @@ test('every whole-vector and envelope selection retains both additions', () => {
   }
   assert.throws(() => resolveMixedStandaloneTrial(plan, { [vectorConflict]: 'local', 'save-envelope': 'base', extra: 'base' }));
   assert.throws(() => resolveMixedStandaloneTrial(plan, { [vectorConflict]: 'both' as MergeSource, 'save-envelope': 'base' }));
-  const getter = Object.defineProperty({ 'save-envelope': 'base' }, vectorConflict, { get: () => 'local' });
+  const getter = Object.defineProperty({ 'save-envelope': 'base' as const }, vectorConflict, { get: () => 'local' });
   assert.throws(() => resolveMixedStandaloneTrial(plan, getter));
 });
 
