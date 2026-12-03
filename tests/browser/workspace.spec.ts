@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import type { Page, Locator } from '@playwright/test';
 import { readFile, mkdir } from 'node:fs/promises';
 import { syntheticGil } from '../fixtures/gil-fixtures.ts';
+import { standaloneFixtureIdentities, syntheticStandaloneSave } from '../fixtures/standalone-addition-fixtures.ts';
 import { inspectGil } from '../../src/core/index.ts';
 import { readChangePackage, writeChangePackage } from '../../src/core/change-package.ts';
 
@@ -169,4 +170,34 @@ test('a missing starting version or damaged sharing file leaves project history 
   await expect(page.getByRole('alert')).toContainText(/hash|integrity/i);
   await expect(page.getByRole('button', { name: /Export copy of/ })).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Workshop', exact: true })).toBeVisible();
+});
+
+test('standalone additions use the same review, export and compact layout workflow', async ({ page }) => {
+  const ancestor = syntheticStandaloneSave();
+  const localObject = { identity: standaloneFixtureIdentities.local, name: 'New scenery', position: { x: 7 } };
+  const incomingObject = { identity: standaloneFixtureIdentities.incoming, name: 'New scenery', position: { z: 12 } };
+  const local = syntheticStandaloneSave({ entities: [{}, localObject] });
+  const incoming = syntheticStandaloneSave({ entities: [{}, incomingObject] });
+  const expected = syntheticStandaloneSave({ entities: [{}, localObject, incomingObject] });
+  await page.goto('/');
+  await chooseSave(page, page.getByRole('button', { name: 'Open a GIL save' }), 'Scenery.gil', ancestor);
+  await expect(page.getByRole('heading', { name: 'Scenery', exact: true })).toBeVisible();
+  await page.getByLabel('Create a checkpoint').fill('My new scenery');
+  await chooseSave(page, page.getByRole('button', { name: 'Save', exact: true }), 'Scenery.gil', local);
+  await chooseSave(page, page.getByRole('button', { name: 'Import teammate copy' }), 'Teammate.gil', incoming);
+  await expect(page.getByRole('heading', { name: 'Two copies. One next version.' })).toBeVisible();
+  await page.getByLabel('Both copies started from the selected shared version.').check();
+  await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
+  await expect(page.getByText('2 new objects', { exact: true })).toBeVisible();
+  await expect(page.getByText('New scenery · added', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('ID ' + localObject.identity, { exact: false })).toBeVisible();
+  await expect(page.getByText('ID ' + incomingObject.identity, { exact: false })).toBeVisible();
+  const exportButton = page.getByRole('button', { name: 'Export merged GIL', exact: true });
+  await expect(exportButton).toBeEnabled();
+  await page.setViewportSize({ width: 900, height: 650 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const downloadPromise = page.waitForEvent('download');
+  await exportButton.click();
+  const download = await downloadPromise;
+  expect(new Uint8Array(await readFile((await download.path())!))).toEqual(expected);
 });

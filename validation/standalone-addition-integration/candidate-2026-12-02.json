@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-02",
+  "baseCommit": "56676048a187b7fd5eb686c31b7bcce4fe99a030",
+  "integrationSourceCommit": "763d3c2d034d26123ac81014ba851541b77661e4",
+  "status": "candidate-awaiting-full-validation",
+  "nativeEvidence": {
+    "rechecked": true,
+    "originalSha256": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a",
+    "returnedSha256": "040c4a072aa245715efdbd9c55de6c4ddbd4e341d50eb3beea4b32ce6813fd60",
+    "byteLength": 27982,
+    "rootOccurrences": 45,
+    "unchangedRootOccurrences": 44,
+    "changedRoots": [
+      40
+    ],
+    "changedBytes": 3,
+    "originalNativeReceipt": "validation/native-editor/standalone-addition-reexport.json",
+    "newNativeImport": false
+  },
+  "adapterCheck": {
+    "passed": 13,
+    "sourceGitBlobSha": "36edf1428d481e76182d23e26dcb98edf5dc77c4",
+    "method": "Exact candidate adapter loaded from GitHub, type syntax mechanically erased, existing writer and parsed input objects mocked. Dispatch, private plan, refusal and envelope forwarding checks only.",
+    "actualGilWriterExecuted": false,
+    "checks": [
+      "No new identities bypass strict trial",
+      "Admitted additions not represented as transforms",
+      "Both branch review entries identify objects",
+      "Strict resolver delegation",
+      "Public summary mutation isolated",
+      "Cloned plan has no admission",
+      "Strict blockers retained",
+      "Incomplete plan refused",
+      "Malformed registry refusal visible",
+      "Unexpected errors propagated",
+      "Envelope conflict visible",
+      "Missing choice refused by mock resolver",
+      "Explicit choice forwarded"
+    ]
+  },
+  "adapterTypecheck": {
+    "passed": true,
+    "typescript": "5.8.3",
+    "scope": "Adapter only, using locally reconstructed declaration contracts for existing dependencies, not actual locked repository typecheck",
+    "gitBlobSha": "36edf1428d481e76182d23e26dcb98edf5dc77c4"
+  },
+  "preparedNotExecuted": [
+    "Five synthetic ordinary integration tests",
+    "Optional exact private native-pair replay test",
+    "Review component test",
+    "Browser addition/export scenario",
+    "Updated standalone fixture harness and adversarial tests",
+    "Complete existing test suite"
+  ],
+  "blockers": [
+    "Local checkout failed: GitHub hostname did not resolve in build container.",
+    "Locked dependencies unavailable in local checkout.",
+    "Full repository typecheck, production build, core/storage regression, browser and Windows validation not run."
+  ],
+  "unchanged": {
+    "develop": true,
+    "main": true,
+    "installer": true,
+    "strictTrialWriter": true,
+    "storage": true,
+    "updater": true
+  },
+  "fullSuiteRun": false,
+  "actualOrdinaryGilMergeExecuted": false,
+  "productionBuildRun": false,
+  "releaseCreated": false,
+  "privateGameBytesInPublicRepo": false
+}

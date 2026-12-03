@@ -250,6 +250,9 @@ test('public blocker removal cannot authorize collisions or cross the normal mer
   const trial = planStandaloneAdditionTrial(base, local, base);
   assert.throws(() => resolveMerge(trial as unknown as Parameters<typeof resolveMerge>[0], {}));
   assert.throws(() => resolveStandaloneAdditionTrial(normal as unknown as Parameters<typeof resolveStandaloneAdditionTrial>[0], {}));
+  const admittedNormal = planMerge(base, local, base);
+  assert.equal(admittedNormal.status, 'ready');
+  assert.throws(() => resolveStandaloneAdditionTrial(admittedNormal as unknown as Parameters<typeof resolveStandaloneAdditionTrial>[0], {}));
 });
 
 test('the addition cap applies to the combined branches before accepting a partial export', () => {

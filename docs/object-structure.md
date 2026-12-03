@@ -46,7 +46,7 @@ Deletion needs an equally explicit policy for dependents, parent membership, reg
 
 ## Next write milestone
 
-A separate [standalone-addition trial](standalone-addition-trial.md) now implements the first narrow writer: disjoint minimal-static copies whose model already has an eligible ancestor template, with exact existing-group registry handling. It copies raw branch records without allocating or remapping IDs. The planner described on this page remains read-only, and ordinary merges still block all structural additions. The new combined output needs its own native acceptance evidence before integration.
+A separate [standalone-addition trial](standalone-addition-trial.md) now implements the first narrow writer: disjoint minimal-static copies whose model already has an eligible ancestor template, with exact existing-group registry handling. It copies raw branch records without allocating or remapping IDs. The planner described on this page remains read-only. The specific native gate passed. An isolated [ordinary integration candidate](standalone-addition-integration.md) now delegates only the complete strict addition profile; `develop` continues to block structural exports until candidate validation is complete.
 
 Add/add collision resolution and deletion can follow only when the references affected by each operation are accounted for. Broader prefabs, gameplay components, decorations and model introduction require their own operation profiles.
 

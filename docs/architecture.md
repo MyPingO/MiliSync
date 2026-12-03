@@ -67,3 +67,9 @@ Package checks do not widen merge support. A valid package may still contain edi
 The eventual cloud transport should exchange immutable snapshots and explicit ancestry, with a server-checked project head. Uploading a blob and moving that head must be separate operations so competing uploads cannot overwrite history. Authentication, invite permissions, resumable transfers, and storage limits belong to that phase.
 
 Cloud transport does not expand GIL merge correctness. Additions, deletion, identity remapping, and dependencies require their own native evidence and tests before being enabled. Native in-editor reload behavior remains unverified. The desktop application should continue to export reviewed new files until a supported reload workflow is demonstrated.
+
+## Standalone-addition ordinary workflow candidate
+
+The candidate's `standalone-addition-integration.ts` detects newly observed entity identities in the already parsed sources. Only then does it invoke the full standalone trial on owned snapshot bytes. A successful complete trial is represented by an ordinary merge plan with explicit addition entries, branch review labels and the same metadata conflict choice. The adapter retains the actual trial plan in a private WeakMap. Resolution delegates directly to the strict writer, including its final output verification. A failed trial retains its blockers and falls back to the normal unsupported-change review; it never filters diagnostics to allow partial writes. The ordinary transform-only path does not invoke the trial or parse its registry.
+
+This first candidate deliberately does not combine additions with edits to existing objects/decorations. The extra parse for attempted addition merges remains a performance consideration. See [candidate status](standalone-addition-integration.md).

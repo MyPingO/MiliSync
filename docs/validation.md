@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Standalone-addition ordinary workflow candidate — December 2, 2026
+
+Candidate source and regression cases are prepared. Thirteen isolated adapter checks with mocked trial dependencies passed, and the exact adapter passed a local TypeScript 5.8.3 check against reconstructed declaration contracts. The previous native input and return were independently rechecked and still match their recorded hashes and three-byte root-40 delta. These are not full repository tests or execution of the ordinary GIL writer. The local checkout and locked dependency installation were unavailable. Full core, storage, typecheck, frontend build and browser/Windows validation are pending; do not promote this candidate to develop until the applicable checks pass. See the [scope and resume instructions](standalone-addition-integration.md) and [candidate receipt](../validation/standalone-addition-integration/candidate-2026-12-02.json).
+
 ## Standalone addition native acceptance — December 2, 2026
 
 The owner returned the exact standalone trial after native import, and screenshots show both new static models and matching inspector transforms. Independent binary comparison passed: 41/41 entity records, the complete registry with 31 known memberships, and 44/45 root occurrences remain identical. Only three bytes in root 40 changed; header, footer and 27,982-byte length are unchanged. The returned file is retained in the verified private archive. See the [native receipt](../validation/native-editor/standalone-addition-reexport.json) and [trial guide](standalone-addition-trial.md#native-return--december-2-2026). The native acceptance gate for this particular constructed trial is closed. Editor version and exhaustive scene review remain unverified. No ordinary merge-admission code changed and no new full test suite, browser, Windows or installer run was performed at this evidence checkpoint. The preceding test results remain historical results.
