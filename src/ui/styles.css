@@ -404,3 +404,36 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .remove-project-button { color: #d5b1a8; }
 .remove-project-dialog .share-intro strong { overflow-wrap: anywhere; }
 .remove-project-dialog .source-file-path { margin-bottom: 12px; }
+.update-sidebar-button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  padding: 8px 0 2px;
+  background: transparent;
+  color: #9bb9c5;
+  font-size: 11px;
+  text-align: left;
+}
+.update-sidebar-button:hover { color: var(--accent); }
+.update-sidebar-button span { color: var(--accent); }
+.update-release { min-width: 0; }
+.update-release h3 { font-size: 14px; margin-bottom: 12px; }
+.update-release-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 12px;
+  margin: 0 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #b3c9d4;
+}
+.update-progress { display: grid; gap: 8px; margin-top: 18px; color: #a9c8ce; font-size: 12px; }
+.update-progress progress { width: 100%; height: 10px; accent-color: var(--accent); }

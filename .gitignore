@@ -12,3 +12,7 @@ playwright-report/
 .env.*
 !.env.example
 local-evidence/
+
+release-output/
+*.key
+!src-tauri/updater-public.key

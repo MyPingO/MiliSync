@@ -1,6 +1,6 @@
 {
   "name": "milisync",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -20,7 +20,8 @@
     "test:storage": "cargo test --manifest-path crates/milisync-store/Cargo.toml",
     "check": "npm test && npm run build",
     "test:browser": "npm run build && playwright test",
-    "test:release": "node --test scripts/release-readiness.test.mjs"
+    "test:release": "node --test scripts/release-readiness.test.mjs",
+    "test:updates": "node --test scripts/update-manifest.test.mjs scripts/release-source.test.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",

@@ -27,7 +27,7 @@ test('remove is reversible and retains every saved version in the preview worksp
   await confirmation.getByRole('button', { name: 'Remove project', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Archive Trial', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Open a GIL save' })).toBeVisible();
-  await page.getByText('Archived projects', { exact: false }).filter({ has: page.locator('span') }).first().click();
+  await page.locator('.archived-projects > summary').click();
   await page.getByRole('button', { name: 'Restore Archive Trial' }).click();
   await expect(page.getByRole('heading', { name: 'Archive Trial', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: /History/ }).click();

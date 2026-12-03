@@ -6,6 +6,8 @@ use std::thread;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
 
+mod updates;
+
 type SharedStore = Arc<Mutex<Store>>;
 
 #[tauri::command]
@@ -262,6 +264,11 @@ pub fn run() {
     let watcher_stopping = stopping.clone();
     let application = tauri::Builder::default()
         .setup(move |app| {
+            app.manage(updates::UpdateSession::default());
+            if updates::enabled() {
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
+            }
             let storage_path = app.path().app_data_dir()?.join("workspace");
             let store = Arc::new(Mutex::new(Store::open(storage_path)?));
             app.manage(store.clone());
@@ -308,6 +315,8 @@ pub fn run() {
             set_monitoring,
             archive_project,
             restore_project,
+            updates::check_for_updates,
+            updates::install_update,
         ])
         .build(tauri::generate_context!());
     let application = match application {

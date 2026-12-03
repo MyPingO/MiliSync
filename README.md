@@ -98,3 +98,9 @@ The separate [standalone-addition developer trial](docs/standalone-addition-tria
 ## Source and licensing
 
 The file-format core reuses the owner's existing Miliastra Scene Editor modules. Exact upstream paths, commit and content hashes are recorded under `src/core/vendor/provenance.json`. No public licence has been granted by this repository; `UNLICENSED` is intentional. This is an independent tool and is not an official HoYoverse product.
+
+## 0.3 combined desktop candidate
+
+This feature branch combines the independently native-validated unified structural merger, installed 0.2 desktop smoke evidence, reversible project archiving, float32-safe display formatting and the previously isolated signed updater source. The existing official updater version and its committed dependency lock are retained; the npm dependency sets are unchanged. The 0.2 installer cannot update itself, so the first signed 0.3 install must be manual. Later in-place updates require a persistent owner-controlled signing identity and successful Windows upgrade validation.
+
+No private signing key, passphrase, pinned release public key, signed installer, or published release is included. The new archive/storage/browser changes and combined updater build have not yet run in the full Windows validation environment. Keep the previous validated candidate available. The original merge algorithm and approved native byte outputs are unchanged by these usability and updater changes.

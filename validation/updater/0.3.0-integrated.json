@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-02T07:34:37Z",
+  "sourceCommit": "a2bb5897bcca950711f9fe8cc52ebe5d1a8c9fef",
+  "sourceTree": "2420246894d87aae2deae57b7729406615f2031b",
+  "sourceBranch": "feature/signed-updater",
+  "applicationVersion": "0.3.0",
+  "updaterPluginVersion": "2.14.1",
+  "status": "integrated-candidate-validation-incomplete",
+  "integration": {
+    "updaterParent": "559ad496e2dbbee469a01f849fa909f9f021f1ef",
+    "developParent": "debf0d4f692de97d4d43b59233ad52bbe36981ad",
+    "mergeConflicts": 0
+  },
+  "environment": {
+    "operatingSystem": "Debian 13 Linux",
+    "rust": "1.100.1",
+    "node": "24.22.3"
+  },
+  "checks": {
+    "mergePackageAndResourceIndexTests": {
+      "status": "passed",
+      "total": 61,
+      "passed": 60,
+      "skipped": 1,
+      "retainedNativeFixtures": "passed",
+      "skipReason": "The optional official-editor re-export pair was not configured."
+    },
+    "updateManifestAndReleaseSourceTests": {
+      "status": "passed",
+      "passed": 7
+    },
+    "releaseSignatureTests": {
+      "status": "passed",
+      "passed": 9,
+      "fixtures": "Authenticated public upstream fixtures; no release signing operation."
+    },
+    "typescript": {
+      "status": "passed"
+    },
+    "frontendProductionBuild": {
+      "status": "passed"
+    },
+    "nativeCheck": {
+      "status": "passed",
+      "command": "cargo check --locked --manifest-path src-tauri/Cargo.toml",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "nativeUnitTests": {
+      "status": "passed",
+      "command": "cargo test --locked --manifest-path src-tauri/Cargo.toml --lib",
+      "passed": 1,
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "storageTests": {
+      "status": "retained-prior-pass",
+      "passed": 33,
+      "rerunForIntegration": false,
+      "unchangedTree": "21db73fe0d94fcc2a3f82e102d6923109e8dae0b",
+      "reason": "The storage crate tree is identical in both merge parents and the integration."
+    },
+    "rustFormatting": {
+      "status": "passed",
+      "crates": [
+        "desktop",
+        "release-verifier"
+      ]
+    },
+    "releaseSourcePreflight": {
+      "status": "passed",
+      "checkedSourceTree": "2420246894d87aae2deae57b7729406615f2031b",
+      "cleanCommittedSource": true
+    },
+    "whitespace": {
+      "status": "passed"
+    },
+    "desktopUpdaterBrowserTests": {
+      "status": "blocked",
+      "assertionsExecuted": false,
+      "testsAdded": 4,
+      "reason": "Earlier Chromium execution aborted before loading the application because socket creation was denied; no retry during integration."
+    },
+    "desktopVisualInspection": {
+      "status": "not-run",
+      "reason": "The available browser surfaces could not inspect the local application; no browser-policy workaround was attempted."
+    },
+    "windowsCompilationAndPackaging": {
+      "status": "not-run",
+      "reason": "Required Windows toolchain was unavailable in the earlier attempt; no retry during integration."
+    },
+    "windowsReleaseScript": {
+      "status": "not-run",
+      "reason": "Requires a configured release machine and owner-controlled signing identity."
+    },
+    "windowsInstallAndUpgrade": {
+      "status": "not-run"
+    }
+  },
+  "release": {
+    "signingIdentityProvisioned": false,
+    "privateKeyGeneratedOrRead": false,
+    "signedInstallerProduced": false,
+    "releasePublished": false,
+    "eligibleForDevelopMerge": false,
+    "remainingGates": [
+      "Run desktop browser assertions and inspect wide and compact layouts.",
+      "Compile and package the integrated candidate for Windows.",
+      "Provision the owner-controlled signing identity and pin its public key.",
+      "Complete Windows installation and a same-key upgrade with project history preserved."
+    ]
+  },
+  "validationProvenance": "The exact integration source tree was validated locally. Publication recreated commit metadata while preserving both ordered merge parents and the validated tree. This receipt and its documentation link were added afterward without changing application source."
+}

@@ -5,6 +5,8 @@ import { errorMessage, formatBytes, formatTimestamp } from './format';
 import { MergeView } from './MergeView';
 import { ShareDialog } from './ShareDialog';
 import { RemoveProjectDialog } from './RemoveProjectDialog';
+import { UpdateControl } from './UpdateControl';
+import { version as applicationVersion } from '../../package.json';
 import './styles.css';
 
 type Tab = 'overview' | 'merge' | 'history';
@@ -211,7 +213,8 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
       <div className="sidebar-bottom">
         <div className="local-label"><span className="status-dot" />{bridge.mode === 'preview' ? 'Temporary preview' : 'Local workspace'}</div>
         <p title={workspace.storagePath}>{bridge.mode === 'preview' ? 'Not saved after reload.' : 'Stored on this computer.'}</p>
-        <span className="build-label">Desktop preview · 0.2</span>
+        <span className="build-label">MiliSync · {applicationVersion}</span>
+        {bridge.mode === 'desktop' && <UpdateControl disabled={Boolean(busy) || loading || shareDialogOpen || removeDialogOpen} />}
       </div>
     </aside>
 
