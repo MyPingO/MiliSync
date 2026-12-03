@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "implementationCommit": "9ed2dde6700be762ba01df27d2118d8c41487670",
+  "scope": "Native import/re-export of the constructed mixed standalone trial: 32 additions, 12 remapped IDs and five existing-vector changes across three objects, one position conflict resolved to incoming.",
+  "nativeImport": "passed",
+  "nativeEditorVersion": null,
+  "visualEvidence": {
+    "pillarDisplayedScaleMatches": true,
+    "relocatedFloorAndCrateVisible": true,
+    "wholeSceneExhaustiveReview": false
+  },
+  "sources": {
+    "merged": {
+      "byteLength": 31477,
+      "sha256": "9a39870f391c686130738a46f6d023ba2d733a60c75b0fbc83fe630cfd550dae"
+    },
+    "nativeReturn": {
+      "byteLength": 31477,
+      "sha256": "04c52adad3b7e37c64a6a22ef3fbf92be365e033fe95c4884e4a62bcbb26aa0d"
+    }
+  },
+  "binaryComparison": {
+    "method": "Python standard-library wire decoding and exact comparison of mounted original and returned GIL; independently verify expected models, names, IDs, transforms and memberships against the accepted batch.",
+    "entityRecords": 71,
+    "registryMemberships": 61,
+    "addedObjectsVerified": 32,
+    "remappedIdentitiesVerified": 12,
+    "modifiedExistingObjectsVerified": 3,
+    "existingVectorChangesVerified": 5,
+    "allNineVectorsOfEditedExistingObjectsMatch": true,
+    "entityCollectionByteIdentical": true,
+    "registryByteIdentical": true,
+    "rootOccurrences": 45,
+    "unchangedRootOccurrences": 44,
+    "changedRoots": [
+      40
+    ],
+    "changedBytes": 3,
+    "headerExact": true,
+    "footerExact": true
+  },
+  "privateArchive": {
+    "commit": "4566bdd99bca43284604f3fbde0b35ddea2ebc0c",
+    "url": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/4566bdd99bca43284604f3fbde0b35ddea2ebc0c/generated/milisync/mixed-standalone-2026-12-03/native-return",
+    "returnedGitBlobSha": "5ede3255c85af545aa30d1c06314f44832d130db",
+    "exactReadbackVerified": true,
+    "screenshotArchived": false
+  },
+  "limits": {
+    "constructedBranches": true,
+    "authenticIndependentNativeEditingHistory": false,
+    "completeDependencyClosure": false,
+    "ordinaryMergeAdmissionChanged": false,
+    "newFullSuiteRun": false,
+    "newInstaller": false
+  }
+}

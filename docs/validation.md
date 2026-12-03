@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Mixed standalone native acceptance — December 3, 2026
+
+The owner returned the exact 31,477-byte mixed trial after native import, with a screenshot of the expected pillar scale and relocated scenery. Independent binary verification passed for all 32 new objects, twelve remapped identities, and all nine complete transform vectors on the three edited ancestor objects. The complete 71-record entity collection, 61-member registry and 44 of 45 roots remained byte-identical; only three bytes in root 40 changed. Header and footer remained exact. The [receipt](../validation/native-editor/mixed-standalone-reexport.json) and private native-return archive pin the exact evidence. No duplicate native test is required. This is a specific constructed native-derived case; genuine independent editing history, complete dependency closure, ordinary integration and the locked build/platform checks remain unverified. No new full-suite run or installer is claimed.
+
 ## Mixed standalone developer candidate — December 3, 2026
 
 Eight focused mixed-merge checks passed using isolated execution of the pinned source after custom type erasure; seven actual repository test callbacks plus the maximum-batch case. A constructed native-derived batch with 32 additions, twelve remappings, five changed existing vectors and one vector conflict matched independent Python output hashes for every choice. New native acceptance remains pending. See the [scope](mixed-standalone-trial.md) and [receipt](../validation/mixed-standalone/2026-12-03.json). Full locked-suite, typecheck, build and platform checks remain outstanding. No ordinary merge or installed application changes are claimed.
