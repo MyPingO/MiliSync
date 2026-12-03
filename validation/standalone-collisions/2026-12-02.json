@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-02",
+  "branch": "feature/standalone-collision-trial",
+  "baseDevelopCommit": "56676048a187b7fd5eb686c31b7bcce4fe99a030",
+  "candidateSourceCommit": "ab80d7610fb60ddc6c59798718c8bd2e3c648f60",
+  "scope": "Isolated developer trial for exactly one distinct minimal-static addition per branch, with the same newly introduced placed-object ID. Preserve the local ID, allocate a fresh incoming ID, rewrite exactly its two verified canonical value spans, and delegate the entire union to the unchanged strict addition trial.",
+  "identityHelper": {
+    "testsPassed": 8,
+    "testsFailed": 0,
+    "nodeVersion": "22.16.0",
+    "typescript": "5.8.3",
+    "typecheck": "passed for helper and helper test using available Node declarations",
+    "sourceBlob": "dfe5c553b94bd5b23b0936e15bc1baca962f2cd2",
+    "testBlob": "5a65f47bbd6e95dd6a85e994107525c08a4c13c0",
+    "nativeDerivedTestConfigured": true
+  },
+  "focusedWriterReplay": {
+    "passed": 33,
+    "failed": 0,
+    "method": "Pinned repository TypeScript source executed in isolated V8 after custom syntactic type erasure, with UTF-8 and plain-data clone compatibility helpers. Actual collision and strict addition writers, GIL parser, source validators, registry and field readers executed. No mocked writer or schema functions.",
+    "notStandardNodeSuite": true,
+    "fullSourceEquivalenceOfCustomTypeErasureProven": false,
+    "sourceBlobs": [
+      {
+        "path": "src/core/standalone-collision-trial.ts",
+        "sha": "d8b00d06ce5735844d270e3356a25d936a97db12"
+      },
+      {
+        "path": "src/core/gil.ts",
+        "sha": "b263869978edffedf5699d85c24796a7f4872f12"
+      },
+      {
+        "path": "src/core/vendor/binary/container.ts",
+        "sha": "f71d47b821f2ec2ec876f200337c800dc20f9c4c"
+      },
+      {
+        "path": "src/core/vendor/binary/wire.ts",
+        "sha": "b043731cba618a06c882f6f4fb1053c816b45d29"
+      },
+      {
+        "path": "src/core/vendor/binary/fingerprint.ts",
+        "sha": "720a8f8d05be3b2d94b317f18c30c7ed7bf3a891"
+      },
+      {
+        "path": "src/core/vendor/scene/fields.ts",
+        "sha": "a836c39f3758dddd2d47e7376b895e85acd24db2"
+      },
+      {
+        "path": "src/core/vendor/scene/types.ts",
+        "sha": "72bcaaf75d8fd80af231926eaccf507f259f6c68"
+      },
+      {
+        "path": "src/core/vendor/scene/transforms.ts",
+        "sha": "592f0951245e0a617112aceab3e91cec04663c67"
+      },
+      {
+        "path": "src/core/standalone-addition-source.ts",
+        "sha": "dda5049efb77afc4267499fdda43c19450e60169"
+      },
+      {
+        "path": "src/core/vendor/scene/identifiers.ts",
+        "sha": "ba6b64d01620f489ef3a2b74b541b07cde08567a"
+      },
+      {
+        "path": "src/core/standalone-addition-trial.ts",
+        "sha": "6bd605449005e640a91112a9f903a7edc787d617"
+      },
+      {
+        "path": "src/core/decoration-merge.ts",
+        "sha": "ef5c43100705c0bf4e377b424b3fd43e6345560d"
+      },
+      {
+        "path": "src/core/standalone-collision-identity.ts",
+        "sha": "dfe5c553b94bd5b23b0936e15bc1baca962f2cd2"
+      },
+      {
+        "path": "tests/fixtures/standalone-addition-fixtures.ts",
+        "sha": "73a07e9e2b7eb7010f1c8d713a76568e58a5da79"
+      },
+      {
+        "path": "tests/fixtures/gil-fixtures.ts",
+        "sha": "4180ca82b427068f647300cd7ceaa42c3b5ad138"
+      }
+    ],
+    "checks": [
+      "Strict disjoint writer refuses collision",
+      "Collision allocates deterministic fresh incoming ID",
+      "Exact synthetic two-object union",
+      "All synthetic sources unchanged",
+      "Refuses matching addition",
+      "Refuses no addition",
+      "Refuses disjoint addition",
+      "Refuses existing edit",
+      "Refuses extra component",
+      "Refuses multiple additions",
+      "Refuses opaque old-ID big-endian reference",
+      "Refuses opaque old-ID little-endian reference",
+      "Skips occupied allocation candidate",
+      "Occupied candidate guard preserves opaque bytes",
+      "Explicit metadata conflict retained",
+      "Refuses unresolved metadata",
+      "Exact collision union for base envelope",
+      "Exact collision union for local envelope",
+      "Exact collision union for incoming envelope",
+      "Refuses unrecognized choice",
+      "Plan and input mutation cannot alter private resolution",
+      "Repeated output is independent",
+      "Refuses copied public plan",
+      "Pinned native ancestor hash",
+      "Pinned native local hash",
+      "Pinned native incoming hash",
+      "Pinned native accepted union hash",
+      "Pinned native return hash",
+      "Constructed collision matches independent native-derived fixture",
+      "Real collision planner selects expected replacement identity",
+      "Real collision trial reproduces exact native-accepted union",
+      "All 41 entity records match native return",
+      "Complete registry matches native return"
+    ]
+  },
+  "nativeReplay": {
+    "privateArchiveCommit": "31a22a6a2973280a83ea6c13328d0cc6ee15f50f",
+    "baseSha256": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+    "localSha256": "2163c0c866611d1117678cd960f1d1e5a444c22bbd403851aac3401be23a3cd9",
+    "originalIncomingSha256": "8b2b82e04e517e97e470344b3c59aa81ccf51322f61e02bd6347a5808646d5a0",
+    "constructedCollisionSha256": "21adbded1834fa964376c96c4b7603bb06609badfbb25f2c8ee2c21525af965a",
+    "rewrittenIncomingMatchesArchivedIncoming": true,
+    "outputSha256": "be18e4e03ce2b0dfcae855a644234580ebc566cca381d5eb0d3b3db8b0a4e51a",
+    "nativeReturnSha256": "040c4a072aa245715efdbd9c55de6c4ddbd4e341d50eb3beea4b32ce6813fd60",
+    "outputBytes": 27982,
+    "entityRecords": 41,
+    "registryMemberships": 31,
+    "entityCollectionMatchesNativeReturn": true,
+    "registryMatchesNativeReturn": true,
+    "planningScreenedByteBudget": 1113712,
+    "newNativeImport": false,
+    "authenticSameIdIndependentNativeHistory": false
+  },
+  "limitations": {
+    "completeDependencyClosure": false,
+    "rawScreeningMayRefuseCoincidences": true,
+    "unrecognizedReferenceEncodingsPossible": true,
+    "oneAdditionPerBranch": true,
+    "distinctObjectValuesRequired": true,
+    "existingRecordsUnchanged": true,
+    "identityRangeBounded": true,
+    "allocationAttempts": 32,
+    "identityScreenBudgetBytes": 1073741824,
+    "fullRepositorySuiteRun": false,
+    "fullCollisionTrialTestFileExecutedByNode": false,
+    "fullTypecheck": false,
+    "productionBuild": false,
+    "browser": false,
+    "windows": false,
+    "largeProjectCollisionPerformance": false,
+    "ordinaryAdmissionChanged": false,
+    "releaseCreated": false,
+    "privateGameBytesInPublicRepo": false
+  },
+  "remaining": [
+    "Run actual locked Node 24 tests, TypeScript and production frontend build, storage and applicable platform checks.",
+    "Extend regression to multiple colliding additions only after operation-specific reference coverage and performance checks.",
+    "Ordinary addition integration remains on its own feature branch pending full validation; do not promote collision trial or integrate remapping into normal export based on this isolated evidence."
+  ]
+}

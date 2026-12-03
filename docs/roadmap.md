@@ -61,3 +61,7 @@ Preserve unknown bytes throughout. A category remains unsupported until its refe
 - Offline editing and clear pending changes.
 
 Avoid inventing live native synchronization. A separate future integration could support live collaboration inside the browser Scene Editor, where the editing operations and reload behavior are under our control.
+
+## Isolated collision candidate — December 2, 2026
+
+A [single-collision developer trial](standalone-collision-trial.md) now retains the local identity and allocates a fresh incoming identity for two distinct template-bound minimal-static additions. The identity helper passed eight real Node tests, and the supplementary collision replay passed 33 focused checks and reproduced the accepted native union byte-for-byte. It remains isolated pending the normal repository suite, broader native evidence and performance checks. The ordinary standalone-addition integration candidate remains separate and still awaits its locked build and validation. Neither candidate changes ordinary structural export on develop.
