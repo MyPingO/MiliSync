@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Expanded-static native acceptance — December 3, 2026
+
+The owner confirmed the final successive-merge trial and supplied the native re-export. The 49,107-byte input and return have identical complete collections of 69 entities (53 expanded static records, twelve profile fingerprints), 59 known registry memberships, and 44 of 45 root occurrences. Both intended deletions remain absent, and the expected retained object transforms match. Header and footer are exact. Only two root-40 bytes changed; no component expansion occurred. See the [native receipt](../validation/native-editor/expanded-static-reexport.json) and private archive. The accepted case uses constructed histories from an actual native ancestor, not genuine independent editing histories. Ordinary merge admission, full locked-suite/build/platform checks and general structural support remain unchanged. Do not repeat this completed native gate.
+
 ## Expanded-static successive merge candidate — December 3, 2026
 
 The [expanded trial](expanded-static-trial.md) recognizes twelve exact observed model/component profiles across seven models and preserves their complete ordered raw fields. The isolated actual-source replay passed 137 assertions and 204 additional negative profile checks; all 51 expanded native records were admitted and sixteen others refused. Two consecutive constructed collaboration rounds using the accepted expanded native return matched independent expected outputs exactly (71 then 69 entities). All 43 unrelated roots and surviving extra components remain exact. See the [receipt](../validation/expanded-static/2026-12-03.json). New native acceptance, authentic independent branch tests and the locked build/platform checks remain pending. No ordinary admission or installer change.

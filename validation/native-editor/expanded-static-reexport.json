@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "implementationCommit": "9fe426d3c22f89908cc045424c9aed6edb0ad8cf",
+  "scope": "Native import/re-export of a constructed two-round expanded-static structural merge, beginning with the actual previously expanded native return.",
+  "nativeImport": "passed",
+  "nativeEditorVersion": null,
+  "visualEvidence": {
+    "ownerConfirmedCorrect": true,
+    "crateInspectorMatches": true,
+    "wholeSceneExhaustiveReview": false
+  },
+  "sources": {
+    "merged": {
+      "byteLength": 49107,
+      "sha256": "95f5a09347093e9d09d04e51df730947bf4ea3847f2ecda637b1a1863dfd34ad"
+    },
+    "returned": {
+      "byteLength": 49107,
+      "sha256": "ece008b4146c6973ecc48aab0fe27fe1723286d137a33f54cfc07cd52a26c2a7"
+    }
+  },
+  "binaryComparison": {
+    "method": "Python standard-library wire decoder and direct comparison of mounted original and returned files; complete entity and known registry records, exact expanded profile fingerprints and expected final transforms checked.",
+    "entityRecords": 69,
+    "expandedEntityRecords": 53,
+    "distinctExpandedProfileFingerprints": 12,
+    "knownRegistryMemberships": 59,
+    "expectedRemovedIdentitiesAbsent": 2,
+    "expectedFinalNamedObjectsMatched": 4,
+    "entityCollectionByteIdentical": true,
+    "registryByteIdentical": true,
+    "additionalComponentFieldsChanged": 0,
+    "rootOccurrences": 45,
+    "unchangedRootOccurrences": 44,
+    "changedRoots": [
+      40
+    ],
+    "changedBytes": 2,
+    "headerExact": true,
+    "footerExact": true
+  },
+  "privateArchive": {
+    "commit": "7b9a4aac6d0cb40f3af4140c98f1deb9e696a380",
+    "url": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/7b9a4aac6d0cb40f3af4140c98f1deb9e696a380/generated/milisync/expanded-static-2026-12-03/native-return",
+    "returnedGitBlobSha": "7e6207cefdae35cdfd1eb72c1c7712e4b125a235",
+    "exactReadbackVerified": true,
+    "screenshotArchived": false
+  },
+  "limits": {
+    "constructedBranchHistory": true,
+    "actualNativeReexportAncestor": true,
+    "authenticIndependentEditingHistory": false,
+    "completeDependencyClosure": false,
+    "unobservedExpandedProfilesAdmitted": false,
+    "ordinaryMergeAdmissionChanged": false,
+    "unifiedSimultaneousAdditionDeletion": false,
+    "fullLockedSuiteRun": false,
+    "newInstaller": false
+  }
+}
