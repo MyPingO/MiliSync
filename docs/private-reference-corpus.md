@@ -68,3 +68,7 @@ The [private archive](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tre
 ## Independent native branch experiment
 
 The [private independent branch archive](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/40faf0df7d90e9ff3d72054c439900de7b45ec54/generated/milisync/independent-native-2026-12-03) contains the exact expanded ancestor, untouched native control and both actual owner-edited native branches, with private names, IDs, transforms and metadata observations. All four file blob identities and lengths were verified after publication. The experiment's three complete branch reconstructions matched exactly. Retrieve these genuine branches for the unified structural and metadata milestone instead of requesting the files again. See the [aggregate receipt](../validation/independent-native/2026-12-03.json).
+
+## Independent native combined returns
+
+The [private combined archive](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/0cb5897dc948d9fb50b162c28f913ffebf432192/generated/milisync/independent-native-2026-12-03/merge-returns) contains both candidates and both exact native returns. All four blob identities match the mounted files; both return hashes also match independently reconstructed bytes. See [native receipt](../validation/native-editor/independent-native-merge-reexports.json). Retrieve these archived files for regression; do not request another upload or repeat this completed native test.

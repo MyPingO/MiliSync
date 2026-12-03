@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "trialCommit": "5288f96c67d7061b57b97628fe30c90570e1f5c3",
+  "scope": "Official-editor return comparison of both conflict-resolution outcomes from actual independently edited native branches; no exhaustive runtime or general structural permission claim.",
+  "archive": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/0cb5897dc948d9fb50b162c28f913ffebf432192/generated/milisync/independent-native-2026-12-03/merge-returns",
+  "cases": {
+    "keep": {
+      "candidate": {
+        "bytes": 50015,
+        "sha256": "4dab38ef52ff448d35cc580b8c39d848f869bae4e689441ff7f191234adbcf73",
+        "gitBlob": "4f4506d87c317a3fcd94d38ee209a7a49a49ed6a"
+      },
+      "nativeReturn": {
+        "bytes": 50050,
+        "sha256": "d8ec40ddc5ab6e4c9754d4827c6f4418c154bd812bf2da24fe6d2eb1b0653c30",
+        "gitBlob": "3a7e111ecee85478482e68e0e8844e93f38c549a"
+      },
+      "exactEntities": 71,
+      "exactMemberships": 61,
+      "exactExpandedRecords": 55,
+      "conflictingObjectRetainedAndScaled": true
+    },
+    "delete": {
+      "candidate": {
+        "bytes": 49566,
+        "sha256": "13de2dab0e2547af8975ce557e3efa4c5ec2d2a216b67626034d7d69ab1b4077",
+        "gitBlob": "817b98c3be02341c1b65d4cb7ef9b5dd26773208"
+      },
+      "nativeReturn": {
+        "bytes": 49603,
+        "sha256": "ba8fa03040a580d4545c9ba417cfc77d9a919d8af8393874e1a81199fd057a6e",
+        "gitBlob": "aa4aea429157fccdf74d166241e8a1a76247ad3e"
+      },
+      "exactEntities": 70,
+      "exactMemberships": 60,
+      "exactExpandedRecords": 54,
+      "conflictingObjectAbsent": true
+    }
+  },
+  "common": {
+    "entityCollectionByteExact": true,
+    "allSurvivingIdentityOrderExact": true,
+    "bothNewIdentitiesRetained": true,
+    "independentCrateTransformsExact": true,
+    "placedRegistryTabByteExact": true,
+    "allKnownMembershipsExact": true,
+    "registryTabs": 44,
+    "exactRegistryTabs": 43,
+    "changedRegistryTab": {
+      "ordinalZeroBased": 41,
+      "kind": 109,
+      "addedMemberKind": 3000,
+      "addedMembers": 1,
+      "allPreviousFieldsExact": true,
+      "registryBytesGrowth": 7,
+      "semanticsEstablished": false
+    },
+    "rootOccurrences": 45,
+    "exactRootOccurrences": 40,
+    "changedRoots": [
+      1,
+      2,
+      6,
+      40,
+      46
+    ],
+    "root46": {
+      "oldPairCount": 3,
+      "newPairCount": 4,
+      "priorPairsExactOrderedSuffix": true
+    },
+    "root2CorrelatesWithCandidateFilenameStem": true,
+    "root29Exact": true,
+    "headerNonLengthBytesExact": true,
+    "footerExact": true,
+    "selectedMetadataSource": "local",
+    "nonSelectedMetadataExcludedFromCandidate": true,
+    "exactArchiveBlobIdentitiesVerified": 4,
+    "reconstructedNativeReturnHashesMatched": 2
+  },
+  "limitations": {
+    "ownerVisualConfirmationExplicit": false,
+    "editorVersion": null,
+    "completeDependencyClosure": false,
+    "metadataSemanticsEstablished": false,
+    "metadataUnionValidated": false,
+    "otherEnvelopeSourcesNativeValidated": false,
+    "registry109AutomaticAdmission": false,
+    "ordinaryDesktopIntegration": false,
+    "standardLockedSuite": false,
+    "windows": false
+  }
+}

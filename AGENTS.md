@@ -31,3 +31,7 @@ Build a Windows-first desktop companion for Miliastra Wonderland, with simple pr
 ## Verification
 
 Run the merge and storage tests, TypeScript checks, production frontend build, and applicable native checks before pushing. Inspect the actual application layout at desktop and compact widths. Clearly record tests that require Windows or the official editor and have not been run.
+
+## Independent native acceptance gate
+
+Both independent native merge outcomes have passed official import/re-export; see `docs/independent-native-merge-trial.md` and `validation/native-editor/independent-native-merge-reexports.json`. Do not repeat these completed tests. The local metadata envelope (roots 1/2/40/46) is accepted for these two exact controlled cases, not a general ignore list or proof of metadata union. The new kind-109 registry append is observed, not authorized as ordinary normalization. Prioritize reusable unified structural planning and ordinary desktop review/export integration, preserving exact source reconstruction, reference screens, explicit choices and unknown-byte blockers.
