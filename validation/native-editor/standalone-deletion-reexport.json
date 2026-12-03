@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "implementationCommit": "050290a2883fde73b8ac82201da13f20dbbd4a54",
+  "scope": "Native import and measured semantic preservation of the constructed standalone deletion trial. Four selected removals, two delete/modify resolutions, two modified surviving records.",
+  "nativeImport": "passed",
+  "observedObjectAndRegistryPreservation": "passed",
+  "byteIdenticalRoundTrip": false,
+  "nativeEditorVersion": null,
+  "visualCheck": {
+    "ownerConfirmedCorrect": true,
+    "crateInspectorMatches": true,
+    "wholeSceneExhaustiveReview": false
+  },
+  "sources": {
+    "merged": {
+      "byteLength": 31021,
+      "sha256": "dff3619f43bf2b80df3e26837e61c4cb2b683c2ed3960a7ff89a23b776f351ac"
+    },
+    "nativeReturn": {
+      "byteLength": 48189,
+      "sha256": "c41ed244fa85d463b631d92a31452f901990571e369f47ac5a690ed66066e351"
+    }
+  },
+  "binaryComparison": {
+    "method": "Independent Python standard-library shallow wire decoder, direct comparison of mounted original and returned files, ordered record fields, known membership and model/name/vector values; raw identity patterns independently screened in actual returned bytes.",
+    "expectedDeletedIdentitiesAbsent": 4,
+    "deletedIdentityScreenMatches": 0,
+    "entityRecords": 67,
+    "entityIdentityOrderExact": true,
+    "modelsNamesAndTransformSummariesExact": 67,
+    "byteIdenticalEntityRecords": 16,
+    "expandedEntityRecords": 51,
+    "additionalComponentFieldsPerExpandedRecord": 23,
+    "totalAdditionalComponentFields": 1173,
+    "allOriginalChildFieldEncodingsPreservedInOrder": true,
+    "addedComponentTypes": {
+      "collection5": [
+        13,
+        14,
+        19,
+        38,
+        40,
+        52,
+        61,
+        62,
+        111
+      ],
+      "collection6": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        11,
+        12,
+        16,
+        17,
+        19,
+        20,
+        22
+      ]
+    },
+    "distinctAddedComponentEncodings": 28,
+    "registryMemberships": 57,
+    "completePlacedRegistryTabByteIdentical": true,
+    "knownMembershipRecordsAndGroupsExact": true,
+    "registryTabsBefore": 42,
+    "registryTabsAfter": 44,
+    "originalRegistryTabsByteIdentical": 41,
+    "changedOpaqueRegistryTabs": 1,
+    "newOpaqueRegistryTabs": 2,
+    "rootOccurrences": 45,
+    "unchangedRootOccurrences": 38,
+    "changedRoots": [
+      1,
+      2,
+      5,
+      6,
+      29,
+      40,
+      46
+    ],
+    "changedRootEncodedLengths": [
+      [
+        1,
+        6,
+        6
+      ],
+      [
+        2,
+        10,
+        36
+      ],
+      [
+        5,
+        11440,
+        28481
+      ],
+      [
+        6,
+        2238,
+        2317
+      ],
+      [
+        29,
+        58,
+        58
+      ],
+      [
+        40,
+        7,
+        7
+      ],
+      [
+        46,
+        25,
+        47
+      ]
+    ],
+    "nonLengthContainerMetadataExact": true,
+    "footerExact": true
+  },
+  "privateArchive": {
+    "commit": "5d8ac8b85e1ac0b192a9ae7e96689dd32458663a",
+    "url": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/5d8ac8b85e1ac0b192a9ae7e96689dd32458663a/generated/milisync/standalone-deletion-2026-12-03/native-return",
+    "returnedGitBlobSha": "82202b665ebbd2112124fd0ccc1afc896f2da55c",
+    "exactReadbackVerified": true,
+    "screenshotArchived": false
+  },
+  "limits": {
+    "reasonForNativeExpansionUnknown": true,
+    "addedComponentSemanticsNotEstablished": true,
+    "defaultBehaviorEquivalenceNotProven": true,
+    "expandedRecordsOutsideCurrentMinimalStaticProfile": true,
+    "constructedBranches": true,
+    "authenticIndependentNativeEditingHistory": false,
+    "completeDependencyClosure": false,
+    "ordinaryMergeAdmissionChanged": false,
+    "newFullSuiteRun": false,
+    "newInstaller": false
+  },
+  "next": "Preserve the expanded native return as evidence. Investigate the complete native static record profile and actual independently edited native branches; retain strict metadata and dependency refusal rules. Establish operation-specific expanded-profile evidence before ordinary structural integration. No repeated deletion acceptance test is required for this exact result."
+}

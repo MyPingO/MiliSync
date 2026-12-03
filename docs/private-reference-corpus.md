@@ -56,3 +56,7 @@ The [original mixed trial inputs and output](https://github.com/MyPingO/Miliastr
 ## Controlled standalone deletion trial
 
 The [private deletion trial archive](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/fe0c8fa1cef445c0005340ffa6eb26d2e586a70f/generated/milisync/standalone-deletion-2026-12-03) retains the accepted mixed native re-export ancestor, both constructed branches, exact selected output and private expected values. The selected output SHA-256 is `dff3619f43bf2b80df3e26837e61c4cb2b683c2ed3960a7ff89a23b776f351ac`. New native import/re-export remains pending. This is a new fixture; do not ask the owner to repeat the completed addition, batch or mixed trials.
+
+## Standalone deletion native return
+
+The owner-provided [expanded native return](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/5d8ac8b85e1ac0b192a9ae7e96689dd32458663a/generated/milisync/standalone-deletion-2026-12-03/native-return) is archived separately from the four original deletion trial files. The returned SHA-256 is `c41ed244fa85d463b631d92a31452f901990571e369f47ac5a690ed66066e351` (48,189 bytes). All expected deletions and surviving model/name/transform values and known memberships survived; 51 surviving records acquired 23 extra component fields each. Preserve this file exactly. It is a valuable actual native-expanded profile example for subsequent comparison and structural support; do not normalize it or request a duplicate deletion trial. See [native receipt](../validation/native-editor/standalone-deletion-reexport.json).

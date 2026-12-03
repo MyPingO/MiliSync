@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Standalone deletion native return — December 3, 2026
+
+The owner confirmed the deletion trial visually and returned a valid 48,189-byte native GIL. The independent comparison found all four intended removals absent, all 67 surviving identities in order with matching names/models/transforms, and the complete placed registry tab and 57 known memberships exact. The native editor rewrote seven root occurrences (1, 2, 5, 6, 29, 40, 46), expanding 51 records with 23 component fields each; all original raw child fields survived in order, and 16 records remain exact. The 31,021-byte trial and expanded returned file are not byte-identical. The cause and semantics of the additional data are not established. The [native receipt](../validation/native-editor/standalone-deletion-reexport.json) and private return archive pin the evidence. This passes the specific observed deletion outcome, not expanded-profile write support, full runtime equivalence or general structural merge admission. The existing minimal-static validator would refuse the expanded records. Do not repeat the same visual test; investigate real native branch history, record expansion and metadata separately. No new locked full-suite or installer run occurred.
+
 ## Standalone deletion candidate — December 3, 2026
 
 Seven actual-source regression callbacks passed on the final guard revision in an isolated TypeScript-erasure runner; the decoration locator was not invoked. The native-derived five-target, two-conflict fixture reproduced all nine independently constructed choices. The selected output has 67 entities and 57 memberships, with four objects removed, two modified, 65 surviving records unchanged and 43 unrelated roots exact. Native acceptance and locked build/platform checks remain pending. See [scope](standalone-deletion-trial.md) and [receipt](../validation/standalone-deletion/2026-12-03.json).
