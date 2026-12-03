@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "testedSourceCommit": "243af595cad9758d61288193f2fa13db9689a5a1",
+  "buildEvidence": "validation/unified-desktop-merge/windows-round3-2026-12-03.json",
+  "scope": "Owner-operated installed Windows application smoke test, with screenshots and exact exported binary supplied.",
+  "observations": {
+    "installationAndLaunch": true,
+    "initialSnapshotDisplayedPrefix": "ece008b4",
+    "automaticCaptureDisplayedPrefix": "a11df9a9",
+    "historyDisplayedTwoDistinctVersions": true,
+    "duplicateCheckpointReportsUpToDate": true,
+    "incomingImportAndCompare": true,
+    "automaticOperations": 4,
+    "decisions": 2,
+    "objectAdditions": 2,
+    "identityCollisionResolved": true,
+    "deleteModifyConflictDisplayed": true,
+    "unresolvedExportDisabled": true
+  },
+  "output": {
+    "filename": "Desktop_Merge_Test.gil",
+    "bytes": 50015,
+    "sha256": "4dab38ef52ff448d35cc580b8c39d848f869bae4e689441ff7f191234adbcf73",
+    "expectedArtifact": "MiliSync_Independent_Merge_Keep.gil",
+    "expectedEvidence": "validation/native-editor/independent-native-merge-reexports.json",
+    "comparisonMethod": "Direct byte comparison of mounted desktop export against retained exact accepted Keep candidate, plus SHA-256 of both.",
+    "identical": true,
+    "byteDifferences": 0
+  },
+  "limitations": {
+    "restartPersistenceTested": false,
+    "desktopSharingPackageRoundTripTested": false,
+    "desktopProtectedDestinationRefusalTested": false,
+    "uninstallTested": false,
+    "installerHashIndependentlyVerified": false,
+    "updaterEnabled": false,
+    "publicRelease": false,
+    "developChanged": false,
+    "mainChanged": false
+  },
+  "uiFollowups": [
+    "Safe project removal that leaves the original GIL untouched",
+    "Readable rounded transform values without changing stored bytes",
+    "Clearer save-information conflict language",
+    "Update overview copy to reflect supported structural merge operations"
+  ]
+}
