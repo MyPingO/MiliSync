@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "scope": "Read-only cross-check of native-expanded static component bodies against previously retained Scene Editor default signatures.",
+  "nativeReturnReceipt": "validation/native-editor/standalone-deletion-reexport.json",
+  "sourceHashes": {
+    "merged": "dff3619f43bf2b80df3e26837e61c4cb2b683c2ed3960a7ff89a23b776f351ac",
+    "nativeReturn": "c41ed244fa85d463b631d92a31452f901990571e369f47ac5a690ed66066e351"
+  },
+  "reference": {
+    "repository": "MyPingO/Miliastra-Scene-Editor-Tool",
+    "commit": "5d8ac8b85e1ac0b192a9ae7e96689dd32458663a",
+    "path": "src/scene/standalone-defaults.ts",
+    "gitBlobSha": "6446b3addbc233b906754b0ba284c54dbcc17c03",
+    "semanticEvidence": [
+      "docs/status-presets.md",
+      "docs/file-format.md",
+      "docs/creation-battle-properties.md"
+    ]
+  },
+  "method": "Direct Python wire decoding of mounted native pair; independent JavaScript wire comparison of archived pair and existing default-body table through authorized repository connector. Count raw child-record additions and exact body matches; do not infer missing payload semantics.",
+  "summary": {
+    "expandedEntities": 51,
+    "unchangedEntities": 16,
+    "addedSlotsPerExpandedEntity": 23,
+    "constantSlotsMatchingEarlierDefaultBytes": 22,
+    "emptyPayloadSlots": 12,
+    "battleSlotVariants": 6,
+    "battleSlotEarlierDefaultMatches": 7,
+    "modelsWithMultipleBattleBodyVariants": 4
+  },
+  "slots": [
+    {
+      "key": "5:13",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "5:14",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51,
+      "observedMeaning": "Contains MPActionGroup marker; full semantics unresolved"
+    },
+    {
+      "key": "5:19",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "5:38",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51,
+      "observedMeaning": "Float value 1.0; semantics unresolved"
+    },
+    {
+      "key": "5:40",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51,
+      "observedMeaning": "Decoration membership (previous native attachment evidence)"
+    },
+    {
+      "key": "5:52",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "5:61",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "5:62",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "5:111",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:2",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51,
+      "observedMeaning": "Status preset list (previous native paired evidence)"
+    },
+    {
+      "key": "6:3",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:4",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:5",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:6",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:7",
+      "observations": 51,
+      "distinctBodies": 6,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 7,
+      "observedMeaning": "Battle-attribute layout; base HP/ATK/DEF verified on native Creation specimen, runtime significance for static scenery not established"
+    },
+    {
+      "key": "6:8",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:11",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51,
+      "observedMeaning": "Contains model root-node names and center-origin labels"
+    },
+    {
+      "key": "6:12",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:16",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:17",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:19",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:20",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 51,
+      "earlierDefaultExactMatches": 51
+    },
+    {
+      "key": "6:22",
+      "observations": 51,
+      "distinctBodies": 1,
+      "emptyPayloadObservations": 0,
+      "earlierDefaultExactMatches": 51
+    }
+  ],
+  "limits": {
+    "causeOfExpansionEstablished": false,
+    "allComponentSemanticsEstablished": false,
+    "battleDefaultsDeterminedByModelAlone": false,
+    "completeDependencyClosure": false,
+    "staticRuntimeEquivalenceProven": false,
+    "writeAdmissionChanged": false,
+    "newNativeTest": false,
+    "fullRepositoryBuild": false
+  },
+  "next": "Investigate operation-specific expanded-profile admission using exact retained component bodies and reference checks. Do not normalize away expansion or generalize model-based defaults; continue preserving opaque roots."
+}
