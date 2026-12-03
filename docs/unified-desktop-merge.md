@@ -1,0 +1,41 @@
+# Unified desktop merge candidate
+
+Status: source integration on `feature/unified-desktop-merge`. The installed application and develop/main branches have not been changed by this checkpoint.
+
+## Workflow
+
+The existing desktop Merge view calls `planDesktopMerge` and `resolveDesktopMerge`. The source selection, immutable history, and export-to-a-new-file workflow remain unchanged. No new service or game integration is required.
+
+The review lists added and removed objects, distinguishes automatic operations from conflicts, displays incoming ID replacements, and presents explicit whole-object choices for delete/modify conflicts. A deletion choice is displayed as “Delete object”; a retained choice displays the complete transform. Conflicts require explicit choices before export.
+
+## Admission boundary
+
+The original `planMerge` and `resolveMerge` remain available for the existing transform/decoration path. The desktop adapter delegates to them when no structural identity change is detected.
+
+For structural changes, the new planner:
+- Locates the original collections, exact registry memberships and supported minimal/observed expanded standalone static profiles using the existing validators.
+- Proves each entire source branch reconstructs byte-for-byte, including framing and all unrelated fields. Separates addition and retained-object/deletion projections only after that verification.
+- Composes the existing strict addition, batch collision, deletion and transform planners; it does not filter away their blockers.
+- Requires ancestor templates, existing registry groups, complete profile preservation, and unique supported IDs. Matching concurrent additions with ambiguous provenance remain blocked. Unsupported names, components, prefabs, reference changes, decorations alongside structural edits, and unexplained registry rewrites remain blocked.
+- Screens the complete original files and final output for known identity encodings. The combined source-size limit is 64 MiB; up to 128 additions, 64 collisions, 128 deletion targets and 256 distinct screened identities are supported, subject to the inherited bounds. These are conservative raw-byte refusal checks, not proof of complete dependency closure.
+- Anchors added registry memberships relative to the original group fields, even when the last original membership is removed.
+- Owns validated plans privately and requires plain-object explicit choices. Public summary tampering and mutated caller input buffers cannot authorize changes.
+- Reparses and verifies output records, identities, membership counts and exact bytes, container framing, root layout and selected metadata before returning bytes.
+
+## Save metadata
+
+For structural merges only, the additional observed native roots 1 and 2 can be included in an explicit coherent envelope choice with 40 and 46. The candidate requires the observed scalar/name wire shapes, project scalar range, bounded valid UTF-8 name, canonical pair records and exactly one prepended history pair preserving the original suffix. Known encodings of the changed project scalars are screened against the complete sources and output. If the shape or references differ, the merge is blocked. This is a conservative copying policy, not a semantic interpretation of the fields. Roots are not combined individually or silently discarded. Nonselected metadata is excluded from the result; all originals remain in History.
+
+The controlled native editor tests accepted the local envelope for both delete/modify outcomes. Other envelope selections have been reproduced locally but have not been separately tested in the editor. The observed kind-109 registry append remains an unsupported rewrite; no blanket normalization rule is introduced. The original nonstructural transform/decoration path keeps its existing metadata admission.
+
+## Validation
+
+The final implementation revision `868f06a096e4cf8f0b815c349f8c79781f40b43f` passed all nine callbacks (71 assertions) from `tests/unified-standalone.test.ts` in an isolated V8 compatibility runner executing the actual pinned TypeScript sources after syntactic type erasure. Twenty modules compiled in that runner. The native regression used the exact three archived ancestor/local/incoming GILs and matched all nine independently verified output hashes. Synthetic cases include maximum simultaneous structural counts, deletion of the last ancestor registry member, opaque reference refusal, unsupported edits, and plan immutability. The ordinary object-only transform path was compared with the original API. The decoration locator was excluded from this structural replay and was not invoked.
+
+The native inputs and previously accepted candidate/return pairs are retained in the existing private archive; see [the completed native acceptance](independent-native-merge-trial.md). No repeated native import test is needed for the two byte-identical previously accepted outputs.
+
+A React markup regression is added to `tests/merge-view.test.ts`, but has not been executed. The full locked Node 24 test suite, full TypeScript typecheck, production frontend build, Rust storage suite, browser layout/interaction checks and Windows runtime/installer verification remain outstanding. The current environment cannot check out GitHub over DNS and has Node 22 rather than the required Node 24. No new Windows installer has been built or published. Do not merge into develop or release the candidate until the outstanding gates have been reviewed.
+
+To reproduce on a configured checkout, run `npm ci`, `npm test`, `npm run build`, `npm run test:storage` and `npm run test:browser`. Set `MILISYNC_INDEPENDENT_NATIVE_DIRECTORY` to the private archive directory containing the exact original `MiliSync_Independent_Base.gil`, `Native_Local.gil` and `Native_Incoming.gil` to include the native hash regression. Browser and Windows acceptance remain separate from binary correctness.
+
+See the [validation receipt](../validation/unified-desktop-merge/2026-12-03.json) for counts and scope.

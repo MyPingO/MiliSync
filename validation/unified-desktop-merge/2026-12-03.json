@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "sourceRevision": "868f06a096e4cf8f0b815c349f8c79781f40b43f",
+  "scope": "Unified desktop candidate structural core; no production build or platform acceptance.",
+  "branch": "feature/unified-desktop-merge",
+  "desktopEntryPoints": [
+    "planDesktopMerge",
+    "resolveDesktopMerge"
+  ],
+  "testFile": "tests/unified-standalone.test.ts",
+  "execution": {
+    "method": "Actual pinned source executed in isolated V8 after custom syntactic TypeScript erasure; compatibility assertion, test, UTF-8, clone, filesystem fixture and hash adapters.",
+    "compiledModules": 20,
+    "testCallbacksPassed": 9,
+    "assertionsPassed": 71,
+    "decorationsLocatorExcluded": true,
+    "standardLockedNodeRunner": false
+  },
+  "cases": [
+    {
+      "name": "Simultaneous additions, collision, deletion and vector edits",
+      "assertions": 8
+    },
+    {
+      "name": "Original membership anchor after final ancestor member removal",
+      "assertions": 2
+    },
+    {
+      "name": "Disjoint additions, automatic deletions and ordinary transform path",
+      "assertions": 4
+    },
+    {
+      "name": "Unsupported edits, registry rewrites and ambiguous identity refusal",
+      "assertions": 19
+    },
+    {
+      "name": "Unchanged opaque references to added/deleted identities",
+      "assertions": 4
+    },
+    {
+      "name": "Maximum combined batch",
+      "assertions": 4,
+      "additions": 128,
+      "collisions": 64,
+      "deletionTargets": 128
+    },
+    {
+      "name": "Private plan ownership and explicit source choices",
+      "assertions": 7
+    },
+    {
+      "name": "Actual native independent source output hashes",
+      "assertions": 18,
+      "expectedOutputHashesMatched": 9
+    },
+    {
+      "name": "Extended native metadata shape and scalar reference refusal",
+      "assertions": 5
+    }
+  ],
+  "nativeEvidence": {
+    "inputs": "validation/independent-native/2026-12-03.json",
+    "expectedOutputs": "validation/independent-native/merge-trial-2026-12-03.json",
+    "acceptedReturns": "validation/native-editor/independent-native-merge-reexports.json",
+    "matchedAllNine": true,
+    "previousNativeAcceptedLocalEnvelopeOutcomes": 2,
+    "otherNativeEnvelopeOutcomesTested": false
+  },
+  "ui": {
+    "desktopReviewSourceConnected": true,
+    "wholeObjectChoiceMarkupRegressionAdded": true,
+    "markupRegressionExecuted": false,
+    "browserLayoutVerified": false
+  },
+  "limitations": {
+    "completeDependencyClosure": false,
+    "arbitraryMetadataMerge": false,
+    "unknownRegistryNormalization": false,
+    "fullTypecheck": false,
+    "productionFrontendBuild": false,
+    "rustStorageSuite": false,
+    "windowsRun": false,
+    "installerBuilt": false,
+    "developChanged": false,
+    "mainChanged": false,
+    "blocker": "GitHub checkout DNS unavailable in current runtime; Node 22 present, repository requires Node 24."
+  }
+}

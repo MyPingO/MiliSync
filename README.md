@@ -2,7 +2,7 @@
 
 A Windows-first desktop companion for Miliastra Wonderland saves. Keep local versions, compare independently edited copies, and export reviewed merges.
 
-**Status: 0.2 development preview.** Local history, shareable change packages, and a narrow GIL merge engine are implemented. The owner imported a controlled position-and-rotation merge into the official editor and returned its re-export; its complete entity collection remained byte-identical. This validates that specific case. Online projects, invitations, and live synchronization inside the native editor are not implemented. See the [native-editor evidence](docs/native-editor-validation.md) and [validation checkpoint](docs/validation.md) for the exact scope and outstanding platform checks.
+**Status: unified desktop merge candidate (development source, not a new installer).** Local history, shareable change packages, and the existing GIL merge engine are implemented. This feature branch integrates the verified standalone static structural merge subset into the desktop review and export workflow. The owner imported a controlled position-and-rotation merge into the official editor and returned its re-export; its complete entity collection remained byte-identical. This validates that specific case. Online projects, invitations, and live synchronization inside the native editor are not implemented. See the [native-editor evidence](docs/native-editor-validation.md) and [validation checkpoint](docs/validation.md) for the exact scope and outstanding platform checks.
 
 ## Current workflow
 
@@ -29,12 +29,15 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Both make the identical transform edit | Keep that edit once |
 | Both change the same position, rotation, or scale differently | Ask which complete vector to keep |
 | Native save-envelope fields 40 or 46 differ | Require one explicit source for the complete opaque envelope |
-| Objects added/deleted, identity sets changed, references changed | Show blockers; do not export a partial merge |
-| Both copies introduce different objects under the same entity ID | Show a specific collision blocker; do not remap IDs automatically |
+| Verified standalone static objects added or deleted | Combine supported changes after exact branch reconstruction and registry/reference checks |
+| Both copies introduce different supported static objects under the same entity ID | Keep both, remapping the incoming object and its verified membership |
+| One copy deletes a supported object and the other modifies its transform | Choose one complete record or the deletion |
+| Extended native save-envelope changes with the observed 1/2/40/46 pattern, alongside supported structural edits | Require one explicit complete metadata source; refuse other patterns |
+| Unsupported object profiles, changed references or unexplained registry changes | Block export; retain all source copies |
 | Decoration definitions, inherited metadata, unsupported owners or structural decoration edits | Preserve unchanged bytes; block edits |
 | Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs | Preserve in snapshots; block an unsupported merge |
 
-The metadata choice is experimental. These fields' meanings are not established; selecting a source preserves its complete values but does not semantically combine them. All three original snapshots remain available. The completed native trial preserved the merged objects, but the editor rewrote other sections that the merge core still blocks. Retain the returned export as a new, explicitly shared baseline for another controlled round; later exports remain subject to the same blockers. A successful parser round trip alone does not prove native acceptance.
+The structural integration is a candidate on this branch; see [unified desktop merging](docs/unified-desktop-merge.md) for the exact supported scope, bounds and remaining release gates. The metadata choice is experimental. These fields' meanings are not established; selecting a source preserves its complete values but does not semantically combine them. All three original snapshots remain available. The completed native trial preserved the merged objects, but the editor rewrote other sections that the merge core still blocks. Retain the returned export as a new, explicitly shared baseline for another controlled round; later exports remain subject to the same blockers. A successful parser round trip alone does not prove native acceptance.
 
 ## Run the desktop application from source
 
@@ -90,7 +93,7 @@ The [read-only object-structure planner](docs/object-structure.md) distinguishes
 
 The verified [decoration-transform subset](docs/decoration-merging.md) is integrated into normal comparison, conflict review and export in the current source. It combines eligible parent-local decoration vectors with unrelated object transforms. An edited child's complete parent record must remain unchanged in both copies. The normal API reproduces the exact [controlled native trial](docs/decoration-transform-trial.md) output whose decoration records, six vectors, owner collections and displayed values were preserved. Current browser layout and Windows runtime checks remain pending; this source update does not replace the previously built installer.
 
-The separate [standalone-addition developer trial](docs/standalone-addition-trial.md) combines disjoint copies of eligible minimal static scenery with exact registry updates. It requires a valid ancestor template for each model and its controlled native import/re-export check passed; the normal desktop workflow continues to block structural additions until integration is implemented and validated.
+The separate [standalone-addition developer trial](docs/standalone-addition-trial.md) combines disjoint copies of eligible minimal static scenery with exact registry updates. It requires a valid ancestor template for each model and its controlled native import/re-export check passed; the unified desktop candidate now composes these verified structural operations; it remains subject to the full build and platform validation gates.
 
 ## Source and licensing
 
