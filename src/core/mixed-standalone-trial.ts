@@ -183,8 +183,8 @@ export function planMixedStandaloneTrial(baseBytes: Uint8Array, localBytes: Uint
   const localNew = new Set(localIdentities);
   const hasCollisions = incomingIdentities.some(identity => localNew.has(identity));
   const additionPlan: AdditionPlan = hasCollisions
-    ? planStandaloneBatchCollisionTrial(baseBytes, localView.additions.parsed.bytes, incomingView.additions.parsed.bytes)
-    : planStandaloneAdditionTrial(baseBytes, localView.additions.parsed.bytes, incomingView.additions.parsed.bytes);
+    ? planStandaloneBatchCollisionTrial(ancestor.parsed.bytes, localView.additions.parsed.bytes, incomingView.additions.parsed.bytes)
+    : planStandaloneAdditionTrial(ancestor.parsed.bytes, localView.additions.parsed.bytes, incomingView.additions.parsed.bytes);
   if (additionPlan.status === 'blocked'
     || (additionPlan.kind === 'standalone-addition-trial' && (additionPlan.blockers.length
       || additionPlan.additions.length !== additionCount))) {
@@ -193,7 +193,7 @@ export function planMixedStandaloneTrial(baseBytes: Uint8Array, localBytes: Uint
 
   verifyTransformBranch(ancestor, localView.transforms);
   verifyTransformBranch(ancestor, incomingView.transforms);
-  const transformPlan = planMerge(baseBytes, localView.transforms.parsed.bytes, incomingView.transforms.parsed.bytes);
+  const transformPlan = planMerge(ancestor.parsed.bytes, localView.transforms.parsed.bytes, incomingView.transforms.parsed.bytes);
   requireCleanTransformPlan(transformPlan);
   if (!transformPlan.changes.length) throw new SceneFormatError('Mixed trial requires at least one supported existing-object transform edit.');
   const transformEnvelope = transformPlan.conflicts.filter(conflict => conflict.kind === 'metadata');
