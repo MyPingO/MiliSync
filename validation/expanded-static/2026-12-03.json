@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "implementationCommit": "52c9503e8237b81960cb4ae009091f84e2174880",
+  "branch": "feature/expanded-static-trial",
+  "parentDeletionCheckpoint": "329661619a95944b78683d671a9c76bf71b36399",
+  "scope": "Exact observed expanded-static profiles in isolated addition, collision, mixed and deletion trials. No ordinary merge admission changes.",
+  "profileEvidence": {
+    "referenceReceipt": "validation/standalone-deletion/expanded-component-crosscheck-2026-12-03.json",
+    "admittedNativeExpandedRecords": 51,
+    "excludedOtherRecords": 16,
+    "exactFieldLayoutSlots": 28,
+    "additionalComponentSlots": 23,
+    "distinctOrderedAdditionalComponentBodies": 6,
+    "assetProfileFingerprints": 12,
+    "models": 7,
+    "method": "SHA-256 of canonical decimal built-in model identity, NUL separator, complete ordered additional raw fields; exact field order, primary record validation and canonical membership remain required. No default-body synthesis or model-only substitution.",
+    "fingerprintsOnly": true,
+    "exactAncestorTemplateKeyRequiredForAdditions": true,
+    "originalMinimalOnlyValidatorRetained": true
+  },
+  "focusedExecution": {
+    "passedAssertions": 137,
+    "additionalMutationRefusals": 204,
+    "method": "Actual pinned repository source after custom syntactic TypeScript erasure in isolated V8, with UTF-8 and plain-data clone compatibility helpers. The exact actual native ancestor was retrieved through authorized GitHub access, six fixture deltas reconstructed and all seven independent Python hashes checked. No mocked addition, collision, transform or deletion writer. Decoration locator guarded and invoked zero times. This is not the locked Node/TypeScript suite.",
+    "measuredCaseElapsedMilliseconds": 6313,
+    "preparedNodeRegression": "tests/expanded-static-native.test.ts",
+    "preparedNodeRegressionExecutedByStandardRunner": false
+  },
+  "sourceGitBlobs": [
+    {
+      "path": "src/core/mixed-standalone-trial.ts",
+      "sha": "0d71021e4da9d6f3a41ee62381a35a2fb86a61c0"
+    },
+    {
+      "path": "src/core/gil.ts",
+      "sha": "b263869978edffedf5699d85c24796a7f4872f12"
+    },
+    {
+      "path": "src/core/vendor/binary/container.ts",
+      "sha": "f71d47b821f2ec2ec876f200337c800dc20f9c4c"
+    },
+    {
+      "path": "src/core/vendor/binary/wire.ts",
+      "sha": "b043731cba618a06c882f6f4fb1053c816b45d29"
+    },
+    {
+      "path": "src/core/vendor/binary/fingerprint.ts",
+      "sha": "720a8f8d05be3b2d94b317f18c30c7ed7bf3a891"
+    },
+    {
+      "path": "src/core/vendor/scene/fields.ts",
+      "sha": "a836c39f3758dddd2d47e7376b895e85acd24db2"
+    },
+    {
+      "path": "src/core/vendor/scene/types.ts",
+      "sha": "72bcaaf75d8fd80af231926eaccf507f259f6c68"
+    },
+    {
+      "path": "src/core/vendor/scene/transforms.ts",
+      "sha": "592f0951245e0a617112aceab3e91cec04663c67"
+    },
+    {
+      "path": "src/core/merge.ts",
+      "sha": "40990fac3d2cbcc4fd363aabfafab1e48b3f4396"
+    },
+    {
+      "path": "src/core/vendor/scene/identifiers.ts",
+      "sha": "ba6b64d01620f489ef3a2b74b541b07cde08567a"
+    },
+    {
+      "path": "src/core/decoration-merge.ts",
+      "sha": "ef5c43100705c0bf4e377b424b3fd43e6345560d"
+    },
+    {
+      "path": "src/core/standalone-addition-source.ts",
+      "sha": "52ffb5396a5479018b4512e06dafe60a11875d6d"
+    },
+    {
+      "path": "src/core/expanded-static-profile.ts",
+      "sha": "01546a9284e97bf4b9e4b9fc78a17b4f2914c39e"
+    },
+    {
+      "path": "src/core/standalone-addition-trial.ts",
+      "sha": "8ea2b9d326834e8efd105f61b1a7f805fb3efc06"
+    },
+    {
+      "path": "src/core/standalone-batch-collision-identity.ts",
+      "sha": "f9b290fee46dbddf2e227195036c62ab78a9c56a"
+    },
+    {
+      "path": "src/core/standalone-collision-identity.ts",
+      "sha": "dfe5c553b94bd5b23b0936e15bc1baca962f2cd2"
+    },
+    {
+      "path": "src/core/standalone-batch-collision-trial.ts",
+      "sha": "169110794aeef6977e2dbb1320c3d2f452fff25c"
+    },
+    {
+      "path": "src/core/standalone-deletion-trial.ts",
+      "sha": "52e7322911cc1bdbfb8a69ac1d957573dd490e15"
+    }
+  ],
+  "nativeDerivedReplay": {
+    "actualNativeReexportAncestor": true,
+    "constructedBranches": true,
+    "authenticIndependentNativeEditHistory": false,
+    "archiveCommit": "558ae3cb43f11d50fbe00977ed2be2b38b42e2cf",
+    "archive": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/558ae3cb43f11d50fbe00977ed2be2b38b42e2cf/generated/milisync/expanded-static-2026-12-03",
+    "verifiedArchiveFiles": 7,
+    "fingerprints": {
+      "reference-inputs/base.gil": "c41ed244fa85d463b631d92a31452f901990571e369f47ac5a690ed66066e351",
+      "reference-inputs/local.gil": "b502a40706f48db55d1d7fd4a69bad678a61d33dddf98a5c7c3debf434838076",
+      "reference-inputs/incoming.gil": "8b8b5b24319c938a0ce80584d40cac0611d6f7f8a7159a465f6af00e5540f558",
+      "round-one.gil": "2e0259ab49238bac01c5e1c3fb9137221de98532cc24c5f3f7fca7ccb765cb73",
+      "reference-inputs/deletion-local.gil": "0efa4eb89953a1fba32f9f34527b4fd9cb35de39e3ce844e816426ec903dc2f8",
+      "reference-inputs/deletion-incoming.gil": "4a8f973abbb172a01a8a2eb8bce58a1474852225b028c3f7ad657df063a774a1",
+      "MiliSync_Expanded_Static_Trial.gil": "95f5a09347093e9d09d04e51df730947bf4ea3847f2ecda637b1a1863dfd34ad"
+    },
+    "firstRound": {
+      "entities": 71,
+      "memberships": 61,
+      "additions": 4,
+      "collisions": 1,
+      "existingVectorChanges": 2,
+      "outputBytes": 50003,
+      "exactIndependentOutput": true
+    },
+    "secondRound": {
+      "entities": 69,
+      "memberships": 59,
+      "expandedRecords": 53,
+      "selectedDeletions": 2,
+      "deleteModifyConflicts": 2,
+      "outputBytes": 49107,
+      "exactIndependentOutput": true
+    },
+    "allSurvivingAdditionalComponentFieldsExact": true,
+    "unrelatedRootOccurrencesPreserved": 43,
+    "originalInputBuffersUnchanged": true,
+    "newNativeAcceptance": "pending"
+  },
+  "limits": {
+    "observedModelsOnly": true,
+    "unobservedComponentBodiesRefused": true,
+    "profileVariantByModelAloneNotAssumed": true,
+    "completeDependencyClosure": false,
+    "allOriginalStrictScanAndSizeLimitsRetained": true,
+    "arbitraryOpaqueReferenceEncodingNotProven": true,
+    "expandedFullScenePerformanceNotMeasured": true,
+    "genuineNativeBranchMetadataRewritesNotSupported": true,
+    "unifiedAdditionDeletionInSameMerge": false,
+    "fullLockedTypecheck": false,
+    "fullNodeSuite": false,
+    "productionBuild": false,
+    "browser": false,
+    "windows": false,
+    "ordinaryMergeAdmissionChanged": false,
+    "newInstaller": false
+  },
+  "next": "Native acceptance of the final 49,107-byte successive-merge output. Then collect actual independently edited native branches to determine which native metadata and expanded profiles change in routine collaboration. Preserve exact unknown component bytes. Full locked build and platform gates remain open."
+}

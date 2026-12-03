@@ -77,3 +77,7 @@ The [mixed trial](mixed-standalone-trial.md) composes exact validated addition a
 ## Standalone deletion candidate — December 3, 2026
 
 The [deletion trial](standalone-deletion-trial.md) admits exact minimal-static removal with explicit whole-record delete/modify choices and independent existing-object transforms. Seven focused cases and all nine native-derived choice outputs passed. Native import and the measured deletion outcome passed: four intended removals absent, 67 surviving IDs/models/names/transforms correct, all 57 placed memberships exact. However, 51 records acquired 23 component fields each and seven roots changed. Prioritize expanded-native-profile and real independent-branch evidence before ordinary structural integration, alongside the planned unified addition/deletion/transform trial. No automatic normalization of opaque data is admitted. Locked build/platform validation remains pending; ordinary admission and develop are unchanged.
+
+## Expanded-static candidate — December 3, 2026
+
+The [expanded static profile candidate](expanded-static-trial.md) now recognizes twelve exact native-observed model/component profiles. Two successive constructed merge rounds passed from the actual expanded return, retaining full component data and all unrelated roots. The new native output is archived; acceptance remains pending. Next investigate genuine independent native editing branches and metadata deltas, then unify structural operations and validate the locked build. Ordinary integration remains separate.
