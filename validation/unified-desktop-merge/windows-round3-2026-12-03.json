@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "243af595cad9758d61288193f2fa13db9689a5a1",
+  "sourceTree": "901a93bdf118fb3c4fc047829a0976bbfc5e0271",
+  "scope": "Owner-executed Windows build; uploaded evidence ZIP and logged results verified, installer bytes not supplied independently.",
+  "windowsVersion": "10.0.19045.0",
+  "target": "x86_64-pc-windows-msvc",
+  "node": "24.15.0",
+  "rust": "1.100.1",
+  "cargo": "1.100.1",
+  "cargoJobs": 2,
+  "gates": {
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": {
+    "unitTests": {
+      "passed": 287,
+      "failed": 0,
+      "skipped": 14
+    },
+    "nativeCoreRegression": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browserTests": {
+      "passed": 16,
+      "failed": 0,
+      "nativeCasesIncluded": 2
+    },
+    "separateNativeBrowserRegression": {
+      "passed": 2,
+      "failed": 0
+    },
+    "releaseToolingTests": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 3
+    },
+    "storageTests": {
+      "passed": 32,
+      "failed": 0
+    },
+    "compilerMetadataProbe": {
+      "passed": 1,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "frontendBuild": "passed",
+    "desktopCheck": "passed",
+    "desktopTests": {
+      "commandPassed": true,
+      "individualTests": 0
+    },
+    "sourceIntegrity": "passed",
+    "finalIntegrity": "passed",
+    "installerBuild": "passed"
+  },
+  "installer": {
+    "name": "Candidate-MiliSync_0.2.0_x64-setup.exe",
+    "bytes": 1336206,
+    "reportedSha256": "9bbd827361e109cd9b1ed080f4fc87f27f4f22fa3fba5a716f48453180528275",
+    "signed": false,
+    "artifactBytesInspected": false
+  },
+  "notes": [
+    "Round 3 first failed with compiler out-of-memory. Owner closed Firefox and reran the original Round 3 package successfully. The low-memory resume launcher was not used.",
+    "Native core and browser checks repeat earlier accepted exact output fingerprints; no repeated official-editor import is needed for those bytes.",
+    "Desktop test command ran zero tests; its success confirms test-target compilation only."
+  ],
+  "remaining": {
+    "windowsRuntimeAcceptance": "pending",
+    "installerHashVerificationOnOwnerPC": "pending",
+    "published": false,
+    "updaterEnabled": false,
+    "developUpdated": false,
+    "mainUpdated": false
+  }
+}
