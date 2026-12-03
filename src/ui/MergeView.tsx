@@ -4,7 +4,7 @@ import { planDesktopMerge, resolveDesktopMerge } from '../core/index';
 import type { DesktopMergeConflict, DesktopMergePlan, WholeObjectConflict } from '../core/unified-standalone';
 import type { DecorationTransformTarget, GilChange, MergeResolutions, MergeSource, TransformTarget, Vector3 } from '../core/types';
 import { Icon } from './Icons';
-import { errorMessage, formatTimestamp } from './format';
+import { formatTransformNumber, errorMessage, formatTimestamp } from './format';
 
 interface MergeViewProps {
   bridge: DesktopBridge;
@@ -244,7 +244,7 @@ function ConflictCard({ conflict, selectedSource, disabled, onSelect, labels }: 
   const choices: MergeSource[] = ['base', 'local', 'incoming'];
   const label = conflict.kind === 'decoration-transform' ? `${decorationName(conflict.target, labels)} · ${conflict.property}` : conflict.label;
   const context = conflict.kind === 'decoration-transform' ? decorationContext(conflict.target, labels) : null;
-  return <fieldset className={`conflict-card ${conflict.kind === 'metadata' ? 'metadata-conflict' : ''} ${selectedSource ? 'conflict-decided' : ''}`} aria-label={context ? `${label} · ${context}` : conflict.kind === 'delete-modify' ? label : undefined} disabled={disabled}><legend><Icon name={conflict.kind === 'metadata' ? 'file' : 'merge'} size={17} /><span className="conflict-title">{conflict.kind === 'metadata' ? 'Other save information' : label}</span>{selectedSource && <span className="decision-check"><Icon name="check" size={14} />Decided</span>}</legend>{context && <p className="decoration-target-context">{context}</p>}<p className="conflict-description">{conflict.kind === 'metadata' ? 'Miliastra changed information MiliSync cannot combine yet. Choose one copy’s complete values; the other copies’ changes to this information will be excluded.' + (conflict.rootFields.includes(1) ? ' The controlled native tests used My copy. Other choices have not been tested in the editor.' : '') : conflict.description}</p><div className="conflict-choices">{choices.map(source => <label key={source} className={`conflict-choice ${selectedSource === source ? 'chosen' : ''}`}><div><input type="radio" name={`conflict-${conflict.id}`} value={source} checked={selectedSource === source} onChange={() => onSelect(source)} /><strong>{sourceLabels[source]}</strong></div>{conflict.kind === 'delete-modify' ? <ObjectChoice value={conflict[source]} /> : conflict.kind !== 'metadata' && <VectorValue value={conflict[source]} />}</label>)}</div></fieldset>;
+  return <fieldset className={`conflict-card ${conflict.kind === 'metadata' ? 'metadata-conflict' : ''} ${selectedSource ? 'conflict-decided' : ''}`} aria-label={context ? `${label} · ${context}` : conflict.kind === 'delete-modify' ? label : undefined} disabled={disabled}><legend><Icon name={conflict.kind === 'metadata' ? 'file' : 'merge'} size={17} /><span className="conflict-title">{conflict.kind === 'metadata' ? 'Other save information' : label}</span>{selectedSource && <span className="decision-check"><Icon name="check" size={14} />Decided</span>}</legend>{context && <p className="decoration-target-context">{context}</p>}<p className="conflict-description">{conflict.kind === 'metadata' ? 'Choose which version supplies the extra save information. Supported scene edits from both copies will still be merged. The other versions’ save information is excluded from this export, but their originals remain in History.' + (conflict.rootFields.includes(1) ? ' Our successful tests of this metadata pattern used My copy; the other choices have not been tested in Miliastra.' : '') : conflict.description}</p><div className="conflict-choices">{choices.map(source => <label key={source} className={`conflict-choice ${selectedSource === source ? 'chosen' : ''}`}><div><input type="radio" name={`conflict-${conflict.id}`} value={source} checked={selectedSource === source} onChange={() => onSelect(source)} /><strong>{sourceLabels[source]}</strong></div>{conflict.kind === 'delete-modify' ? <ObjectChoice value={conflict[source]} /> : conflict.kind !== 'metadata' && <VectorValue value={conflict[source]} />}</label>)}</div></fieldset>;
 }
 
 function ObjectChoice({ value }: { value: WholeObjectConflict['base'] | null }) {
@@ -253,6 +253,5 @@ function ObjectChoice({ value }: { value: WholeObjectConflict['base'] | null }) 
 }
 
 function VectorValue({ value }: { value: Vector3 }) {
-  const formatNumber = (number: number) => Number.isInteger(number) ? String(number) : String(Number(number.toPrecision(9)));
-  return <span className="vector-value"><span title={`X: ${value.x}`}><b>X</b> {formatNumber(value.x)}</span><span title={`Y: ${value.y}`}><b>Y</b> {formatNumber(value.y)}</span><span title={`Z: ${value.z}`}><b>Z</b> {formatNumber(value.z)}</span></span>;
+   return <span className="vector-value"><span title={`X: ${value.x}`}><b>X</b> {formatTransformNumber(value.x)}</span><span title={`Y: ${value.y}`}><b>Y</b> {formatTransformNumber(value.y)}</span><span title={`Z: ${value.z}`}><b>Z</b> {formatTransformNumber(value.z)}</span></span>;
 }

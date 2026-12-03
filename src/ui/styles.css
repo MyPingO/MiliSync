@@ -393,3 +393,14 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 @media (max-width: 960px) {
   .conflict-choice .object-choice-details { gap: 6px; }
 }
+.archived-projects { border-top: 1px solid var(--border); margin: 7px 0 0; padding: 12px 5px 0; }
+.archived-projects summary { cursor: pointer; font-size: 11px; color: #98afba; padding: 3px 4px 7px; }
+.archived-projects summary span { color: var(--dim); margin-left: 6px; }
+.archived-project { display: flex; align-items: center; gap: 6px; padding: 10px 4px; border-top: 1px solid #253640; }
+.archived-project .project-navigation-text { flex: 1; min-width: 0; }
+.archived-project .text-button { flex: 0 0 auto; font-size: 10px; }
+.project-management { margin-top: 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.project-management > span { color: #8199a7; font-size: 11px; }
+.remove-project-button { color: #d5b1a8; }
+.remove-project-dialog .share-intro strong { overflow-wrap: anywhere; }
+.remove-project-dialog .source-file-path { margin-bottom: 12px; }

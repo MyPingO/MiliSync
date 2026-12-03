@@ -370,3 +370,68 @@ fn managed_snapshot_links_and_export_parent_links_are_not_allowed_to_escape_safe
         .read_revision(&baseline.project_id, &revision.revision_id)
         .is_err());
 }
+#[test]
+fn archive_and_restore_preserve_history_across_restart_without_reading_or_writing_the_source() {
+    let (temporary, mut store, source) = create_fixture();
+    let baseline = store.create_project(&source).unwrap();
+    fs::write(&source, save_bytes(2)).unwrap();
+    let captured = store.capture_revision(&baseline.project_id, "Local edits", RevisionKind::Checkpoint).unwrap();
+    let identifiers: Vec<_> = captured.revisions.iter().map(|revision| revision.revision_id.clone()).collect();
+    store.archive_project(&baseline.project_id).unwrap();
+    let workspace = store.get_workspace().unwrap();
+    assert!(workspace.projects.is_empty());
+    assert_eq!(workspace.archived_projects.len(), 1);
+    assert_eq!(workspace.archived_projects[0].revisions.len(), 2);
+    assert!(!workspace.archived_projects[0].monitoring);
+    assert!(store.read_revision(&baseline.project_id, &identifiers[0]).is_err());
+    assert!(store.set_monitoring(&baseline.project_id, true).is_err());
+    assert_eq!(fs::read(&source).unwrap(), save_bytes(2));
+    fs::write(&source, save_bytes(3)).unwrap();
+    assert!(!store.refresh_monitored().unwrap());
+    drop(store);
+    let mut reopened = Store::open(temporary.path().join("history")).unwrap();
+    assert_eq!(reopened.get_workspace().unwrap().archived_projects[0].project_id, baseline.project_id);
+    let restored = reopened.restore_project(&baseline.project_id).unwrap();
+    assert!(!restored.monitoring);
+    assert_eq!(restored.revisions.iter().map(|revision| revision.revision_id.clone()).collect::<Vec<_>>(), identifiers);
+    assert_eq!(reopened.read_revision(&baseline.project_id, &identifiers[0]).unwrap(), save_bytes(1));
+    assert_eq!(reopened.read_revision(&baseline.project_id, &identifiers[1]).unwrap(), save_bytes(2));
+    assert_eq!(fs::read(&source).unwrap(), save_bytes(3));
+    assert!(reopened.get_workspace().unwrap().archived_projects.is_empty());
+    assert!(!reopened.refresh_monitored().unwrap());
+    reopened.set_monitoring(&baseline.project_id, true).unwrap();
+    assert!(reopened.refresh_monitored().unwrap());
+    assert_eq!(reopened.get_workspace().unwrap().projects[0].revisions.len(), 3);
+}
+
+#[test]
+fn opening_an_archived_working_path_restores_its_existing_project() {
+    let (_temporary, mut store, source) = create_fixture();
+    let baseline = store.create_project(&source).unwrap();
+    store.archive_project(&baseline.project_id).unwrap();
+    let restored = store.create_project(&source).unwrap();
+    assert_eq!(restored.project_id, baseline.project_id);
+    assert_eq!(restored.revisions[0].revision_id, baseline.revisions[0].revision_id);
+    assert!(!restored.monitoring);
+    assert!(store.get_workspace().unwrap().archived_projects.is_empty());
+}
+
+#[test]
+fn archived_sources_remain_protected_even_when_missing_and_restore_does_not_require_the_source() {
+    let (temporary, mut store, source) = create_fixture();
+    let first = store.create_project(&source).unwrap();
+    let other_source = temporary.path().join("Other.gil");
+    fs::write(&other_source, save_bytes(2)).unwrap();
+    let second = store.create_project(&other_source).unwrap();
+    store.archive_project(&first.project_id).unwrap();
+    fs::remove_file(&source).unwrap();
+    assert!(store.export_revision(&second.project_id, &second.revisions[0].revision_id, &source).is_err());
+    assert!(!source.exists());
+    let restored = store.restore_project(&first.project_id).unwrap();
+    assert_eq!(restored.project_id, first.project_id);
+    assert_eq!(store.read_revision(&first.project_id, &first.revisions[0].revision_id).unwrap(), save_bytes(1));
+    assert!(!source.exists());
+    assert!(store.archive_project("../outside").is_err());
+    assert!(store.restore_project("../outside").is_err());
+    assert!(store.archive_project("00000000000000000000000000000000").is_err());
+}

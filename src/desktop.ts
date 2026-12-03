@@ -10,6 +10,8 @@ export function createDesktopBridge(): DesktopBridge {
     mode: 'desktop',
     getWorkspace: () => invoke<WorkspaceState>('get_workspace'),
     createProject: () => invoke<ProjectSummary | null>('create_project'),
+    archiveProject: projectId => invoke<void>('archive_project', { projectId }),
+    restoreProject: projectId => invoke<ProjectSummary>('restore_project', { projectId }),
     captureRevision: (projectId, label) => invoke<ProjectSummary>('capture_revision', { projectId, label }),
     importRevision: projectId => invoke<ProjectSummary | null>('import_revision', { projectId }),
     readRevision: async (projectId, revisionId) => decodeBytes(await invoke<string>('read_revision', { projectId, revisionId })),

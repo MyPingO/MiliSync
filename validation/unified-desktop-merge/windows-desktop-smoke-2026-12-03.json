@@ -16,7 +16,14 @@
     "objectAdditions": 2,
     "identityCollisionResolved": true,
     "deleteModifyConflictDisplayed": true,
-    "unresolvedExportDisabled": true
+    "unresolvedExportDisabled": true,
+    "restartHistoryDisplayedFourVersions": true,
+    "restartDisplayedHashes": [
+      "ece008b4",
+      "a11df9a9",
+      "5227ad09",
+      "4dab38ef"
+    ]
   },
   "output": {
     "filename": "Desktop_Merge_Test.gil",
@@ -29,7 +36,7 @@
     "byteDifferences": 0
   },
   "limitations": {
-    "restartPersistenceTested": false,
+    "restartPersistenceTested": true,
     "desktopSharingPackageRoundTripTested": false,
     "desktopProtectedDestinationRefusalTested": false,
     "uninstallTested": false,
@@ -44,5 +51,6 @@
     "Readable rounded transform values without changing stored bytes",
     "Clearer save-information conflict language",
     "Update overview copy to reflect supported structural merge operations"
-  ]
+  ],
+  "restartScope": "Owner supplied the history screenshot after the requested close/reopen test. All four recorded fingerprint prefixes remain present. No separate byte-read of every reopened snapshot was performed."
 }

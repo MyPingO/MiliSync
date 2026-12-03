@@ -4,13 +4,14 @@ import { BrandMark, Icon } from './Icons';
 import { errorMessage, formatBytes, formatTimestamp } from './format';
 import { MergeView } from './MergeView';
 import { ShareDialog } from './ShareDialog';
+import { RemoveProjectDialog } from './RemoveProjectDialog';
 import './styles.css';
 
 type Tab = 'overview' | 'merge' | 'history';
 type Notice = { kind: 'success' | 'error' | 'info'; message: string };
 
 export default function App({ bridge }: { bridge: DesktopBridge }) {
-  const [workspace, setWorkspace] = useState<WorkspaceState>({ projects: [], storagePath: '' });
+  const [workspace, setWorkspace] = useState<WorkspaceState>({ projects: [], archivedProjects: [], storagePath: '' });
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [loading, setLoading] = useState(true);
@@ -19,6 +20,8 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
   const [checkpointLabel, setCheckpointLabel] = useState('');
   const [preferredIncomingId, setPreferredIncomingId] = useState<string | null>(null);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const [shareError, setShareError] = useState<string | null>(null);
   const mounted = useRef(true);
   const refreshSequence = useRef(0);
@@ -75,6 +78,8 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
     setPreferredIncomingId(null);
     setShareDialogOpen(false);
     setShareError(null);
+    setRemoveDialogOpen(false);
+    setRemoveError(null);
     setNotice(null);
   }
 
@@ -86,7 +91,38 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
       selectProject(project.projectId);
       setNotice({ kind: 'success', message: bridge.mode === 'preview'
         ? `${project.name} was added to this preview. Its history lasts only for this tab.`
-        : `${project.name} is ready. Its initial version is safely stored.` });
+        : `${project.name} is ready. Its saved versions are available in History.` });
+    });
+  }
+
+  async function removeProject() {
+    if (!selectedProject || busy) return;
+    const project = selectedProject;
+    setBusy('remove-project');
+    setRemoveError(null);
+    setNotice(null);
+    try {
+      await bridge.archiveProject(project.projectId);
+      setRemoveDialogOpen(false);
+      setActiveTab('overview');
+      setPreferredIncomingId(null);
+      setCheckpointLabel('');
+      await refreshWorkspace();
+      setNotice({ kind: 'success', message: `${project.name} was removed from the workspace. Its source and history are preserved; restore it from Archived projects.` });
+    } catch (error) {
+      setRemoveError(errorMessage(error));
+      setNotice({ kind: 'error', message: errorMessage(error) });
+    } finally {
+      if (mounted.current) setBusy(null);
+    }
+  }
+
+  function restoreProject(projectId: string) {
+    void runAction('restore-project', async () => {
+      const project = await bridge.restoreProject(projectId);
+      await refreshWorkspace();
+      selectProject(project.projectId);
+      setNotice({ kind: 'success', message: `${project.name} was restored with its saved versions. Automatic capture remains paused.` });
     });
   }
 
@@ -164,6 +200,13 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
           {project.monitoring && <span className={`status-dot ${project.sourceStatus ? 'warning-dot' : ''}`} title={project.sourceStatus || 'Automatic capture is on'} />}
         </button>)}
         {!loading && workspace.projects.length === 0 && <p className="sidebar-empty">Your projects will appear here.</p>}
+        {workspace.archivedProjects.length > 0 && <details className="archived-projects">
+          <summary>Archived projects <span>{workspace.archivedProjects.length}</span></summary>
+          {workspace.archivedProjects.map(project => <div className="archived-project" key={project.projectId}>
+            <div className="project-navigation-text"><strong title={project.sourcePath}>{project.name}</strong><span>{project.revisions.length} saved {project.revisions.length === 1 ? 'version' : 'versions'}</span></div>
+            <button className="text-button" disabled={Boolean(busy)} aria-label={`Restore ${project.name}`} onClick={() => restoreProject(project.projectId)}>Restore</button>
+          </div>)}
+        </details>}
       </nav>
       <div className="sidebar-bottom">
         <div className="local-label"><span className="status-dot" />{bridge.mode === 'preview' ? 'Temporary preview' : 'Local workspace'}</div>
@@ -211,7 +254,8 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
                 </div>
                 <div className="section-heading"><div><h2>Recent versions</h2><p>Your source file and incoming copies stay separate.</p></div><button className="text-button" onClick={() => setActiveTab('history')}>View history<Icon name="arrow" size={15} /></button></div>
                 <RevisionList revisions={revisions.slice(0, 4)} busy={busy} onExport={exportRevision} />
-                <div className="scope-note"><Icon name="info" size={16} /><p>Merge supported position, rotation, and scale edits on existing objects and attached decorations. Decoration values stay relative to an unchanged parent. Other scene changes are flagged for review or blocked.</p></div>
+                <div className="scope-note"><Icon name="info" size={16} /><p>Combine supported object and decoration transforms, standalone static additions, deletions, and ID collisions. Unsupported edits block export rather than being silently dropped.</p></div>
+                <div className="project-management"><button className="text-button remove-project-button" disabled={Boolean(busy)} onClick={() => { setRemoveError(null); setRemoveDialogOpen(true); }}>Remove project</button><span>Remove from the workspace without deleting files.</span></div>
               </section>}
 
               {activeTab === 'history' && <section className="tab-content" aria-label="Version history"><div className="section-heading history-heading"><div><h2>A version to come back to</h2><p>Export any saved version as a separate GIL file, then import it into Miliastra.</p></div><span className="subtle-tag">{formatBytes(revisions.reduce((total, revision) => total + revision.byteLength, 0))} across versions</span></div><RevisionList revisions={revisions} busy={busy} onExport={exportRevision} /><p className="help-text history-footnote">{bridge.mode === 'preview' ? 'Preview history is temporary and disappears after reload. Export copies you want to keep.' : 'Versions stay on this computer. An exported copy leaves your working file untouched.'}</p></section>}
@@ -221,6 +265,7 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
       </div>
     </main>
     {shareDialogOpen && selectedProject && <ShareDialog key={selectedProject.projectId} project={selectedProject} busy={busy === 'share'} error={shareError} onClose={() => setShareDialogOpen(false)} onExport={exportChangePackage} />}
+    {removeDialogOpen && selectedProject && <RemoveProjectDialog key={selectedProject.projectId} project={selectedProject} busy={Boolean(busy)} error={removeError} onClose={() => setRemoveDialogOpen(false)} onRemove={removeProject} />}
   </div>;
 }
 

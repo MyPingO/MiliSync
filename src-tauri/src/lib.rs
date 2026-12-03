@@ -218,6 +218,28 @@ async fn set_monitoring(
     Ok(project)
 }
 
+#[tauri::command]
+async fn archive_project(
+    app: AppHandle,
+    state: State<'_, SharedStore>,
+    project_id: String,
+) -> Result<(), String> {
+    with_store(&state, |store| store.archive_project(&project_id))?;
+    publish_change(&app);
+    Ok(())
+}
+
+#[tauri::command]
+async fn restore_project(
+    app: AppHandle,
+    state: State<'_, SharedStore>,
+    project_id: String,
+) -> Result<ProjectSummary, String> {
+    let project = with_store(&state, |store| store.restore_project(&project_id))?;
+    publish_change(&app);
+    Ok(project)
+}
+
 fn with_store<Value>(
     state: &SharedStore,
     operation: impl FnOnce(&mut Store) -> Result<Value, milisync_store::StoreError>,
@@ -284,6 +306,8 @@ pub fn run() {
             export_change_package,
             export_merge,
             set_monitoring,
+            archive_project,
+            restore_project,
         ])
         .build(tauri::generate_context!());
     let application = match application {

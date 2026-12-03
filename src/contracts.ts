@@ -22,6 +22,7 @@ export interface ProjectSummary {
 
 export interface WorkspaceState {
   projects: ProjectSummary[];
+  archivedProjects: ProjectSummary[];
   storagePath: string;
 }
 
@@ -29,6 +30,8 @@ export interface DesktopBridge {
   readonly mode: 'desktop' | 'preview';
   getWorkspace(): Promise<WorkspaceState>;
   createProject(): Promise<ProjectSummary | null>;
+  archiveProject(projectId: string): Promise<void>;
+  restoreProject(projectId: string): Promise<ProjectSummary>;
   captureRevision(projectId: string, label: string): Promise<ProjectSummary>;
   importRevision(projectId: string): Promise<ProjectSummary | null>;
   readRevision(projectId: string, revisionId: string): Promise<Uint8Array>;

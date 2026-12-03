@@ -74,6 +74,7 @@ pub struct ProjectSummary {
 #[serde(rename_all = "camelCase")]
 pub struct WorkspaceState {
     pub projects: Vec<ProjectSummary>,
+    pub archived_projects: Vec<ProjectSummary>,
     pub storage_path: String,
 }
 
@@ -83,6 +84,8 @@ struct ProjectManifest {
     schema_version: u32,
     generation: u64,
     last_source_hash: String,
+    #[serde(default)]
+    archived: bool,
     project: ProjectSummary,
 }
 
@@ -131,6 +134,7 @@ impl Store {
 
     pub fn get_workspace(&self) -> StoreResult<WorkspaceState> {
         let mut projects = Vec::new();
+        let mut archived_projects = Vec::new();
         for entry in fs::read_dir(self.root.join("projects"))? {
             let entry = entry?;
             if entry.file_type()?.is_symlink() {
@@ -144,13 +148,20 @@ impl Store {
             let project_id = entry.file_name().to_string_lossy().into_owned();
             validate_identifier(&project_id)?;
             match self.load_manifest(&project_id)? {
+                Some(manifest) if manifest.archived => {
+                    let mut project = self.summary(manifest.project);
+                    project.monitoring = false;
+                    archived_projects.push(project);
+                }
                 Some(manifest) => projects.push(self.summary(manifest.project)),
                 None => continue,
             }
         }
         projects.sort_by(|left, right| right.updated_at.cmp(&left.updated_at));
+        archived_projects.sort_by(|left, right| right.updated_at.cmp(&left.updated_at));
         Ok(WorkspaceState {
             projects,
+            archived_projects,
             storage_path: self.root.to_string_lossy().into_owned(),
         })
     }
@@ -167,13 +178,20 @@ impl Store {
             .to_str()
             .ok_or_else(|| message("The selected path is not valid Unicode."))?
             .to_owned();
-        if let Some(existing) = self
-            .get_workspace()?
+        let workspace = self.get_workspace()?;
+        if let Some(existing) = workspace
             .projects
             .into_iter()
             .find(|project| paths_equal(Path::new(&project.source_path), &source_path))
         {
             return Ok(existing);
+        }
+        if let Some(archived) = workspace
+            .archived_projects
+            .into_iter()
+            .find(|project| paths_equal(Path::new(&project.source_path), &source_path))
+        {
+            return self.restore_project(&archived.project_id);
         }
         let bytes = read_stable_save(&source_path)?;
         let content_hash = self.store_object(&bytes)?;
@@ -203,6 +221,7 @@ impl Store {
             schema_version: 1,
             generation: 1,
             last_source_hash: content_hash,
+            archived: false,
             project: project.clone(),
         };
         fs::create_dir(self.project_directory(&project_id)?)?;
@@ -344,6 +363,40 @@ impl Store {
         Ok(self.summary(manifest.project))
     }
 
+    /// Remove an active project from the workspace without deleting its history or source.
+    pub fn archive_project(&mut self, project_id: &str) -> StoreResult<()> {
+        let mut manifest = self.require_manifest(project_id)?;
+        manifest.archived = true;
+        manifest.project.monitoring = false;
+        manifest.generation = next_generation(manifest.generation)?;
+        self.publish_manifest(&manifest)?;
+        self.source_statuses.remove(project_id);
+        self.source_observations.remove(project_id);
+        Ok(())
+    }
+
+    /// Restore the original project and its version identifiers. Monitoring stays paused.
+    pub fn restore_project(&mut self, project_id: &str) -> StoreResult<ProjectSummary> {
+        let mut manifest = self.load_manifest(project_id)?
+            .ok_or_else(|| message("This project could not be found."))?;
+        if !manifest.archived {
+            return Ok(self.summary(manifest.project));
+        }
+        if self.get_workspace()?.projects.iter().any(|project| {
+            project.project_id != project_id
+                && paths_equal(Path::new(&project.source_path), Path::new(&manifest.project.source_path))
+        }) {
+            return Err(message("This working file already belongs to an active project. Remove that project before restoring this history."));
+        }
+        manifest.archived = false;
+        manifest.project.monitoring = false;
+        manifest.generation = next_generation(manifest.generation)?;
+        self.publish_manifest(&manifest)?;
+        self.source_statuses.remove(project_id);
+        self.source_observations.remove(project_id);
+        Ok(self.summary(manifest.project))
+    }
+
     pub fn refresh_monitored(&mut self) -> StoreResult<bool> {
         let projects = self.get_workspace()?.projects;
         let mut changed = false;
@@ -475,8 +528,12 @@ impl Store {
     }
 
     fn require_manifest(&self, project_id: &str) -> StoreResult<ProjectManifest> {
-        self.load_manifest(project_id)?
-            .ok_or_else(|| message("This project could not be found."))
+        let manifest = self.load_manifest(project_id)?
+            .ok_or_else(|| message("This project could not be found."))?;
+        if manifest.archived {
+            return Err(message("This project is archived. Restore it before using its saved versions."));
+        }
+        Ok(manifest)
     }
 
     fn load_manifest(&self, project_id: &str) -> StoreResult<Option<ProjectManifest>> {
@@ -673,10 +730,11 @@ impl Store {
                 "Export to a folder outside MiliSync's managed history.",
             ));
         }
-        for project in self.get_workspace()?.projects {
+        let workspace = self.get_workspace()?;
+        for project in workspace.projects.into_iter().chain(workspace.archived_projects) {
             if paths_equal(&resolved_destination, Path::new(&project.source_path)) {
                 return Err(message(
-                    "MiliSync will not overwrite a monitored source save. Choose a new filename.",
+                    "MiliSync will not overwrite a monitored or archived source save. Choose a new filename.",
                 ));
             }
         }

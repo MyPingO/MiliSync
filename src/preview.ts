@@ -49,12 +49,14 @@ function downloadFile(bytes: Uint8Array, filename: string): string {
 
 export function createPreviewBridge(): DesktopBridge {
   const projects = new Map<string, ProjectSummary>();
+  const archivedProjectIds = new Set<string>();
   const revisions = new Map<string, Uint8Array>();
   const listeners = new Set<() => void>();
 
   function getProject(projectId: string): ProjectSummary {
     const project = projects.get(projectId);
     if (!project) throw new Error('This preview project is no longer available. Open the GIL save again.');
+    if (archivedProjectIds.has(projectId)) throw new Error('Restore this archived project before using its versions.');
     return project;
   }
 
@@ -81,7 +83,24 @@ export function createPreviewBridge(): DesktopBridge {
 
   return {
     mode: 'preview',
-    getWorkspace: async () => ({ projects: structuredClone([...projects.values()]), storagePath: 'Browser preview · temporary session only' }),
+    getWorkspace: async () => ({
+      projects: structuredClone([...projects.values()].filter(project => !archivedProjectIds.has(project.projectId))),
+      archivedProjects: structuredClone([...projects.values()].filter(project => archivedProjectIds.has(project.projectId))),
+      storagePath: 'Browser preview · temporary session only',
+    }),
+    archiveProject: async projectId => {
+      const project = getProject(projectId);
+      project.monitoring = false;
+      archivedProjectIds.add(projectId);
+      for (const listener of listeners) listener();
+    },
+    restoreProject: async projectId => {
+      const project = projects.get(projectId);
+      if (!project) throw new Error('This preview project is no longer available.');
+      archivedProjectIds.delete(projectId);
+      for (const listener of listeners) listener();
+      return structuredClone(project);
+    },
     createProject: async () => {
       const file = await selectFile();
       if (!file) return null;
