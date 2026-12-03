@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Batch collision developer candidate — December 3, 2026
+
+Seven real Node scanner tests and seven isolated actual-source batch cases passed. The native-derived 32-addition fixture, with twelve collisions, reproduced an independently constructed exact 31,477-byte output, with all 39 prior entity records and 29 prior memberships unchanged. The new native import/re-export remains pending. See the [scope](standalone-batch-collision-trial.md) and [receipt](../validation/standalone-batch-collisions/2026-12-03.json). No full locked build or desktop validation is claimed.
+
 ## Isolated single-collision developer candidate — December 2, 2026
 
 The [collision trial](standalone-collision-trial.md) passed eight Node identity-helper tests and 33 focused actual-source checks using isolated V8 type erasure, including the exact previously accepted native union. Its [receipt](../validation/standalone-collisions/2026-12-02.json) distinguishes these checks from the unrun locked test suite and build. No new native import or general dependency-closure claim is made. The ordinary merge rules, installer and develop remain unchanged.

@@ -65,3 +65,7 @@ Avoid inventing live native synchronization. A separate future integration could
 ## Isolated collision candidate — December 2, 2026
 
 A [single-collision developer trial](standalone-collision-trial.md) now retains the local identity and allocates a fresh incoming identity for two distinct template-bound minimal-static additions. The identity helper passed eight real Node tests, and the supplementary collision replay passed 33 focused checks and reproduced the accepted native union byte-for-byte. It remains isolated pending the normal repository suite, broader native evidence and performance checks. The ordinary standalone-addition integration candidate remains separate and still awaits its locked build and validation. Neither candidate changes ordinary structural export on develop.
+
+## Batch collision candidate — December 3, 2026
+
+The [batch collision trial](standalone-batch-collision-trial.md) passed seven real Node scanner tests and seven isolated actual-source batch cases, including 64 simultaneous collisions / 128 additions. The 32-addition native-derived fixture preserves all 39 original entities and produces 71 total entities, with twelve remapped IDs and eight noncolliding additions. Independent reconstruction matches the exact retained output. New native acceptance and locked full-suite/build checks are pending. Ordinary merge admission, develop and the installed application remain unchanged.

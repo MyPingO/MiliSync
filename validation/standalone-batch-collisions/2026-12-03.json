@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "branch": "feature/standalone-batch-collision-trial",
+  "implementationCommit": "16261fda11087d98a4c51f5786dd790543ef058f",
+  "parentCollisionCheckpoint": "67d4aa1b46ec7902b40fed45bc333dcf86a6dc2e",
+  "scope": "Standalone batch collision developer candidate. Distinct colliding minimal-static additions only; no ordinary merge admission.",
+  "scanner": {
+    "algorithm": "Aho-Corasick, canonical and padded varints, both fixed-width orders, decimal text",
+    "nodeTestsPassed": 7,
+    "nodeTestsFailed": 0,
+    "nodeVersion": "22.16.0",
+    "sourceBlob": "f9b290fee46dbddf2e227195036c62ab78a9c56a",
+    "testBlob": "436aa8beee5ed317a588358d156eb78f5caee4b5",
+    "durationMilliseconds": 270.387303,
+    "completeDependencyClosure": false
+  },
+  "focusedBatchTests": {
+    "passed": 7,
+    "failed": 0,
+    "testBlob": "5fbb964bcff3bccf50f94940076757b66d255069",
+    "execution": "Actual pinned production source and repository test callbacks, custom syntactic TypeScript erasure and isolated V8 assertion/test/UTF-8/clone compatibility functions. Not the normal Node test runner. No mocked GIL writer.",
+    "cases": [
+      "Partial overlaps preserve noncolliding additions and both branch orders",
+      "128 additions / 64 collisions, excessive count refusal",
+      "Matching additions, disjoint inputs and mixed edits refused",
+      "Occupied allocation candidates skipped and opaque references refused",
+      "Metadata choices and registry order preserved",
+      "Caller mutation cannot alter retained plan",
+      "Single collision output equals original API"
+    ]
+  },
+  "nativeDerivedBatch": {
+    "constructedBranches": true,
+    "authenticIndependentNativeEditHistory": false,
+    "newNativeImportPerformed": false,
+    "nativeAcceptance": "pending",
+    "archiveCommit": "2a961a3f6cc3109463270a1b4b1237d37f779e8e",
+    "archive": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/2a961a3f6cc3109463270a1b4b1237d37f779e8e/generated/milisync/standalone-batch-collision-2026-12-03",
+    "baseSha256": "533205de425a1f794aa3d7f515d0426074fd9139fd73e0627fd0d574b346afee",
+    "localSha256": "eb1ea72429d9cd259e4532eab2def857401db73713b1aebcb3f643f2f3abb5fc",
+    "incomingSha256": "7db76344712ccc6ee8321d53f9f1e03b7c82537ceb3248e579766deff9978949",
+    "mergedSha256": "f5cfbc1e75f9378d6044a54f6556281e71e1ffe7eac248e225e2db22fb51b17a",
+    "byteLength": 31477,
+    "originalEntities": 39,
+    "localAdditions": 16,
+    "incomingAdditions": 16,
+    "collisions": 12,
+    "noncollidingAdditions": 8,
+    "mergedEntities": 71,
+    "originalMemberships": 29,
+    "mergedMemberships": 61,
+    "retainedEntityRecordsByteIdentical": true,
+    "retainedMembershipsByteIdentical": true,
+    "unrelatedRootOccurrencesPreserved": 43,
+    "exactExpectedUnion": true,
+    "independentPythonReconstructionAllThreeGeneratedHashesMatch": true,
+    "privateArchiveBlobAndLengthReadbackVerified": 4,
+    "isolatedPlanningMilliseconds": 848,
+    "isolatedPlanAndResolveMilliseconds": 1013,
+    "planningBatchScreenBytes": 146249,
+    "measurementQualification": "One small constructed native-derived fixture in the isolated loader, not a full-project benchmark."
+  },
+  "sourceBlobs": [
+    {
+      "path": "src/core/standalone-batch-collision-trial.ts",
+      "sha": "0afaa230fc49aa0d1f014bc518967eaac0943178"
+    },
+    {
+      "path": "src/core/standalone-batch-collision-identity.ts",
+      "sha": "f9b290fee46dbddf2e227195036c62ab78a9c56a"
+    },
+    {
+      "path": "src/core/standalone-addition-trial.ts",
+      "sha": "6bd605449005e640a91112a9f903a7edc787d617"
+    },
+    {
+      "path": "src/core/standalone-addition-source.ts",
+      "sha": "dda5049efb77afc4267499fdda43c19450e60169"
+    },
+    {
+      "path": "src/core/standalone-collision-trial.ts",
+      "sha": "d8b00d06ce5735844d270e3356a25d936a97db12"
+    },
+    {
+      "path": "src/core/standalone-collision-identity.ts",
+      "sha": "dfe5c553b94bd5b23b0936e15bc1baca962f2cd2"
+    }
+  ],
+  "limits": {
+    "combinedAdditions": 128,
+    "collisions": 64,
+    "extraAllocationCandidates": 32,
+    "scannerRequests": 256,
+    "scannerChargedBytes": 1073741824,
+    "strictAdditionLimitsRetained": true,
+    "completeDependencyClosure": false,
+    "arbitraryOpaqueReferenceEncodingsNotProven": true,
+    "ordinaryMergeAdmissionChanged": false,
+    "fullProjectStressTest": false,
+    "fullLockedNodeSuite": false,
+    "fullTypecheck": false,
+    "productionBuild": false,
+    "storageTests": false,
+    "browser": false,
+    "windows": false,
+    "release": false
+  },
+  "next": "New native import/re-export test of the 71-entity file. Run locked full repository tests/build on the candidate and existing ordinary integration. Extend reference coverage before any ordinary remapping admission."
+}
