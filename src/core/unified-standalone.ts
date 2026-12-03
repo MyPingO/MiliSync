@@ -10,7 +10,7 @@ import { planStandaloneDeletionTrial, resolveStandaloneDeletionTrial, standalone
 import type { DeleteModifyConflict, StandaloneDeletionTrialPlan } from './standalone-deletion-trial.ts';
 import { screenIdentityBatch, batchCollisionScreenLimits } from './standalone-batch-collision-identity.ts';
 import type { IdentityScreenBudget } from './standalone-collision-identity.ts';
-import { bytesEqual, concatenateBytes, encodeBytesField, encodeUnsignedField, parseWireMessage, readUnsignedValue, replaceLengthDelimitedPayload } from './vendor/binary/wire.ts';
+import { bytesEqual, concatenateBytes, encodeBytesField, encodeUnsignedField, encodeUnsignedVarint, parseWireMessage, readUnsignedValue, replaceLengthDelimitedPayload } from './vendor/binary/wire.ts';
 import type { WireField } from './vendor/binary/wire.ts';
 import { writeContainer } from './vendor/binary/container.ts';
 import type { LocatedObject } from './vendor/scene/fields.ts';
@@ -50,6 +50,7 @@ interface UnifiedState {
   screenedIdentities: string[];
   screenedBytes: number;
   metadataRoots: number[];
+  projectValues: bigint[];
 }
 
 const sourceNames: readonly MergeSource[] = ['base', 'local', 'incoming'];
@@ -148,6 +149,34 @@ function verifyLayout(base: StandaloneAdditionSource, branch: StandaloneAddition
   validateMetadata(base, branch);
 }
 
+/** Raw-byte refusal guard for the observed project-metadata scalar; its semantics remain unknown. */
+function screenProjectValues(source: StandaloneAdditionSource, values: readonly bigint[]): void {
+  if (!values.length) return;
+  const field = exactField(source, 1);
+  const ownValue = canonicalScalar(field);
+  const bytes = source.parsed.bytes;
+  const approvedOffset = field.value.byteOffset - bytes.byteOffset;
+  requireCondition(field.value.buffer === bytes.buffer && approvedOffset >= 20 && approvedOffset + field.value.length <= bytes.length - 4,
+    'Project metadata is outside its owned source.');
+  for (const value of values) {
+    const canonical = encodeUnsignedVarint(value);
+    const fixed = new Uint8Array(4);
+    new DataView(fixed.buffer).setUint32(0, Number(value), true);
+    const patterns = [canonical, fixed, fixed.slice().reverse(), new TextEncoder().encode(value.toString())];
+    for (let padding = 0; padding < 10 - canonical.length; padding++) {
+      patterns.push(concatenateBytes([canonical.slice(0, -1), Uint8Array.of(canonical[canonical.length - 1]! | 128),
+        new Uint8Array(padding).fill(128), Uint8Array.of(0)]));
+    }
+    for (const [patternIndex, pattern] of patterns.entries()) {
+      for (let offset = bytes.indexOf(pattern[0]!); offset >= 0; offset = bytes.indexOf(pattern[0]!, offset + 1)) {
+        if (offset + pattern.length > bytes.length || !pattern.every((byte, index) => bytes[offset + index] === byte)) continue;
+        requireCondition(patternIndex === 0 && value === ownValue && offset === approvedOffset,
+          'A project-metadata scalar may occur outside its selected metadata field.');
+      }
+    }
+  }
+}
+
 function registryFor(base: StandaloneAdditionSource, removed: ReadonlySet<string>, added: readonly VerifiedStandaloneAddition[]): Uint8Array {
   const removedFields = new Set([...removed].map(identity => requireStandaloneStaticRecord(base, identity).membership.field));
   const groups = new Map<string, Uint8Array[]>();
@@ -160,14 +189,15 @@ function registryFor(base: StandaloneAdditionSource, removed: ReadonlySet<string
   }
   const replacements = new Map<WireField, Uint8Array>();
   for (const group of base.groups) {
-    const retained = group.fields.filter(field => !removedFields.has(field));
     const entries = groups.get(group.identity) ?? [];
-    let insertion = retained.length;
-    for (let ordinal = retained.length - 1; ordinal >= 0; ordinal--) {
-      if (retained[ordinal]!.fieldNumber === 5) { insertion = ordinal + 1; break; }
+    let insertion = group.fields.length;
+    for (let ordinal = group.fields.length - 1; ordinal >= 0; ordinal--) {
+      if (group.fields[ordinal]!.fieldNumber === 5) { insertion = ordinal + 1; break; }
     }
-    const payload = concatenateBytes([...retained.slice(0, insertion).map(field => field.encoded), ...entries,
-      ...retained.slice(insertion).map(field => field.encoded)]);
+    // Anchor new memberships in the ancestor group, even if its last member is removed.
+    const before = group.fields.slice(0, insertion).filter(field => !removedFields.has(field));
+    const after = group.fields.slice(insertion).filter(field => !removedFields.has(field));
+    const payload = concatenateBytes([...before.map(field => field.encoded), ...entries, ...after.map(field => field.encoded)]);
     replacements.set(group.field, replaceLengthDelimitedPayload(group.field, payload));
   }
   const tab = replaceLengthDelimitedPayload(base.tab, concatenateBytes(base.tabFields.map(field => replacements.get(field) ?? field.encoded)));
@@ -268,11 +298,16 @@ function planUnified(baseBytes: Uint8Array, localBytes: Uint8Array, incomingByte
   requireCondition(baseBytes.length + localBytes.length + incomingBytes.length <= maximumGilBytes, 'Structural source files exceed the combined 64 MiB limit.');
   const base = readSource(baseBytes);
   const sources = { base, local: readSource(localBytes), incoming: readSource(incomingBytes) };
-  const projections = { local: projectBranch(base, sources.local), incoming: projectBranch(base, sources.incoming) };
-  const addedCount = projections.local.added.length + projections.incoming.added.length;
-  const removed = new Set([...projections.local.removed, ...projections.incoming.removed]);
+  const addedCount = editedSources.reduce((total, source) => total + [...sources[source].entitiesByIdentity.keys()]
+    .filter(identity => !base.entitiesByIdentity.has(identity)).length, 0);
+  const removed = new Set([...base.entitiesByIdentity.keys()].filter(identity =>
+    !sources.local.entitiesByIdentity.has(identity) || !sources.incoming.entitiesByIdentity.has(identity)));
   requireCondition(addedCount + removed.size > 0 && addedCount <= standaloneAdditionTrialLimits.additions
     && removed.size <= standaloneDeletionTrialLimits.deletionTargets, 'Structural changes exceed the verified operation limits.');
+  const projections = { local: projectBranch(base, sources.local), incoming: projectBranch(base, sources.incoming) };
+  const metadataRoots = editedSources.some(source => metadataDiffers(base, sources[source], [1, 2])) ? extendedEnvelope : normalEnvelope;
+  const projectValues = metadataRoots === extendedEnvelope ? [...new Set(sourceNames.map(source => canonicalScalar(exactField(sources[source], 1))))] : [];
+  for (const source of sourceNames) screenProjectValues(sources[source], projectValues);
   const localIdentities = new Set(projections.local.added.map(addition => addition.entityId));
   const hasCollisions = projections.incoming.added.some(addition => localIdentities.has(addition.entityId));
   let mappings: StandaloneBatchCollisionMapping[] = [];
@@ -304,7 +339,6 @@ function planUnified(baseBytes: Uint8Array, localBytes: Uint8Array, incomingByte
   requireCondition(screenedIdentities.length <= batchCollisionScreenLimits.identities, 'Too many distinct identities for complete source screening.');
   const budget: IdentityScreenBudget = { screenedBytes: 0 };
   for (const source of sourceNames) screen(sources[source], screenedIdentities, budget);
-  const metadataRoots = editedSources.some(source => metadataDiffers(base, sources[source], [1, 2])) ? extendedEnvelope : normalEnvelope;
   const conflicts: DesktopMergeConflict[] = retainedPlan.conflicts.map(conflict => conflict.kind === 'delete-modify' ? {
     ...conflict, label: (conflict.name || 'Object ' + conflict.entityId) + ' · delete or keep',
     description: 'One copy deleted this object and the other modified it. Keep one complete object record, or choose the copy where it was deleted.',
@@ -341,7 +375,7 @@ function planUnified(baseBytes: Uint8Array, localBytes: Uint8Array, incomingByte
       'Import the exported copy into a disposable native-editor project and verify it before using it as a shared baseline.',
     ],
   };
-  unifiedStates.set(plan, { sources, additionUnion, retainedPlan, conflicts: structuredClone(conflicts), screenedIdentities, screenedBytes: budget.screenedBytes, metadataRoots: [...metadataRoots] });
+  unifiedStates.set(plan, { sources, additionUnion, retainedPlan, conflicts: structuredClone(conflicts), screenedIdentities, screenedBytes: budget.screenedBytes, metadataRoots: [...metadataRoots], projectValues });
   return plan;
 }
 
@@ -401,6 +435,7 @@ function resolveUnified(state: UnifiedState, resolutions: MergeResolutions): Uin
       && bytesEqual(actual.membership.field.encoded, addition.membership.field.encoded), 'An added object profile or membership changed.');
   }
   screen(verified, state.screenedIdentities, { screenedBytes: state.screenedBytes });
+  screenProjectValues(verified, state.projectValues);
   return output;
 }
 

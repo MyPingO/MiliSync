@@ -6,6 +6,9 @@ import { createServer } from 'vite';
 import type { ViteDevServer } from 'vite';
 import { inspectGil } from '../src/core/gil.ts';
 import { planMerge } from '../src/core/merge.ts';
+import { planDesktopMerge } from '../src/core/unified-standalone.ts';
+import type { DesktopMergePlan } from '../src/core/unified-standalone.ts';
+import { syntheticStandaloneSave } from './fixtures/standalone-addition-fixtures.ts';
 import type { DecorationTransformConflict, DecorationTransformTarget, MergePlan, MergeResolutions, TransformConflict } from '../src/core/types.ts';
 import { decorationUiFixture, decorationUiIdentities } from './fixtures/decoration-ui-fixtures.ts';
 
@@ -48,7 +51,7 @@ function reviewPlan(decorationTargets = targets()): MergePlan {
     blockers: [], warnings: [], status: 'conflicts' };
 }
 
-function render(plan: MergePlan, resolutions: MergeResolutions = {}, disabled = false): string {
+function render(plan: DesktopMergePlan, resolutions: MergeResolutions = {}, disabled = false): string {
   return renderToStaticMarkup(createElement(MergeReview, { plan, resolutions, disabled, exporting: false,
     mergeLabel: 'Merged changes', onLabelChange: () => {}, onResolve: () => {}, onExport: () => {} }));
 }
@@ -170,4 +173,27 @@ test('one reviewed child keeps its visible identity when an unchanged sibling ha
   assert.ok(markup.includes(`<p class="decoration-target-context">Decoration ${decorationUiIdentities.firstDecoration} in North platform · Local to parent</p>`));
   assert.ok(!markup.includes(decorationUiIdentities.secondDecoration.toString()));
   assert.ok(conflictGroups(markup)[0]!.includes(`aria-label="Lantern · position · Decoration ${decorationUiIdentities.firstDecoration} in North platform · Local to parent"`));
+});
+
+test('structural review identifies remapped additions and renders an explicit whole-object deletion choice', () => {
+  const shared = { identity: 0x40401000n, name: 'Shared crate' };
+  const removed = { identity: 0x40401001n, name: 'Conflict target' };
+  const added = { identity: 0x40401002n, name: 'Local floor' };
+  const base = syntheticStandaloneSave({ entities: [shared, removed] });
+  const local = syntheticStandaloneSave({ entities: [shared, added] });
+  const incoming = syntheticStandaloneSave({ entities: [shared, { ...removed, scale: { x: 2 } }, { ...added, name: 'Incoming wall' }] });
+  const plan = planDesktopMerge(base, local, incoming);
+  assert.equal(plan.status, 'conflicts');
+  const markup = render(plan);
+  assert.match(markup, /Object changes/);
+  assert.match(markup, /Preserve both additions/);
+  assert.match(markup, /Local floor/);
+  assert.match(markup, /Incoming wall/);
+  const groups = conflictGroups(markup);
+  assert.equal(groups.length, 1);
+  assert.match(groups[0]!, /Conflict target/);
+  assert.match(groups[0]!, /Delete object/);
+  assert.equal((groups[0]!.match(/Keep object/g) ?? []).length, 2);
+  assert.match(exportButton(markup), /disabled=""/);
+  assert.doesNotMatch(exportButton(render(plan, { ['delete-modify:' + removed.identity]: 'incoming' })), /disabled=/);
 });
