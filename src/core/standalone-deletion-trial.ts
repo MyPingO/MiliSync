@@ -1,4 +1,4 @@
-import { maximumGilBytes, parseGil } from './gil.ts';
+import { maximumGilBytes, metadataRootFields, parseGil } from './gil.ts';
 import { planMerge, resolveMerge } from './merge.ts';
 import { containerMetadataEqual } from './decoration-merge.ts';
 import { locateStandaloneAdditionSource, requireMinimalStaticAddition } from './standalone-addition-source.ts';
@@ -130,6 +130,15 @@ function projectBranch(ancestor: StandaloneAdditionSource, branch: StandaloneAdd
   if (!containerMetadataEqual(ancestor.parsed, branch.parsed)
     || !bytesEqual(registryWithout(ancestor, removed), branch.registry.encoded)) {
     throw new SceneFormatError('Deletion source changes registry or container bytes outside verified removals.');
+  }
+  const originalRoots = ancestor.parsed.rootFields.filter(field => !metadataRootFields.includes(field.fieldNumber));
+  const changedRoots = branch.parsed.rootFields.filter(field => !metadataRootFields.includes(field.fieldNumber));
+  if (originalRoots.length !== changedRoots.length || originalRoots.some((field, ordinal) => {
+    const changed = changedRoots[ordinal]!;
+    return field.fieldNumber !== changed.fieldNumber || field.wireType !== changed.wireType
+      || (field.fieldNumber !== 5 && field.fieldNumber !== 6 && !bytesEqual(field.encoded, changed.encoded));
+  })) {
+    throw new SceneFormatError('Deletion source changes unrelated save sections or their order.');
   }
   const restored = identities.map(identity => record(branch.entitiesByIdentity.get(identity) ?? ancestor.entitiesByIdentity.get(identity)!).encoded);
   const projection = readSource(serialize(ancestor, branch, restored, ancestor.registry.encoded));
