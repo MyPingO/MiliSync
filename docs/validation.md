@@ -1,5 +1,9 @@
 # Validation checkpoint
 
+## Standalone deletion candidate — December 3, 2026
+
+Seven actual-source regression callbacks passed on the final guard revision in an isolated TypeScript-erasure runner; the decoration locator was not invoked. The native-derived five-target, two-conflict fixture reproduced all nine independently constructed choices. The selected output has 67 entities and 57 memberships, with four objects removed, two modified, 65 surviving records unchanged and 43 unrelated roots exact. Native acceptance and locked build/platform checks remain pending. See [scope](standalone-deletion-trial.md) and [receipt](../validation/standalone-deletion/2026-12-03.json).
+
 ## Mixed standalone native acceptance — December 3, 2026
 
 The owner returned the exact 31,477-byte mixed trial after native import, with a screenshot of the expected pillar scale and relocated scenery. Independent binary verification passed for all 32 new objects, twelve remapped identities, and all nine complete transform vectors on the three edited ancestor objects. The complete 71-record entity collection, 61-member registry and 44 of 45 roots remained byte-identical; only three bytes in root 40 changed. Header and footer remained exact. The [receipt](../validation/native-editor/mixed-standalone-reexport.json) and private native-return archive pin the exact evidence. No duplicate native test is required. This is a specific constructed native-derived case; genuine independent editing history, complete dependency closure, ordinary integration and the locked build/platform checks remain unverified. No new full-suite run or installer is claimed.

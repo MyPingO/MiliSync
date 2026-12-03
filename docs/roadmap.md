@@ -73,3 +73,7 @@ The [batch collision trial](standalone-batch-collision-trial.md) passed seven re
 ## Mixed standalone candidate — December 3, 2026
 
 The [mixed trial](mixed-standalone-trial.md) composes exact validated addition and existing-object transform projections, including batch collisions and explicit whole-vector choices. Eight isolated actual-source checks passed, including 128 additions/64 collisions with existing edits. The native-derived 32-addition case, five vector changes and twelve remapped IDs matched independently constructed outputs for all three transform choices. The controlled native import/re-export passed: all 32 additions, 12 remapped IDs, three modified existing records, the complete 71-record entity collection and registry containing 61 memberships remained exact. Only three root-40 bytes changed. Locked build checks remain pending. Next structural milestone: standalone deletion and delete/modify conflict handling. Neither develop nor ordinary desktop admission changed.
+
+## Standalone deletion candidate — December 3, 2026
+
+The [deletion trial](standalone-deletion-trial.md) admits exact minimal-static removal with explicit whole-record delete/modify choices and independent existing-object transforms. Seven focused cases and all nine native-derived choice outputs passed. New native acceptance, combined addition/deletion research and locked build/platform validation remain pending; ordinary admission and develop are unchanged.

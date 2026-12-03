@@ -52,3 +52,7 @@ The [original batch inputs and output](https://github.com/MyPingO/Miliastra-Scen
 ## Controlled mixed standalone trial
 
 The [original mixed trial inputs and output](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/c122d5accad6a8ca3fd07a932eb3a313bd740225/generated/milisync/mixed-standalone-2026-12-03) and [accepted native return](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/4566bdd99bca43284604f3fbde0b35ddea2ebc0c/generated/milisync/mixed-standalone-2026-12-03/native-return) are archived separately. The exact native return SHA-256 is `04c52adad3b7e37c64a6a22ef3fbf92be365e033fe95c4884e4a62bcbb26aa0d`. All 32 new objects, twelve remapped IDs, the three edited existing records, 71 total entity records and 61 known memberships survived exactly. Only three bytes in root 40 changed. See [native receipt](../validation/native-editor/mixed-standalone-reexport.json). Do not request a repeat of the completed import/re-export.
+
+## Controlled standalone deletion trial
+
+The [private deletion trial archive](https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/fe0c8fa1cef445c0005340ffa6eb26d2e586a70f/generated/milisync/standalone-deletion-2026-12-03) retains the accepted mixed native re-export ancestor, both constructed branches, exact selected output and private expected values. The selected output SHA-256 is `dff3619f43bf2b80df3e26837e61c4cb2b683c2ed3960a7ff89a23b776f351ac`. New native import/re-export remains pending. This is a new fixture; do not ask the owner to repeat the completed addition, batch or mixed trials.

@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "sourceCommit": "342afa9d0e09786d13de22ca3de74a8439514afa",
+  "sourceBranch": "feature/standalone-deletion-trial",
+  "parentMixedNativeCheckpoint": "b7f59bd9ffcec8d1ae8b8fa8da862ad9a1aefb59",
+  "scope": "Separate deletion developer candidate. One-sided or matching removal of minimal-static standalone entities; explicit delete/modify whole-record or absence choices; independent supported existing-object vector edits and envelope choices. No additions in the same merge.",
+  "focusedChecks": {
+    "passed": 7,
+    "failed": 0,
+    "method": "Exact pinned repository test callbacks with actual source after custom syntactic TypeScript type erasure in isolated V8; assertion/test/UTF-8/plain-data clone compatibility helpers; decoration locator guarded and invoked zero times on final revision. Not the normal locked Node suite or TypeScript compiler.",
+    "testBlob": "54c9ce976c50497b8cad90b292a3dffba34e76b6",
+    "cases": [
+      "Independent and matching deletions plus independent existing transforms",
+      "All nine whole-record delete-modify choices",
+      "27 combinations of ordinary vector, metadata and deletion choices",
+      "Exact membership removal across groups including empty group",
+      "Unsupported removal, edits, addition, reorder, registry and unrelated-root refusal",
+      "Conservative reference screening in opaque and metadata bytes",
+      "128 deletion targets, excessive-target refusal, private plan and input ownership"
+    ]
+  },
+  "sourceGitBlobs": [
+    {
+      "path": "src/core/standalone-deletion-trial.ts",
+      "sha": "3aa88c570fd428367e470d22a288d3a8fb7c71bb"
+    },
+    {
+      "path": "src/core/gil.ts",
+      "sha": "b263869978edffedf5699d85c24796a7f4872f12"
+    },
+    {
+      "path": "src/core/vendor/binary/container.ts",
+      "sha": "f71d47b821f2ec2ec876f200337c800dc20f9c4c"
+    },
+    {
+      "path": "src/core/vendor/binary/wire.ts",
+      "sha": "b043731cba618a06c882f6f4fb1053c816b45d29"
+    },
+    {
+      "path": "src/core/vendor/binary/fingerprint.ts",
+      "sha": "720a8f8d05be3b2d94b317f18c30c7ed7bf3a891"
+    },
+    {
+      "path": "src/core/vendor/scene/fields.ts",
+      "sha": "a836c39f3758dddd2d47e7376b895e85acd24db2"
+    },
+    {
+      "path": "src/core/vendor/scene/types.ts",
+      "sha": "72bcaaf75d8fd80af231926eaccf507f259f6c68"
+    },
+    {
+      "path": "src/core/vendor/scene/transforms.ts",
+      "sha": "592f0951245e0a617112aceab3e91cec04663c67"
+    },
+    {
+      "path": "src/core/merge.ts",
+      "sha": "40990fac3d2cbcc4fd363aabfafab1e48b3f4396"
+    },
+    {
+      "path": "src/core/vendor/scene/identifiers.ts",
+      "sha": "ba6b64d01620f489ef3a2b74b541b07cde08567a"
+    },
+    {
+      "path": "src/core/decoration-merge.ts",
+      "sha": "ef5c43100705c0bf4e377b424b3fd43e6345560d"
+    },
+    {
+      "path": "src/core/standalone-addition-source.ts",
+      "sha": "dda5049efb77afc4267499fdda43c19450e60169"
+    },
+    {
+      "path": "src/core/standalone-batch-collision-identity.ts",
+      "sha": "f9b290fee46dbddf2e227195036c62ab78a9c56a"
+    },
+    {
+      "path": "src/core/standalone-collision-identity.ts",
+      "sha": "dfe5c553b94bd5b23b0936e15bc1baca962f2cd2"
+    },
+    {
+      "path": "tests/fixtures/standalone-addition-fixtures.ts",
+      "sha": "73a07e9e2b7eb7010f1c8d713a76568e58a5da79"
+    },
+    {
+      "path": "tests/fixtures/gil-fixtures.ts",
+      "sha": "4180ca82b427068f647300cd7ceaa42c3b5ad138"
+    }
+  ],
+  "nativeDerivedReplay": {
+    "ancestorNativeReexport": true,
+    "constructedBranches": true,
+    "authenticIndependentNativeEditingHistory": false,
+    "privateArchiveCommit": "fe0c8fa1cef445c0005340ffa6eb26d2e586a70f",
+    "privateArchive": "https://github.com/MyPingO/Miliastra-Scene-Editor-Tool/tree/fe0c8fa1cef445c0005340ffa6eb26d2e586a70f/generated/milisync/standalone-deletion-2026-12-03",
+    "archiveBlobAndLengthReadbackVerified": 4,
+    "nativeImport": "pending",
+    "baseSha256": "04c52adad3b7e37c64a6a22ef3fbf92be365e033fe95c4884e4a62bcbb26aa0d",
+    "localSha256": "5cebdca907cc3bf3b05982a9eaa98b50fb2a7d9567c930e120481738bed672bc",
+    "incomingSha256": "238bfd70d3959273921053b01a89fdbd8f924fcd9a286866db14c66132ab671c",
+    "originalEntities": 71,
+    "originalMemberships": 61,
+    "deletionTargets": 5,
+    "automaticDeletions": 3,
+    "deleteModifyConflicts": 2,
+    "selectedDeletions": 4,
+    "selectedSurvivingEntities": 67,
+    "selectedRegistryMemberships": 57,
+    "unchangedRetainedEntityRecords": 65,
+    "modifiedRetainedEntityRecords": 2,
+    "unrelatedRootsByteIdentical": 43,
+    "allSurvivingRegistryMembershipsExact": true,
+    "allNineChoicesMatchedIndependentPythonReconstruction": true,
+    "choices": [
+      {
+        "choice": "base/base",
+        "byteLength": 31139,
+        "sha256": "8d00bf3660d6b54cf5a7e845e2fcdaee1111de8953dba31f815932ff921fb4d9"
+      },
+      {
+        "choice": "base/local",
+        "byteLength": 31139,
+        "sha256": "ac37c2c9a472c0b1eb62ac2f76813bc5a37510ee635417cbd80cabdb01d6b160"
+      },
+      {
+        "choice": "base/incoming",
+        "byteLength": 31021,
+        "sha256": "a7d17abbcc3412afb0c9c4707e1fe8078296839b3c817deba0872fb3886e7a1a"
+      },
+      {
+        "choice": "local/base",
+        "byteLength": 31024,
+        "sha256": "a39c275cf14cc5b5c4132d5f54cffb25411abdbef5aae95acac51f4043548767"
+      },
+      {
+        "choice": "local/local",
+        "byteLength": 31024,
+        "sha256": "55187657f05f5295ec6ad6ea32f6ed079abc13c8e86aa15522c15d7c3809846b"
+      },
+      {
+        "choice": "local/incoming",
+        "byteLength": 30906,
+        "sha256": "44af76fa1702deecb017c137007ab2f2166483cb6d6dcc6af443f2519e4024ce"
+      },
+      {
+        "choice": "incoming/base",
+        "byteLength": 31139,
+        "sha256": "27f73652cc99bbb91649679d6cbdce3dc465de00e74bb9cc92452f680b0468dc"
+      },
+      {
+        "choice": "incoming/local",
+        "byteLength": 31139,
+        "sha256": "960fa584cca3d489b8dffc36af7f663a174e9ee9b6b07d4bf44f9cc66ddbb54e"
+      },
+      {
+        "choice": "incoming/incoming",
+        "byteLength": 31021,
+        "sha256": "dff3619f43bf2b80df3e26837e61c4cb2b683c2ed3960a7ff89a23b776f351ac"
+      }
+    ],
+    "selectedChoice": "incoming/incoming",
+    "selectedOutputGitBlob": "a9de0e5c10bd67bee546e5ee0cef75569035e7e7",
+    "finalGuardRevisionIsolatedPlanAndNineChoicesMilliseconds": 1825,
+    "sourceScreenBytes": 93745
+  },
+  "limits": {
+    "combinedSourceBytes": 67108864,
+    "deletionTargets": 128,
+    "completeDependencyClosure": false,
+    "unrecognizedReferenceEncodingsPossible": true,
+    "rawCoincidencesMayRefuse": true,
+    "additionAndDeletionCombined": false,
+    "decorationEdits": false,
+    "fullLockedNodeSuite": false,
+    "fullTypecheck": false,
+    "productionBuild": false,
+    "storageTests": false,
+    "browser": false,
+    "windows": false,
+    "ordinaryMergeAdmissionChanged": false,
+    "newInstaller": false
+  },
+  "environment": {
+    "localNode": "22.16.0",
+    "normalGitCheckout": "GitHub DNS resolution failed",
+    "lockedBuildAvailable": false
+  },
+  "next": "Native import/re-export of selected deletion result, then combined structural additions/deletions and existing-object edits. Locked Node 24 suite, typecheck, build and platform validation required before normal integration."
+}
