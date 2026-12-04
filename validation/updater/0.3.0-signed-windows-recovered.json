@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "version": "0.3.0",
+  "sourceCommit": "5921f6948c3174b47980e960a68fa24659a33133",
+  "sourceTree": "7481500e6d9a70e39771c6f2502c1b30535f2e07",
+  "scope": "Owner-executed Windows signed build, recovered release evidence archive and independent verification of the supplied installer bytes.",
+  "validationCompletedUtc": "2026-12-04T01:31:50.7337220Z",
+  "environment": {
+    "windows": "10.0.19045.0",
+    "target": "x86_64-pc-windows-msvc",
+    "node": "24.15.0",
+    "rust": "1.100.1",
+    "cargo": "1.100.1",
+    "cargoJobs": 1
+  },
+  "gates": {
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0
+  },
+  "tests": {
+    "unit": {
+      "passed": 289,
+      "failed": 0,
+      "skipped": 14
+    },
+    "focusedNativeCore": {
+      "passed": 9,
+      "failed": 0
+    },
+    "browser": {
+      "passed": 21,
+      "failed": 0
+    },
+    "repeatedNativeBrowser": {
+      "passed": 2,
+      "failed": 0
+    },
+    "storage": {
+      "passed": 35,
+      "failed": 0
+    },
+    "signatureVerifier": {
+      "passed": 9,
+      "failed": 0
+    },
+    "updaterTooling": {
+      "passed": 7,
+      "failed": 0
+    },
+    "releaseTooling": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 2
+    },
+    "nativeDesktop": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "recovery": {
+    "reusedSuccessfulGates": 24,
+    "rerunGates": [
+      "signature-verification",
+      "final-integrity",
+      "release-readiness"
+    ],
+    "rebuiltInstaller": false,
+    "signingPassphraseRequested": false,
+    "originalEvidencePreserved": true
+  },
+  "installer": {
+    "name": "MiliSync_0.3.0_x64-setup.exe",
+    "bytes": 2061663,
+    "sha256": "37da61b290e7e6653a807063712f4d854b199ef63f9b805a9abb81ed2dc31808",
+    "publicKeySha256": "8c1399b2b9da9a853b983eb676840d24609646fb4791ed78f205d1926ffcf62d",
+    "ownerVerifierPassed": true,
+    "independentArtifactVerification": {
+      "implementation": "Python cryptography Ed25519 verification over BLAKE2b-512 installer digest and authenticated minisign trusted comment",
+      "payloadSignatureVerified": true,
+      "trustedCommentSignatureVerified": true,
+      "signedVersion": "0.3.0",
+      "publicKeyIdMatches": true
+    },
+    "authenticodeCertificateTablePresent": false
+  },
+  "bundle": {
+    "checksumsVerified": 4,
+    "manifestVersionAndSignatureMatch": true,
+    "approvedInstallerUrl": true,
+    "assets": [
+      {
+        "name": "MiliSync_0.3.0_x64-setup.exe",
+        "sha256": "37da61b290e7e6653a807063712f4d854b199ef63f9b805a9abb81ed2dc31808",
+        "bytes": 2061663
+      },
+      {
+        "name": "MiliSync_0.3.0_x64-setup.exe.sig",
+        "sha256": "97547007480c7fb1a0360825bc86dd4a17cfea1b41bafaa26002358127db480d",
+        "bytes": 436
+      },
+      {
+        "name": "latest.json",
+        "sha256": "93b68a5125eec3895d8ecafdc62db5a5fe12ed42332b1593925308d1e57871f3",
+        "bytes": 1183
+      },
+      {
+        "name": "build-receipt.json",
+        "sha256": "d591a8b3de5c6c752e2428612ac5c857835a5c2e291366d58a50c5f3f7808cad",
+        "bytes": 823
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "sha256": "f62c19a4cee0ca91bdd4ee1e816a256ccdb7b75027413d3c5b079ca32e74f1aa",
+        "bytes": 357
+      }
+    ]
+  },
+  "visualReview": "Inspected wide and compact updater and structural merge review screenshots; no obvious clipping in the reviewed panels. Browser update flow uses mocked desktop IPC.",
+  "remaining": {
+    "installedUpgradeFrom02": "pending",
+    "installedArchiveRestore": "pending",
+    "liveSignedInPlaceUpgrade": "pending",
+    "installedSharingRoundTrip": "pending",
+    "credentialManagerIntegration": "separate untested branch",
+    "publicationAuthorized": false,
+    "published": false
+  },
+  "notes": [
+    "Original R3 signed installer compiled and passed signature verification; packaging stopped in an inline JavaScript receipt formatting command because of PowerShell argument quoting. Recovery completed packaging without rebuilding or signing.",
+    "Individual skipped tests remain skipped; the 27 gate statuses are not individual test counts.",
+    "Evidence checkpoint is separate from the exact source commit used to build the installer. No private signing key, passphrase, private GIL files or installer bytes are committed."
+  ]
+}
