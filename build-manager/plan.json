@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "repository": "MyPingO/MiliSync",
+  "candidate": {
+    "version": "0.3.1",
+    "commit": "1be64b8629e5afe401b02f8beb81301fbe46e82f",
+    "tree": "ea78fb68886c72888f644132b169f9b758a51d3e",
+    "trackedFiles": 215,
+    "updaterVersion": "2.14.1",
+    "publicKeySha256": "8c1399b2b9da9a853b983eb676840d24609646fb4791ed78f205d1926ffcf62d",
+    "pinnedBlobs": {
+      "package.json": "365c7905cf763cd90d1c7f36fec1a21e5f65947f",
+      "package-lock.json": "de5379a4493788b410c6e75e4f1224eada638b11",
+      "src-tauri/Cargo.toml": "e1debc9c4f9f537aa2227789f67c5292d39fc560",
+      "src-tauri/Cargo.lock": "66a335016806b64ee711916afc753aa7e9e77fc2",
+      "crates/milisync-store/Cargo.lock": "b4359db88bf183654b9eafad81ecc3a6b3db6f22",
+      "crates/milisync-release-verify/Cargo.lock": "854e654f56e8e5973d37f41529661ee0f0fe5deb",
+      "src/core/unified-standalone.ts": "8482487c7b804e4975d7041cbeea8484c6d24f48",
+      "src/ui/MergeView.tsx": "b124a413765426ca291269accf8c3bd4db43d0b1",
+      "tests/unified-standalone.test.ts": "888b7d0d4a08fe610d645e3debefc8ed3144c623",
+      "tests/browser/structural.spec.ts": "c4b42623b3a469560312178d8266a648d37db15d",
+      "tests/mixed-standalone-trial.test.ts": "37ee0a9cb7e3b3b18b6c1ccb01e6bbd5675d2b8d",
+      "src-tauri/updater-public.key": "8db882522edb4efec06d745d26d433995388f975",
+      "src-tauri/src/updates.rs": "a5c59a34064ada7bcb1d109a277fc7ef8c612d05",
+      "scripts/release-readiness.mjs": "55ae8832d2e5b4993a6f22933412ee72a523812b",
+      "scripts/update-manifest.mjs": "cdef9df87469464bed0a9840b62700f686015bf7",
+      "src-tauri/tauri.conf.json": "81e2c08a9e6fd951dd99ed9941cc9ca6ffa9c429",
+      "scripts/signing-credential.ps1": "dd646c6df1df5f8aa10370debbf287b6351f3ea2",
+      "scripts/signing-credential.test.ps1": "e8b505cfb2ef5774509234a40146e86222fedc5f",
+      "scripts/normalize-release-receipt.cjs": "297e5f1fdc66ab7320add28dfb7a8cdb7442d806",
+      "scripts/windows-release.ps1": "bce7745a0c8fb7c937a9928389b8361793cddfad"
+    }
+  },
+  "worker": {
+    "source": "bundled",
+    "sha256": "428ce68e7d27cbe9f97e73965072e50efecaeffc0a7d021de24b7c74254f8ed0"
+  },
+  "tests": {
+    "nativeCorePassCount": 9,
+    "nativeBrowserPassCount": 2
+  },
+  "releaseNotes": "MiliSync 0.3.1 - controlled signed update trial\n\nThis patch advances the application version to validate the in-place update workflow and preservation of local project history. The previously tested merge engine and project archiving behavior are unchanged. Local release tooling includes optional Windows Credential Manager storage and corrected receipt packaging. This build is an update trial, not a production-ready release.\n"
+}
