@@ -20,6 +20,7 @@ $CandidateDirectory = (Resolve-Path -LiteralPath $SourceDirectory).Path
 $SourceHelperPath = Join-Path $CandidateDirectory "scripts\release-source.mjs"
 $ManifestHelperPath = Join-Path $CandidateDirectory "scripts\update-manifest.mjs"
 $ReadinessHelperPath = Join-Path $PSScriptRoot "release-readiness.mjs"
+$ReceiptNormalizerPath = Join-Path $PSScriptRoot "normalize-release-receipt.cjs"
 $ReadinessTestsPath = Join-Path $PSScriptRoot "release-readiness.test.mjs"
 
 if (!(Test-Path -LiteralPath $SourceHelperPath -PathType Leaf)) {
@@ -88,7 +89,10 @@ try {
     } catch {
         Write-Warning 'Windows Credential Manager is unavailable. This release will use the manual passphrase prompt.'
     }
-    Invoke-CheckedCommand "node" @("--eval", 'if (Number(process.versions.node.split(".")[0]) < 24) throw new Error("MiliSync requires Node.js 24 or newer.")')
+    $NodeVersion = (& node --version | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or $NodeVersion -notmatch '^v([0-9]+)\.' -or [int]$Matches[1] -lt 24) {
+        throw "MiliSync requires Node.js 24 or newer."
+    }
     Invoke-CheckedCommand "npm.cmd" @("ci")
     Invoke-CheckedCommand "npm.cmd" @("test")
     Invoke-CheckedCommand "npm.cmd" @("run", "test:updates")
@@ -184,8 +188,10 @@ try {
         windowsUpgradeAcceptance = "pending"
     }
     $ReceiptPath = Join-Path $StagingDirectory "build-receipt.json"
-    [System.IO.File]::WriteAllText($ReceiptPath, ($Receipt | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))
-    Invoke-CheckedCommand "node" @("--eval", 'const { readFileSync, writeFileSync } = require("node:fs"); const receiptPath = process.argv[1]; const receipt = JSON.parse(readFileSync(receiptPath, "utf8")); writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n");', $ReceiptPath)
+    $RawReceiptPath = Join-Path $StagingDirectory "build-receipt.raw.json"
+    [System.IO.File]::WriteAllText($RawReceiptPath, ($Receipt | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))
+    Invoke-CheckedCommand "node" @($ReceiptNormalizerPath, $RawReceiptPath, $ReceiptPath)
+    Remove-Item -LiteralPath $RawReceiptPath
 
     Get-ChildItem -LiteralPath $StagingDirectory -File | Sort-Object Name | ForEach-Object {
         $Hash = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256

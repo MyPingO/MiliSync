@@ -119,3 +119,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\signing-creden
 ```
 
 The new native Credential Manager bridge and repository release-helper integration have not yet been executed on Windows. Verify them before integrating the feature into a subsequent portable release launcher. No signing secret was received, stored, or committed by the source-editing process.
+
+## Windows receipt formatting compatibility
+
+The R3 signed 0.3.0 build completed and independently verified its signed installer (2,061,663 bytes), as reported in the owner's console output. Packaging then stopped because Windows PowerShell removed quotation marks from a Node --eval argument. This tooling-only correction replaces inline JavaScript with a standalone receipt normalizer and uses the ordinary Node version output for the runtime check. The standalone normalizer was exercised locally with space-containing paths, CRLF JSON, canonical output, and overwrite refusal. The revised repository release script still needs Windows execution. The already-built 0.3 candidate commit and signing identity remain unchanged; finish its packaging from its original evidence and signed artifacts without recompiling or signing again. Do not publish until final evidence and the installed update workflow have passed review.
