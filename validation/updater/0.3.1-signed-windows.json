@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "version": "0.3.1",
+  "sourceCommit": "1be64b8629e5afe401b02f8beb81301fbe46e82f",
+  "sourceTree": "ea78fb68886c72888f644132b169f9b758a51d3e",
+  "validationCompletedUtc": "2026-12-04T04:41:31.5656579Z",
+  "scope": "Owner-executed Build Manager v1 Windows build and independent verification of the uploaded five release assets",
+  "environment": {
+    "windows": "10.0.19045.0",
+    "target": "x86_64-pc-windows-msvc",
+    "node": "24.15.0",
+    "rust": "1.100.1",
+    "cargo": "1.100.1",
+    "cargoJobs": 1
+  },
+  "manager": {
+    "recipeCommit": "0017a684e9dda6fef0418579c30cd5474928bdbf",
+    "recipeSha256": "4c3e7f49159349266d9479b0863cc93ae76c60279f56711e4d48575ec8d89325",
+    "workerSha256": "428ce68e7d27cbe9f97e73965072e50efecaeffc0a7d021de24b7c74254f8ed0",
+    "reusedBuildCache": true,
+    "credentialManager": "retrieved saved credential",
+    "disposableCredentialTest": "passed create, read, Unicode replacement and removal",
+    "durationSeconds": 130.3271734
+  },
+  "gates": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0
+  },
+  "tests": {
+    "unit": {
+      "passed": 289,
+      "failed": 0,
+      "skipped": 14
+    },
+    "focusedNativeCore": {
+      "passed": 9,
+      "failed": 0
+    },
+    "browser": {
+      "passed": 21,
+      "failed": 0
+    },
+    "repeatedNativeBrowser": {
+      "passed": 2,
+      "failed": 0
+    },
+    "storage": {
+      "passed": 35,
+      "failed": 0
+    },
+    "signatureVerifier": {
+      "passed": 9,
+      "failed": 0
+    },
+    "updaterTooling": {
+      "passed": 7,
+      "failed": 0
+    },
+    "releaseTooling": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 2
+    },
+    "nativeDesktop": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "installer": {
+    "name": "MiliSync_0.3.1_x64-setup.exe",
+    "bytes": 2063073,
+    "sha256": "179c60431a479f6cbd17564ad7e69ed681999c8e6878962576ecec9818598c44",
+    "publicKeySha256": "8c1399b2b9da9a853b983eb676840d24609646fb4791ed78f205d1926ffcf62d",
+    "independentVerification": {
+      "implementation": "Python cryptography Ed25519 verification of BLAKE2b-512 installer digest and authenticated minisign trusted comment",
+      "payloadSignatureVerified": true,
+      "trustedCommentSignatureVerified": true,
+      "signedVersion": "0.3.1",
+      "keyIdMatches": true
+    }
+  },
+  "bundle": {
+    "checksumsVerified": 4,
+    "manifestVersionAndSignatureMatch": true,
+    "approvedInstallerUrl": true,
+    "assets": [
+      {
+        "name": "MiliSync_0.3.1_x64-setup.exe",
+        "byteLength": 2063073,
+        "sha256": "179c60431a479f6cbd17564ad7e69ed681999c8e6878962576ecec9818598c44"
+      },
+      {
+        "name": "MiliSync_0.3.1_x64-setup.exe.sig",
+        "byteLength": 436,
+        "sha256": "8b4f16a890ce653e8cc01109c3f28025670e4568664624f3f1d4feca4ddf707d"
+      },
+      {
+        "name": "latest.json",
+        "byteLength": 1130,
+        "sha256": "56bc27c7a31dca75682cb34915a8fd8f5a5e367df424857c714ea479094fcb18"
+      },
+      {
+        "name": "build-receipt.json",
+        "byteLength": 823,
+        "sha256": "646923e1f742699805d0ccaafaf8abade504c6ec5f516e18e035717297f9a673"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "byteLength": 357,
+        "sha256": "17bc4f8526d39de04fa845e60b9a407ef72c84e69b8d0f80d8edd9f16475eb3f"
+      }
+    ]
+  },
+  "remaining": {
+    "liveSignedInPlaceUpgrade": "pending",
+    "installedDesktopSharingRoundTrip": "pending",
+    "publicationAuthorized": false,
+    "published": false,
+    "releaseCountAtCheck": 0
+  },
+  "notes": [
+    "28 gates passed; individual skipped tests are not counted as passed. Separate regression executions overlap the main suites.",
+    "Credential reuse is reported by the owner-side launcher. No signing secrets or private GIL inputs were uploaded to the repository.",
+    "Existing GitHub connection supports source commits but not release publication or binary asset upload. Owner must publish the verified bundle for the live updater test. Keep the exact source tag and do not mark the controlled update trial as production-ready."
+  ]
+}
