@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DesktopBridge, ProjectSummary, RevisionSummary } from '../contracts';
-import { planDesktopMerge, resolveDesktopMerge } from '../core/index';
+import type { ProjectMergePlan } from '../core/project-merge';
+import { MergeSession } from '../merge-session';
 import type { DesktopMergeConflict, DesktopMergePlan, WholeObjectConflict } from '../core/unified-standalone';
 import type { DecorationTransformTarget, GilChange, MergeResolutions, MergeSource, TransformTarget, Vector3 } from '../core/types';
 import { Icon } from './Icons';
 import { formatTransformNumber, errorMessage, formatTimestamp } from './format';
+import { projectSectionNames } from './project-content-format';
 
 interface MergeViewProps {
   bridge: DesktopBridge;
@@ -26,17 +28,19 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   const [localRevisionId, setLocalRevisionId] = useState([...sortedRevisions].reverse().find(revision => revision.kind === 'automatic' || revision.kind === 'checkpoint' || revision.kind === 'baseline')?.revisionId ?? '');
   const [incomingRevisionId, setIncomingRevisionId] = useState(preferredIncomingRevision?.revisionId ?? '');
   const [originConfirmed, setOriginConfirmed] = useState(false);
-  const [plan, setPlan] = useState<DesktopMergePlan | null>(null);
+  const [mergeMode, setMergeMode] = useState<'scene' | 'project'>('scene');
+  const [plan, setPlan] = useState<ProjectMergePlan | null>(null);
   const [resolutions, setResolutions] = useState<MergeResolutions>({});
   const [operation, setOperation] = useState<'analyze' | 'export' | null>(null);
   const [mergeLabel, setMergeLabel] = useState('Merged changes');
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const analysisSequence = useRef(0);
+  const mergeSession = useRef<MergeSession | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; analysisSequence.current += 1; };
+    return () => { mounted.current = false; analysisSequence.current += 1; mergeSession.current?.dispose(); };
   }, []);
 
   useEffect(() => {
@@ -48,6 +52,8 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
       setOriginConfirmed(false);
       setAnalysisError(null);
       analysisSequence.current += 1;
+      mergeSession.current?.dispose();
+      mergeSession.current = null;
     }
   }, [preferredIncomingId, preferredBaseRevisionId]);
 
@@ -60,6 +66,8 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
 
   function changeRevision(role: MergeSource, revisionId: string) {
     analysisSequence.current += 1;
+    mergeSession.current?.dispose();
+    mergeSession.current = null;
     if (role === 'base') setBaseRevisionId(revisionId);
     if (role === 'local') setLocalRevisionId(revisionId);
     if (role === 'incoming') {
@@ -74,6 +82,16 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     setAnalysisError(null);
   }
 
+  function changeMergeMode(mode: 'scene' | 'project') {
+    analysisSequence.current += 1;
+    mergeSession.current?.dispose();
+    mergeSession.current = null;
+    setMergeMode(mode);
+    setPlan(null);
+    setResolutions({});
+    setAnalysisError(null);
+  }
+
   async function analyzeCopies() {
     if (!baseRevisionId || !localRevisionId || !incomingRevisionId || !startingVersionReady || controlsDisabled) return;
     const sequence = ++analysisSequence.current;
@@ -83,12 +101,17 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     setPlan(null);
     setResolutions({});
     try {
+      mergeSession.current?.dispose();
+      mergeSession.current = null;
       const [baseBytes, localBytes, incomingBytes] = await Promise.all([
         bridge.readRevision(project.projectId, baseRevisionId),
         bridge.readRevision(project.projectId, localRevisionId),
         bridge.readRevision(project.projectId, incomingRevisionId),
       ]);
-      const nextPlan = planDesktopMerge(baseBytes, localBytes, incomingBytes);
+      if (!mounted.current || sequence !== analysisSequence.current) return;
+      const session = new MergeSession();
+      mergeSession.current = session;
+      const nextPlan = await session.analyze(mergeMode, baseBytes, localBytes, incomingBytes);
       if (mounted.current && sequence === analysisSequence.current) setPlan(nextPlan);
     } catch (error) {
       if (mounted.current && sequence === analysisSequence.current) setAnalysisError(errorMessage(error));
@@ -99,12 +122,12 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   }
 
   async function exportMergedCopy() {
-    if (!plan || !readyToExport || controlsDisabled) return;
+    if (!plan || !readyToExport || controlsDisabled || !mergeSession.current) return;
     setOperation('export');
     onBusyChange(true);
     setAnalysisError(null);
     try {
-      const mergedBytes = resolveDesktopMerge(plan, resolutions);
+      const mergedBytes = await mergeSession.current.export(resolutions);
       const exportPath = await bridge.exportMerge(project.projectId, mergedBytes, mergeLabel.trim() || 'Merged changes');
       if (exportPath) {
         await onWorkspaceChanged();
@@ -120,6 +143,12 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
 
   return <section className="tab-content merge-workspace" aria-label="Merge workspace">
     <div className="section-heading merge-heading"><div><h2>Two copies. One next version.</h2><p>Compare both copies against the version you started from together.</p></div><span className="subtle-tag">Review before export</span></div>
+    <fieldset className="merge-mode-selector" disabled={controlsDisabled}>
+      <legend>How to combine these copies</legend>
+      <label className={mergeMode === 'scene' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'scene'} onChange={() => changeMergeMode('scene')} /><span><strong>Scene changes</strong><small>Supported transforms, static object additions, deletions and conflicts.</small></span></label>
+      <label className={mergeMode === 'project' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'project'} onChange={() => changeMergeMode('project')} /><span><strong>Game copy + object transforms <span className="preview-tag">Preview</span></strong><small>Keep broader game changes from one copy and apply eligible object transforms from the other.</small></span></label>
+    </fieldset>
+    {mergeMode === 'project' && <p className="project-mode-explanation"><Icon name="info" size={16} /><span>Game edits stay together in one complete copy. Different gameplay, UI or script edits in both copies cannot be combined here. This new mode still needs an import and gameplay check in Miliastra.</span></p>}
     <div className="merge-source-grid">
       <RevisionSelector role="base" label="Shared starting version" description="The unchanged copy you both started from." revisions={sortedRevisions} selectedRevisionId={baseRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
       <RevisionSelector role="local" label="My copy" description="The version containing your own changes." revisions={sortedRevisions} selectedRevisionId={localRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
@@ -142,7 +171,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
 }
 
 interface MergeReviewProps {
-  plan: DesktopMergePlan;
+  plan: ProjectMergePlan;
   resolutions: MergeResolutions;
   disabled: boolean;
   exporting: boolean;
@@ -204,8 +233,16 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
   const structural = plan.structuralOperations ?? [];
   const automaticEdits = plan.changes.filter(change => change.source !== 'conflict').length + structural.filter(change => change.source !== 'conflict').length;
   const reviewedEdits = plan.changes.length + structural.length;
+  const preservation = plan.projectPreservation;
   return <div className="merge-results">
     <div className={`merge-status ${plan.blockers.length ? 'status-blocked' : remainingConflicts ? 'status-review' : 'status-ready'}`} role="status"><span className="merge-status-symbol"><Icon name={plan.blockers.length ? 'warning' : readyToExport ? 'check' : 'merge'} size={22} /></span><div><strong>{plan.blockers.length ? 'This merge needs unsupported changes' : readyToExport ? 'Ready to export a merged copy' : 'A few decisions before we combine'}</strong><p>{plan.blockers.length ? 'Review the blocked changes below. All three source versions are still available in History.' : remainingConflicts ? `${remainingConflicts} ${remainingConflicts === 1 ? 'decision' : 'decisions'} to review · ${automaticEdits} supported edits can be combined automatically.` : `${reviewedEdits} supported ${reviewedEdits === 1 ? 'edit' : 'edits'} reviewed. The result will be a new GIL file.`}</p></div><span className="merge-entity-count"><span>{plan.base.entityCount} {plan.base.entityCount === 1 ? 'object' : 'objects'}</span>{labels.decorations.size > 0 && <span>{labels.decorations.size} {labels.decorations.size === 1 ? 'decoration' : 'decorations'} with changes</span>}</span></div>
+
+    {preservation && <section className="panel project-preservation" aria-label="Preserved game changes">
+      <div className="panel-heading"><div className="title-with-icon"><Icon name="shield" /><h3>Game changes kept together</h3></div><span className="preview-tag">Preview</span></div>
+      <p><strong>{sourceLabels[preservation.source]}</strong> supplies the complete game data.{preservation.identicalCopies ? ' Both copies contain exactly the same file.' : preservation.overlayTransformCount > 0 ? ` ${sourceLabels[preservation.overlaySource]} contributes ${preservation.overlayTransformCount} checked object transform ${preservation.overlayTransformCount === 1 ? 'edit' : 'edits'}.` : ' The other copy has no object transforms to add.'}</p>
+      {preservation.changedRootFields.length > 0 && <p className="preserved-domains">Included changes: {projectSectionNames(preservation.changedRootFields).join(' · ')}.</p>}
+      <p className="help-text">Scripts, graphs, interface data and save information stay with this copy. Any conflicting object transforms are decided below.</p>
+    </section>}
 
     {plan.blockers.length > 0 && <section className="panel blockers-panel"><div className="panel-heading"><div className="title-with-icon"><Icon name="warning" /><h3>Changes this build cannot combine</h3></div><span className="count-badge">{plan.blockers.length}</span></div><ul>{plan.blockers.map(issue => <li key={issue.id}><strong>{issue.message}</strong>{issue.target?.kind === 'decoration'
       ? <span>{decorationName(issue.target, labels)} · {decorationContext(issue.target, labels)}</span>
@@ -215,7 +252,7 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
     {structural.length > 0 && <section className="panel structural-review" aria-label="Object changes"><div className="panel-heading"><h3>Object changes</h3><span className="count-badge">{structural.length}</span></div><ul>{structural.map(operation => <li key={operation.id}><div><strong>{operation.name || 'Object ' + operation.entityId}</strong><p>{operation.kind === 'addition' ? 'Add object' : operation.source === 'conflict' ? 'Delete or keep — choose below' : 'Delete object'} · {operation.source === 'both' ? 'Both copies' : operation.source === 'conflict' ? 'Needs a decision' : sourceLabels[operation.source]}</p>{operation.originalIdentity && <p>Preserve both additions · ID {operation.originalIdentity} → {operation.entityId}</p>}</div></li>)}</ul></section>}
 
     {labels.decorations.size > 0 && <p className="decoration-merge-context">Decoration values are relative to their parent. The parent must stay unchanged in both copies.</p>}
-    <div className="branch-changes-grid"><ChangeList title="Changes in my copy" changes={plan.localChanges} tone="local" labels={labels} /><ChangeList title="Changes in teammate copy" changes={plan.incomingChanges} tone="incoming" labels={labels} /></div>
+    <div className="branch-changes-grid"><ChangeList title="Changes in my copy" changes={plan.localChanges} tone="local" labels={labels} preservingProject={Boolean(preservation)} /><ChangeList title="Changes in teammate copy" changes={plan.incomingChanges} tone="incoming" labels={labels} preservingProject={Boolean(preservation)} /></div>
 
     {plan.conflicts.length > 0 && <section className="conflict-section"><div className="section-heading"><div><h2>Choose what to keep</h2><p>Each choice keeps one complete vector, object record or set of save information.</p></div><span className="subtle-tag">{plan.conflicts.length - remainingConflicts} / {plan.conflicts.length} decided</span></div>{plan.conflicts.map(conflict => <ConflictCard key={conflict.id} conflict={conflict} labels={labels} selectedSource={resolutions[conflict.id]} disabled={disabled || plan.blockers.length > 0} onSelect={source => onResolve(conflict.id, source)} />)}</section>}
 
@@ -230,11 +267,12 @@ function RevisionSelector({ role, label, description, revisions, selectedRevisio
   return <div className={`revision-selector source-${role}`}><label htmlFor={`revision-${role}`}><span className="source-indicator" />{label}</label><p>{description}</p><select id={`revision-${role}`} value={selectedRevisionId} onChange={event => onChange(role, event.target.value)} disabled={disabled}><option value="">Select a version…</option>{[...revisions].reverse().map(revision => <option key={revision.revisionId} value={revision.revisionId}>{revision.label} · {formatTimestamp(revision.createdAt)} · {revision.contentHash.slice(0, 6)}</option>)}</select><div className="revision-selector-details">{selectedRevision ? <><Icon name="clock" size={13} /><span>{formatTimestamp(selectedRevision.createdAt)}</span><code>{selectedRevision.contentHash.slice(0, 8)}</code></> : <span>No copy selected</span>}</div></div>;
 }
 
-function ChangeList({ title, changes, tone, labels }: { title: string; changes: GilChange[]; tone: 'local' | 'incoming'; labels: MergeReviewLabels }) {
+function ChangeList({ title, changes, tone, labels, preservingProject }: { title: string; changes: GilChange[]; tone: 'local' | 'incoming'; labels: MergeReviewLabels; preservingProject: boolean }) {
   return <section className={`panel branch-changes branch-${tone}`} aria-label={title}><div className="panel-heading"><h3>{title}</h3><span className="count-badge">{changes.length}</span></div>{changes.length ? <ul>{changes.map(change => {
     const decoration = change.target?.kind === 'decoration' ? change.target : null;
-    const label = decoration ? `${decorationName(decoration, labels)}${change.property ? ` · ${change.property}` : ''}` : change.label;
-    return <li key={change.id}><span className={`change-dot change-${change.kind}`} /><div><strong>{change.kind === 'metadata' ? 'Other save information' : label}</strong>{decoration && <p className="decoration-target-context">{decorationContext(decoration, labels)}</p>}<p>{change.kind === 'metadata' ? 'Choose the values to keep below.' : change.description}</p>{change.before && change.after && <div className="change-values"><VectorValue value={change.before} /><Icon name="arrow" size={12} /><VectorValue value={change.after} /></div>}</div></li>;
+    const label = decoration ? `${decorationName(decoration, labels)}${change.property ? ` · ${change.property}` : ''}`
+      : preservingProject && change.kind === 'metadata' && change.rootFields?.length ? `Retained ${projectSectionNames(change.rootFields).join(' · ')}` : change.label;
+    return <li key={change.id}><span className={`change-dot change-${change.kind}`} /><div><strong>{change.kind === 'metadata' && !preservingProject ? 'Other save information' : label}</strong>{decoration && <p className="decoration-target-context">{decorationContext(decoration, labels)}</p>}<p>{change.kind === 'metadata' && !preservingProject ? 'Choose the values to keep below.' : change.description}</p>{change.before && change.after && <div className="change-values"><VectorValue value={change.before} /><Icon name="arrow" size={12} /><VectorValue value={change.after} /></div>}</div></li>;
   })}</ul> : <div className="no-changes"><Icon name="check" size={18} /><span>Matches the shared starting version.</span></div>}</section>;
 }
 

@@ -10,6 +10,7 @@ This is a read-only foundation for broader merge work. Indexing alone does not a
 | --- | --- | --- |
 | Both | Every root field, retaining occurrence and order | Encoded size, SHA-256, wire type, and whether known records or only opaque bytes are inspected |
 | GIL | Root 5, repeated child 1 | Entity identity and model/prefab reference; component collections 5/6/7 |
+| GIL | Root 8, repeated child 1 | Observed additional scene-owner profile in a distinct namespace; component collections 5/6/7 and reciprocal decoration membership |
 | GIL | Root 4, repeated child 1 | Definition identity and model reference; component collections 6/7/8 |
 | GIL | Root 27, repeated child 1 | Verified definition-decoration profile: identity, model, components 4/5 and prefab ownership; marker 3 = 1, empty tail 11, no field 12 |
 | GIL | Root 27, repeated child 2 | Instance-decoration identity, model reference, components 4/5, and recorded parent |
@@ -20,6 +21,8 @@ This is a read-only foundation for broader merge work. Indexing alone does not a
 | GIA | Known descriptor/kind combinations | Entity `1:2 / 3 / 12.1`, prefab `1:1 / 1 / 11.1`, decoration `1:14 / 28 / 21.1`, environment `1:3 / 49 / 15.1` |
 
 Unknown component payloads, GIL graph/UI/Lua internals, terrain internals, environment settings and lighting links are not traversed. An unknown GIA resource can still have an indexed descriptor and declared dependencies while its body remains opaque. This distinction preserves useful package relationships without inventing the resource's internal schema.
+
+The separate [whole-project inspector](project-content.md) now counts and checks selected UI, graph and Lua structures without expanding this index's write permissions. Its root-8 follow-up closes the previously unresolved decoration-parent observations in the retained full save through reciprocal membership evidence. The new owner namespace is not an alias for placed entities or prefabs, and normal decoration-transform admission remains restricted to its existing root-5 owner profile.
 
 Identity keys include a namespace. An entity and a prefab may legitimately have the same numeric identity; neither is silently substituted for the other. GIA namespace and resource-type fields are retained separately, including whether a discriminator is omitted. The index does not assume an omitted discriminator equals an explicitly encoded zero.
 

@@ -437,3 +437,50 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 }
 .update-progress { display: grid; gap: 8px; margin-top: 18px; color: #a9c8ce; font-size: 12px; }
 .update-progress progress { width: 100%; height: 10px; accent-color: var(--accent); }
+
+.project-contents { margin-top: 22px; }
+.project-contents > .panel-heading { margin-bottom: 9px; }
+.project-inspection-controls { display: flex; align-items: flex-end; gap: 12px; margin-top: 18px; }
+.project-inspection-controls > label { display: grid; gap: 7px; flex: 1; min-width: 0; color: #b5cbd4; font-size: 11px; }
+.project-inspection-controls select { font-size: 11px; }
+.project-inspection-controls > button { flex-shrink: 0; }
+.inspection-progress, .inspection-error { margin-top: 15px; font-size: 12px; line-height: 1.7; }
+.inspection-progress { color: #a9c8ce; }
+.inspection-error { color: #e7b8a8; }
+.project-inventory-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; justify-content: space-between; margin-top: 23px; font-size: 11px; }
+.project-inventory-heading > strong { color: #c3e9df; font-weight: 550; }
+.project-inventory-heading > span { color: var(--dim); }
+.project-content-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 13px; font-size: 11px; line-height: 1.65; text-align: left; }
+.project-content-table th, .project-content-table td { padding: 12px 12px 12px 0; border-bottom: 1px solid #263842; overflow-wrap: anywhere; vertical-align: top; }
+.project-content-table thead th { color: #91a9b5; font-weight: 500; font-size: 10px; }
+.project-content-table thead th:first-child { width: 29%; }
+.project-content-table thead th:nth-child(2) { width: 39%; }
+.project-content-table tbody th { font-weight: 550; color: #d1e5e9; }
+.project-content-table tbody td { color: #9eb8c3; }
+.project-content-table tbody td:last-child { color: #85a49d; font-size: 10px; padding-right: 0; }
+.inspection-scope { margin-top: 14px; }
+.inspection-observations { margin-top: 14px; color: #c7b993; font-size: 11px; line-height: 1.7; }
+.inspection-observations summary { cursor: pointer; }
+.inspection-observations > p { margin-top: 9px; }
+.inspection-observations ul { max-height: 220px; overflow-y: auto; padding-left: 20px; }
+.merge-mode-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 22px; padding: 0; border: 0; min-width: 0; }
+.merge-mode-selector legend { padding: 0 0 10px; font-size: 11px; color: #a7bec9; }
+.merge-mode-selector > label { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 13px; cursor: pointer; }
+.merge-mode-selector > label.selected { background: #142d2b; border-color: #346357; }
+.merge-mode-selector input { margin-top: 2px; }
+.merge-mode-selector strong { display: block; font-weight: 550; color: #cedfe4; font-size: 12px; line-height: 1.6; }
+.merge-mode-selector small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.6; color: #91adb8; }
+.preview-tag { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #3d3526; border: 1px solid #625333; color: #e0ca96; font-size: 9px; line-height: 1.5; font-weight: 550; vertical-align: 1px; white-space: nowrap; }
+.merge-mode-selector .preview-tag { margin-left: 4px; }
+.project-mode-explanation { display: flex; align-items: flex-start; gap: 9px; color: #b8bea8; font-size: 11px; line-height: 1.7; margin: -8px 0 22px; }
+.project-mode-explanation svg { margin-top: 2px; }
+.project-preservation { margin-bottom: 16px; border-color: #35574e; background: #112b29; }
+.project-preservation .panel-heading { margin-bottom: 12px; }
+.project-preservation > p { font-size: 12px; color: #c1d6d8; line-height: 1.7; }
+.project-preservation > .preserved-domains { margin-top: 8px; font-size: 11px; color: #92c5b6; }
+.project-preservation > .help-text { margin-top: 10px; font-size: 11px; color: #91ada9; }
+@media (max-width: 1100px) {
+  .merge-mode-selector { grid-template-columns: minmax(0, 1fr); }
+  .project-content-table { font-size: 10px; }
+  .project-content-table th, .project-content-table td { padding: 10px 9px 10px 0; }
+}

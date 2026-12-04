@@ -6,7 +6,7 @@ import type { WireField } from './vendor/binary/wire.ts';
 import { requireWireType, uniqueField } from './vendor/scene/fields.ts';
 import { isNativeObjectIdentity } from './vendor/scene/identifiers.ts';
 
-export type ResourceCategory = 'entity' | 'prefab' | 'decoration' | 'environment' | 'light' | 'opaque-resource' | 'opaque-collection-entry';
+export type ResourceCategory = 'entity' | 'prefab' | 'decoration' | 'scene-owner' | 'environment' | 'light' | 'opaque-resource' | 'opaque-collection-entry';
 
 export interface ResourceIdentity {
   namespace: string;
@@ -202,8 +202,9 @@ function packedIdentities(field: WireField): string[] {
   return identities;
 }
 
-function namespaceFor(context: InspectionContext, category: 'entity' | 'prefab' | 'decoration'): string {
+function namespaceFor(context: InspectionContext, category: 'entity' | 'prefab' | 'decoration' | 'scene-owner'): string {
   if (context.result.containerKind === 'gil') return `gil:${category}`;
+  if (category === 'scene-owner') throw new Error('Additional scene owners have no established GIA namespace.');
   return `gia:1:${category === 'entity' ? '2' : category === 'prefab' ? '1' : '14'}`;
 }
 
@@ -223,7 +224,7 @@ function reference(context: InspectionContext, resource: IndexedResource, path: 
 
 function inspectComponents(context: InspectionContext, resource: IndexedResource, fields: readonly WireField[],
   prefix: string, collections: number[]): void {
-  const ownershipCollection = resource.category === 'entity' ? 5 : resource.category === 'prefab' ? 6 : 4;
+  const ownershipCollection = resource.category === 'entity' || resource.category === 'scene-owner' ? 5 : resource.category === 'prefab' ? 6 : 4;
   const ownershipComponents: { fields: readonly WireField[]; component: IndexedComponent }[] = [];
   for (const collectionNumber of collections) {
     for (const located of children(fields, prefix, collectionNumber)) {
@@ -239,7 +240,7 @@ function inspectComponents(context: InspectionContext, resource: IndexedResource
         const componentFields = parse(context, located.field.value);
         component.componentType = scalar(componentFields, 1);
         if (collectionNumber === ownershipCollection && component.componentType === '40'
-          && ['entity', 'prefab', 'decoration'].includes(resource.category)) {
+          && ['entity', 'prefab', 'decoration', 'scene-owner'].includes(resource.category)) {
           ownershipComponents.push({ fields: componentFields, component });
         }
       });
@@ -257,7 +258,7 @@ function inspectComponents(context: InspectionContext, resource: IndexedResource
     const payload = nested(context, ownership.fields, 50);
     if (!payload) return;
     const ownershipPath = `${ownership.component.path}/50[0]`;
-    if (resource.category === 'entity' || resource.category === 'prefab') {
+    if (resource.category === 'entity' || resource.category === 'prefab' || resource.category === 'scene-owner') {
       for (const located of children(payload, ownershipPath, 501)) {
         for (const identity of packedIdentities(located.field)) {
           addDependency(context, { sourcePath: located.path, resourcePath: resource.path, kind: 'decoration-member',
@@ -270,7 +271,8 @@ function inspectComponents(context: InspectionContext, resource: IndexedResource
     } else {
       const parentIdentity = scalar(payload, 502);
       if (parentIdentity !== null) {
-        const parentCategories = resource.decorationRole === 'definition' ? ['prefab'] as const : ['entity', 'prefab'] as const;
+        const parentCategories = resource.decorationRole === 'definition' ? ['prefab'] as const
+          : context.result.containerKind === 'gil' ? ['entity', 'prefab', 'scene-owner'] as const : ['entity', 'prefab'] as const;
         addDependency(context, { sourcePath: `${ownershipPath}/502[0]`, resourcePath: resource.path,
           kind: 'decoration-parent', targets: parentCategories.map(category => ({
             namespace: namespaceFor(context, category), value: parentIdentity,
@@ -288,12 +290,12 @@ function inspectBody(context: InspectionContext, resource: IndexedResource, fiel
     resource.bodyInspection = 'invalid';
     return;
   }
-  if (resource.category === 'entity') {
+  if (resource.category === 'entity' || resource.category === 'scene-owner') {
     const referenceValid = inspect(context, prefix, () => {
       const modelReference = nested(context, fields, 2);
       const modelIdentity = modelReference ? scalar(modelReference, 1) : null;
       if (modelIdentity !== null) reference(context, resource, `${prefix}/2[0]/1[0]`, modelIdentity,
-        modelReference?.length === 1 && isNativeObjectIdentity(BigInt(resource.identity!.value)));
+        resource.category === 'entity' && modelReference?.length === 1 && isNativeObjectIdentity(BigInt(resource.identity!.value)));
       const modelMirror = scalar(fields, 8);
       if (modelMirror !== null) context.entityModelMirrors.set(resource.path, modelMirror);
     });
@@ -331,7 +333,8 @@ function inspectGilCollection(context: InspectionContext, located: LocatedField)
   requireWireType(located.field, 2, 'GIL resource collection');
   const collection = parse(context, located.field.value);
   const category: ResourceCategory = located.field.fieldNumber === 5 ? 'entity'
-    : located.field.fieldNumber === 4 ? 'prefab' : located.field.fieldNumber === 27 ? 'decoration' : 'opaque-resource';
+    : located.field.fieldNumber === 4 ? 'prefab' : located.field.fieldNumber === 27 ? 'decoration'
+      : located.field.fieldNumber === 8 ? 'scene-owner' : 'opaque-resource';
   const recordFieldNumber = located.field.fieldNumber === 27 ? 2 : 1;
   const namespace = located.field.fieldNumber === 15 ? 'gil:resource' : `gil:${category}`;
   for (const entry of children(collection, located.path)) {
@@ -345,6 +348,23 @@ function inspectGilCollection(context: InspectionContext, located: LocatedField)
     const valid = inspect(context, entry.path, () => {
       requireWireType(entry.field, 2, 'GIL resource record');
       const fields = parse(context, entry.field.value);
+      if (category === 'scene-owner') {
+        const allowedFields = new Map([[1, 0], [2, 2], [5, 2], [6, 2], [7, 2], [8, 0]]);
+        const referenceField = uniqueField(fields, 2, 2, 'Additional scene owner model reference');
+        const referenceFields = referenceField ? parse(context, referenceField.value) : [];
+        if (fields.some(field => allowedFields.get(field.fieldNumber) !== field.wireType)
+          || !fields.some(field => field.fieldNumber === 5) || !fields.some(field => field.fieldNumber === 6)
+          || scalar(fields, 8) === null || referenceFields.length < 1 || referenceFields.length > 2
+          || referenceFields.some(field => ![1, 2].includes(field.fieldNumber) || field.wireType !== 0)
+          || scalar(referenceFields, 1) === null) {
+          resource.category = 'opaque-collection-entry';
+          resource.bodyInspection = 'opaque';
+          report(context, 'unsupported-additional-owner-profile', entry.path,
+            'This additional scene record does not match the observed ownership profile; its identity and relationships remain unclassified.');
+          return;
+        }
+        scalar(referenceFields, 2);
+      }
       if (definitionDecoration) {
         const definitionMarker = scalar(fields, 3);
         const definitionTail = uniqueField(fields, 11, 2, 'Decoration definition tail');
@@ -633,13 +653,13 @@ export function buildResourceIndex(bytes: Uint8Array): ResourceIndex {
   const roots = parse(context, container.payload);
   const observedCollections = new Set<number>();
   for (const located of children(roots, '')) {
-    const knownCollection = container.kind === 'gil' && [4, 5, 6, 15, 27].includes(located.field.fieldNumber);
+    const knownCollection = container.kind === 'gil' && [4, 5, 6, 8, 15, 27].includes(located.field.fieldNumber);
     const resourceDescriptor = container.kind === 'gia' && [1, 2].includes(located.field.fieldNumber);
     result.sections.push({ path: located.path, fieldNumber: located.field.fieldNumber, wireType: located.field.wireType,
       encodedByteLength: located.field.encoded.length, fingerprint: sha256Fingerprint(located.field.encoded),
       coverage: knownCollection ? 'known-records' : resourceDescriptor ? 'resource-descriptors' : 'opaque' });
     if (knownCollection) {
-      const namespace = ({ 4: 'gil:prefab', 5: 'gil:entity', 15: 'gil:resource', 27: 'gil:decoration' } as Record<number, string>)[located.field.fieldNumber];
+      const namespace = ({ 4: 'gil:prefab', 5: 'gil:entity', 8: 'gil:scene-owner', 15: 'gil:resource', 27: 'gil:decoration' } as Record<number, string>)[located.field.fieldNumber];
       if (observedCollections.has(located.field.fieldNumber)) {
         report(context, 'duplicate-root-collection', located.path, 'A known singular collection occurs more than once.');
         if (namespace) context.incompleteNamespaces.add(namespace);

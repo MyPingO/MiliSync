@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "sourceFingerprint": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+  "sourceUnchanged": true,
+  "byteLength": 21832332,
+  "headlessElapsedMilliseconds": 955,
+  "uiBenchmark": false,
+  "nativeImportVerified": false,
+  "referenceCoverage": "partial",
+  "completeDependencyClosure": false,
+  "sourceFiles": {
+    "src/core/project-content.ts": "eac294825d93e34b581491e525e82b843083f769342657dbf30d4cbd1e9ade63",
+    "tests/project-content.test.ts": "d42b5229f8f96d452c3d287283c251d7ab255318cbb9185e0828670c35b646f1"
+  },
+  "primarySchema": {
+    "repository": "QHY8IV/miliastra-ugc",
+    "commit": "e41e6b9f053fbcc078458b4927c867a04e60cc9f",
+    "path": "references/formats/schema/gil.proto",
+    "sha256": "f9e04dd04e80c52c9ec897ebbef272abbd1792f956ebbad51fa9bb13f67680ec"
+  },
+  "graphSchema": {
+    "repository": "QHY8IV/miliastra-ugc",
+    "commit": "e41e6b9f053fbcc078458b4927c867a04e60cc9f",
+    "path": "references/formats/schema/gia.proto",
+    "sha256": "e6b9f6c331504a775d76b569a59a1086b30117b30d3a16925604bb3d5bdb1c38"
+  },
+  "domains": [
+    {
+      "key": "scene",
+      "label": "Scene objects and decorations",
+      "sectionNumbers": [
+        5,
+        8,
+        27
+      ],
+      "counts": {
+        "sections": 3,
+        "encodedBytes": 5594996,
+        "entities": 531,
+        "additionalSceneRecords": 122,
+        "definitionDecorations": 5596,
+        "instanceDecorations": 24934
+      },
+      "coverage": "partial"
+    },
+    {
+      "key": "prefabs",
+      "label": "Prefab definitions",
+      "sectionNumbers": [
+        4
+      ],
+      "counts": {
+        "sections": 1,
+        "encodedBytes": 183350,
+        "definitions": 140
+      },
+      "coverage": "partial"
+    },
+    {
+      "key": "ui",
+      "label": "User interface",
+      "sectionNumbers": [
+        9
+      ],
+      "counts": {
+        "sections": 1,
+        "encodedBytes": 2641813,
+        "records": 3740,
+        "slots": 17324,
+        "distinctIdentities": 3740,
+        "duplicateIdentities": 0,
+        "declaredRoots": 362,
+        "duplicateRootReferences": 0,
+        "childReferences": 3378,
+        "scriptBindings": 6,
+        "parentReferences": 3378,
+        "resolvedScriptBindings": 6,
+        "boundScriptIdentities": 5,
+        "unresolvedRoots": 0,
+        "unresolvedChildren": 0,
+        "nonreciprocalChildren": 0,
+        "unresolvedParents": 0,
+        "nonreciprocalParents": 0,
+        "unresolvedScriptBindings": 0,
+        "unlistedRoots": 0,
+        "rootsWithParents": 0,
+        "cyclicNodes": 0
+      },
+      "coverage": "partial"
+    },
+    {
+      "key": "node-graphs",
+      "label": "Node graphs and variables",
+      "sectionNumbers": [
+        10
+      ],
+      "counts": {
+        "sections": 1,
+        "encodedBytes": 1737152,
+        "records": 167,
+        "nodes": 3568,
+        "graphVariables": 85,
+        "opaqueInterfaceRecords": 954,
+        "opaqueCompositeRecords": 256,
+        "opaqueStructureRecords": 54,
+        "distinctIdentities": 167,
+        "duplicateIdentities": 0
+      },
+      "coverage": "partial"
+    },
+    {
+      "key": "scripts",
+      "label": "Lua scripts",
+      "sectionNumbers": [
+        50
+      ],
+      "counts": {
+        "sections": 1,
+        "encodedBytes": 635461,
+        "records": 16,
+        "sourceBytes": 632974,
+        "opaqueMetadataRecords": 3,
+        "distinctIdentities": 16,
+        "duplicateIdentities": 0
+      },
+      "coverage": "partial"
+    },
+    {
+      "key": "environment",
+      "label": "Environment and resource settings",
+      "sectionNumbers": [
+        15
+      ],
+      "counts": {
+        "sections": 1,
+        "encodedBytes": 69727,
+        "records": 121,
+        "configurations": 5,
+        "lights": 0,
+        "opaqueResourceRecords": 116
+      },
+      "coverage": "partial"
+    },
+    {
+      "key": "game-settings",
+      "label": "Level settings",
+      "sectionNumbers": [
+        11
+      ],
+      "counts": {
+        "sections": 1,
+        "encodedBytes": 474808
+      },
+      "coverage": "opaque"
+    },
+    {
+      "key": "other",
+      "label": "Other save data",
+      "sectionNumbers": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        12,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        29,
+        30,
+        31,
+        32,
+        33,
+        35,
+        36,
+        37,
+        38,
+        40,
+        41,
+        43,
+        44,
+        45,
+        46,
+        48,
+        49
+      ],
+      "counts": {
+        "sections": 33,
+        "encodedBytes": 10495001
+      },
+      "coverage": "opaque"
+    }
+  ],
+  "diagnosticCount": 0,
+  "diagnostics": [],
+  "retainedSectionCount": 42
+}

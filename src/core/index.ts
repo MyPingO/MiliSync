@@ -20,3 +20,8 @@ export type {
 
 export { planDesktopMerge, resolveDesktopMerge } from './unified-standalone.ts';
 export type { DesktopMergePlan, DesktopMergeConflict, WholeObjectConflict, StructuralMergeOperation } from './unified-standalone.ts';
+
+export { inspectProjectContent, projectContentLimits } from './project-content.ts';
+export type { ProjectContentSummary, ProjectContentDomain, ProjectContentDomainKey, ProjectContentSection, ProjectContentDiagnostic } from './project-content.ts';
+export { planProjectMerge, resolveProjectMerge, projectMergeLimits } from './project-merge.ts';
+export type { ProjectMergePlan, ProjectPreservation } from './project-merge.ts';

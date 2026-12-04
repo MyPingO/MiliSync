@@ -95,6 +95,19 @@ test('trial locator owns exact bytes and exposes only aggregate summary data', (
   assert.deepEqual(writeContainer(parsed.container), original);
 });
 
+test('indexed root-eight ownership does not enable ordinary decoration transform admission', () => {
+  const additionalOwner = concatenateBytes([entity(), message(6, encodeUnsignedField(1, 1n)),
+    encodeUnsignedField(8, modelIdentity)]);
+  for (const entities of [[], [entity([])]]) {
+    const bytes = gil([decoration()], entities, [message(8, encodeBytesField(1, additionalOwner))]);
+    const parsed = parseDecorationTrialSource(bytes);
+    assert.equal(parsed.decorations[0]!.eligible, false);
+    assert.ok(parsed.decorations[0]!.reasons.includes('unverified-entity-parent'));
+    assert.equal(parsed.summary.eligibleDecorationCount, 0);
+    assert.deepEqual(writeContainer(parsed.container), bytes);
+  }
+});
+
 test('trial locators preserve unknown bytes and noncanonical tags through targeted local writes', () => {
   const positionAxis = encodeFloat32Field(1, 2);
   const noncanonicalAxis = concatenateBytes([Uint8Array.from([0x8d, 0]), positionAxis.subarray(1)]);

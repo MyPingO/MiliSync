@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-04",
+  "candidateVersion": "0.4.0",
+  "branch": "feature/full-game-collaboration",
+  "baselineCommit": "1be64b8629e5afe401b02f8beb81301fbe46e82f",
+  "scope": "Executed local checks for the full-project preview; separate new Windows and official-editor gates remain pending.",
+  "environment": {
+    "platform": "Linux x86_64",
+    "node": "24.22.3",
+    "playwright": "1.65.2",
+    "vite": "8.4.0",
+    "chromium": "158.0.8127.0",
+    "browserQualification": "The matching Playwright Chromium 159 download returned HTTP 403. The suite used the configured existing Chromium 158 binary; no package or lockfile substitution was made."
+  },
+  "sourceSha256": {
+    "package-lock.json": "4f6d1901c0d41ea501b82b9e15cf3031951e65b45921a9d95a16a3bd14a0943f",
+    "package.json": "87b0da48414ccf5128a2887fe1fc6a227f79bbe5073087abf0f475c08bab3c55",
+    "scripts/verify-project-corpus.ts": "c395b476b92f69a76d5c5dde659ea841ad107625f83fbeebc4a3686dd88cd334",
+    "src-tauri/Cargo.lock": "280d469011af772efef0759c8aabb3f17336ea79cf84d3ef6470462569707875",
+    "src-tauri/Cargo.toml": "ecb28987e7bbf63d4000e6d6f3dc1d35f952cc849bc1b2976d043c47ec29dd7a",
+    "src-tauri/tauri.conf.json": "8f3f77482bad949ec81171d1bc88e945fc94c9451ba811fdaa003aaa29f695d5",
+    "src/core/index.ts": "881a3b621de65c8cfa36d9c1c8279b1ab06bbfd0ed0036a34b50017d85921e03",
+    "src/core/project-content.ts": "eac294825d93e34b581491e525e82b843083f769342657dbf30d4cbd1e9ade63",
+    "src/core/project-merge.ts": "2c0889c681e3eb898a4c70e3d5af69fdbb5101644ce34976d010fedb0af92ac8",
+    "src/core/resource-index.ts": "897326d7fa66cdb49b64684e6155904900b744deb4c322dd5e7ee94a936de7f6",
+    "src/merge-session.ts": "307be28f8d112a8b90018c5b0967cd8e0af600495c4587093c53b4da3d8e1b1e",
+    "src/merge-worker.ts": "2951b44481e79cc80c38db7619ac4428666e6f1b76b3814f95609d7a1f21c393",
+    "src/project-inspection-worker.ts": "40ba4e7396af9c5fbb1ae82b42ae2f1d5903d8ff08133d97a162d4ff1342d453",
+    "src/ui/App.tsx": "5c5012cbea12540b9d473d3306698a2b0172dfbc11911e8e945a19fbe68fb44f",
+    "src/ui/MergeView.tsx": "ab6ed8626e8eaab30a4258e1150b463a118ef569047fa5be320649c3579c19a8",
+    "src/ui/ProjectContents.tsx": "d8c050e0a3161b364420a9889ed6b705255bdfa7eb4793fb537c104a8612e10e",
+    "src/ui/project-content-format.ts": "0fbc96b3f8e26ce601a4f17f042a16e65cd5d034b52a73d9938efc019e7a174f",
+    "src/ui/styles.css": "1234d0ac5454c1e4bc7ae1ecf116673b54119e0b3958796fdcbe5647088e4405",
+    "tests/browser/project-content.spec.ts": "a9bed50a6302641949035f4bb000946ad6fc863dcf09b3ec584dcf9bfa105b84",
+    "tests/decoration-trial-source.test.ts": "e77f020acdc7584d6b405d4b3b032a882e921c5d807a0eee109f4ee2a4b8a10e",
+    "tests/fixtures/project-ui-fixtures.ts": "444e900eb4a01db77b567096158ec41c902579480733bb7f6bd6402155acd57d",
+    "tests/project-content.test.ts": "d42b5229f8f96d452c3d287283c251d7ab255318cbb9185e0828670c35b646f1",
+    "tests/project-merge.test.ts": "2679a1e90ac8133e1fe5539dbc7d7994a3a42bbfbe44e7e62d7a8bfcebe0c95a",
+    "tests/resource-index.test.ts": "6c3b74ede696b032d0b9b3f39c155881727b4ee71636d635f3a346b3a8f59a20"
+  },
+  "unchangedBaselineSourceSha256": {
+    "crates/milisync-store/Cargo.lock": "7d779519bff1f9cadaae7b0d3c2399271b3f3a47b8c0da9cafe6c155508e71b1",
+    "crates/milisync-store/Cargo.toml": "daac4ca6aba9ebcdfb2f15930987f9e42d757fbf6f5e9a46087dcb2604a5b04f",
+    "crates/milisync-store/README.md": "87b198eceaded10572f6cd3a2ae6e37d26689c87c017c101aaaf849322619e5a",
+    "crates/milisync-store/src/change_package.rs": "96eddc628b8284d7afcdd73260d1a30c01cd0554618bba03d770a4727c91485e",
+    "crates/milisync-store/src/lib.rs": "5dc8f4c8a4f06ec9a03e41696a47a705ebda22bf6d447713f7997f258d5ba548",
+    "crates/milisync-store/tests/change_package.rs": "32227a6a8c5ec106b75a9708709754177c84cccf6e2a8e94c89b87ab2c9544e0",
+    "crates/milisync-store/tests/change_package_storage.rs": "940152d9124dbf07d53cf32ef8416b3262b230b1cc9a8ba117d50011b6c4ebcc",
+    "crates/milisync-store/tests/fixtures/change-package-v1.json": "88d823fe7c2b387bf27d01e8b56e37ff89ba7cddbec7dd187d034f1df5730140",
+    "crates/milisync-store/tests/storage.rs": "873617174c5567b2541bb09c97b107d4ccd4b8e2bc7a2c0b16321eae2ecb425a",
+    "src/core/gil.ts": "b37d07634f3e6dcccd143b3009b55e0ea2be0ca2a9177445b8b79d3b64519c93",
+    "src/core/merge.ts": "1044791265dc0c3ed495c7591e91aaaf9d108495f51fd622af8ce2095564e10f",
+    "src/core/unified-standalone.ts": "a5df03540307518924923f238a240902920e053cf98593af398e129227189398"
+  },
+  "dependencySetsUnchanged": {
+    "npmLock": true,
+    "rustDesktopLock": true
+  },
+  "gates": {
+    "node": {
+      "total": 345,
+      "passed": 336,
+      "failed": 0,
+      "skipped": 9,
+      "optionalPrivateFixturesPartlyUnavailable": true,
+      "nativeIndependentFixturesEnabled": true,
+      "nativeTorchFixturesEnabled": true
+    },
+    "typecheck": "passed",
+    "productionFrontendBuild": "passed",
+    "browser": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    "archivedIndependentNativeExpectedHashesMatched": 9,
+    "storageUnchangedBaseline": {
+      "passed": 36,
+      "failed": 0,
+      "platform": "Linux"
+    },
+    "releaseToolsUnchangedBaseline": {
+      "passed": 7,
+      "failed": 0
+    },
+    "fullSaveConstructedPreservation": "passed",
+    "fullSaveConstructedConflict": "passed",
+    "fullSaveDualBroaderChangesRefused": "passed",
+    "completeGiaIndicesUnchanged": 9,
+    "windowsBuild": "not performed for this candidate",
+    "windowsRuntime": "pending",
+    "newNativeEditorImportReexportGameplay": "pending",
+    "previouslyAcceptedNativeTrialsRepeatRequired": false,
+    "githubActionsRun": false,
+    "publicReleasePublished": false
+  },
+  "localLogSha256": {
+    "final-node-native.log": "75a47ae1342fc6e6750011f2347133164a53801af7abc2d98aac71713f0f972e",
+    "final-build.log": "ea43852b5cac5b626f61df30d1b0eca00558ac1530a0cc15a30bb3f7abc06c4e",
+    "final-browser.log": "9c7af1e22c8d4d917298205e784b1297bdaec3cd26cd37b90338f28e765a1895",
+    "baseline-storage.log": "7e6d1fdb6987949577efe0c8df89241a003344eceaaf1231721bae57146701a6",
+    "baseline-update-tools.log": "13fd6fb246925615dc41ebece89f3baf65ce6fb4ad9e491dbd6c734f7ceb8154"
+  },
+  "evidence": [
+    "browser-2026-12-04.json",
+    "corpus-2026-12-04.json",
+    "../project-content/corpus-2026-12-04.json",
+    "../project-content/owner-index-2026-12-04.json",
+    "../project-content/gia-invariance-2026-12-04.json"
+  ],
+  "qualifications": [
+    "Private original saves, decoded names, identities, scripts, game outputs and screenshots are excluded.",
+    "The full-save branches were constructed locally; they are not independently edited native gameplay branches.",
+    "Browser tests used Chromium 158 after the matching browser download failed; they do not establish Windows WebView2 behavior.",
+    "Storage and release-tooling checks ran on the unchanged baseline components; their exact source bytes remain identical.",
+    "Source hashes bind tested code; only documentation and sanitized evidence were added afterward."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "readOnly": true,
+  "nativeEditorValidation": "not performed",
+  "reports": [
+    {
+      "inputIndex": 0,
+      "schemaVersion": 1,
+      "containerKind": "gil",
+      "byteLength": 21832332,
+      "fingerprint": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+      "rootSections": 42,
+      "opaqueRootSections": 36,
+      "resourceRecords": 31444,
+      "knownResourceRecords": 31328,
+      "opaqueCollectionEntries": 0,
+      "resourceCategories": {
+        "prefab": 140,
+        "entity": 531,
+        "scene-owner": 122,
+        "opaque-resource": 116,
+        "environment": 5,
+        "decoration": 30530
+      },
+      "decorationRoles": {
+        "definition": 5596,
+        "instance": 24934
+      },
+      "components": 237822,
+      "opaqueComponents": 206527,
+      "dependencies": 93059,
+      "dependencyKinds": {
+        "unclassified-reference": 107,
+        "native-model": 30898,
+        "decoration-member": 30530,
+        "prefab-reference": 318,
+        "registry-prefab": 155,
+        "registry-entity": 521,
+        "decoration-parent": 30530
+      },
+      "dependencyResolutions": {
+        "unclassified": 107,
+        "external": 30898,
+        "resolved": 62054
+      },
+      "diagnosticCount": 0,
+      "diagnosticCodes": {},
+      "omittedDiagnosticCount": 0,
+      "incompleteIdentityNamespaces": [
+        "gil:resource"
+      ],
+      "referenceCoverage": "partial",
+      "completeDependencyClosure": false,
+      "elapsedMilliseconds": 3367
+    }
+  ],
+  "date": "2026-12-04",
+  "sourceFiles": {
+    "src/core/resource-index.ts": "897326d7fa66cdb49b64684e6155904900b744deb4c322dd5e7ee94a936de7f6",
+    "tests/resource-index.test.ts": "6c3b74ede696b032d0b9b3f39c155881727b4ee71636d635f3a346b3a8f59a20",
+    "tests/decoration-trial-source.test.ts": "e77f020acdc7584d6b405d4b3b032a882e921c5d807a0eee109f4ee2a4b8a10e"
+  },
+  "sourceUnchanged": true,
+  "ordinaryDecorationAdmissionExpanded": false,
+  "newlyCorroboratedDecorationParents": 2776,
+  "newlyCorroboratedOwnerRecords": 67
+}

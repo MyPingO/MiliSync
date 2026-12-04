@@ -6,6 +6,7 @@ import { MergeView } from './MergeView';
 import { ShareDialog } from './ShareDialog';
 import { RemoveProjectDialog } from './RemoveProjectDialog';
 import { UpdateControl } from './UpdateControl';
+import { ProjectContents } from './ProjectContents';
 import { version as applicationVersion } from '../../package.json';
 import './styles.css';
 
@@ -257,6 +258,7 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
                 </div>
                 <div className="section-heading"><div><h2>Recent versions</h2><p>Your source file and incoming copies stay separate.</p></div><button className="text-button" onClick={() => setActiveTab('history')}>View history<Icon name="arrow" size={15} /></button></div>
                 <RevisionList revisions={revisions.slice(0, 4)} busy={busy} onExport={exportRevision} />
+                <ProjectContents key={selectedProject.projectId} bridge={bridge} project={selectedProject} disabled={Boolean(busy)} />
                 <div className="scope-note"><Icon name="info" size={16} /><p>Combine supported object and decoration transforms, standalone static additions, deletions, and ID collisions. Unsupported edits block export rather than being silently dropped.</p></div>
                 <div className="project-management"><button className="text-button remove-project-button" disabled={Boolean(busy)} onClick={() => { setRemoveError(null); setRemoveDialogOpen(true); }}>Remove project</button><span>Remove from the workspace without deleting files.</span></div>
               </section>}

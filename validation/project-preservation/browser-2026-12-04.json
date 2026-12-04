@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-04",
+  "scope": "Local browser verification of project inventory, preserved game copies, worker comparison/export and existing desktop workflows.",
+  "environment": {
+    "platform": "Linux x86_64",
+    "node": "24.22.3",
+    "playwright": "1.65.2",
+    "vite": "8.4.0",
+    "chromium": "158.0.8127.0",
+    "browserQualification": "The matching Playwright Chromium 159 download returned HTTP 403. The suite used the configured existing Chromium 158 binary; no package or lockfile substitution was made."
+  },
+  "sourceSha256": {
+    "src/core/project-merge.ts": "2c0889c681e3eb898a4c70e3d5af69fdbb5101644ce34976d010fedb0af92ac8",
+    "src/core/project-content.ts": "eac294825d93e34b581491e525e82b843083f769342657dbf30d4cbd1e9ade63",
+    "src/core/resource-index.ts": "897326d7fa66cdb49b64684e6155904900b744deb4c322dd5e7ee94a936de7f6",
+    "src/merge-worker.ts": "2951b44481e79cc80c38db7619ac4428666e6f1b76b3814f95609d7a1f21c393",
+    "src/merge-session.ts": "307be28f8d112a8b90018c5b0967cd8e0af600495c4587093c53b4da3d8e1b1e",
+    "src/project-inspection-worker.ts": "40ba4e7396af9c5fbb1ae82b42ae2f1d5903d8ff08133d97a162d4ff1342d453",
+    "src/ui/ProjectContents.tsx": "d8c050e0a3161b364420a9889ed6b705255bdfa7eb4793fb537c104a8612e10e",
+    "src/ui/MergeView.tsx": "ab6ed8626e8eaab30a4258e1150b463a118ef569047fa5be320649c3579c19a8",
+    "tests/browser/project-content.spec.ts": "a9bed50a6302641949035f4bb000946ad6fc863dcf09b3ec584dcf9bfa105b84",
+    "tests/fixtures/project-ui-fixtures.ts": "444e900eb4a01db77b567096158ec41c902579480733bb7f6bd6402155acd57d",
+    "src/ui/project-content-format.ts": "0fbc96b3f8e26ce601a4f17f042a16e65cd5d034b52a73d9938efc019e7a174f",
+    "src/ui/styles.css": "1234d0ac5454c1e4bc7ae1ecf116673b54119e0b3958796fdcbe5647088e4405"
+  },
+  "gates": {
+    "typecheck": "passed",
+    "productionFrontendBuild": "passed",
+    "browserSuite": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 22.6,
+      "newProjectCases": 5,
+      "archivedNativeCases": 2
+    },
+    "layouts": {
+      "viewports": [
+        {
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "width": 900,
+          "height": 650
+        }
+      ],
+      "visuallyReviewed": [
+        "project inventory",
+        "game preservation review"
+      ],
+      "horizontalOverflow": false
+    },
+    "archivedNativeCoreReplay": {
+      "testsPassed": 2,
+      "completeExpectedOutputHashesMatched": 9,
+      "scope": "Existing independently edited native branches and metadata adversarial checks; no new official-editor interaction."
+    },
+    "archivedTorchReplay": {
+      "testsPassed": 1,
+      "sourceFiles": 5,
+      "scope": "Existing retained native fixture round trips and move/rotation combination."
+    }
+  },
+  "projectCases": [
+    "Inventory remains lazy until requested, preserves the saved version selection, refreshes and never evaluates embedded source.",
+    "Scene mode remains the default and rejects unsupported game edits.",
+    "Game-copy preview retains the complete local or incoming game branch and transfers compatible object transforms.",
+    "Downloaded results exactly match independently constructed artificial expectations, including unknown and noncanonical bytes and unsigned 64-bit fields.",
+    "Distinct broader edits in both branches block export.",
+    "Competing vectors require an explicit choice; changing inputs clears the earlier review and confirmation."
+  ],
+  "completeSaveBrowserSmoke": {
+    "sourceSha256": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+    "sourceBytes": 21832332,
+    "sourceUnchanged": true,
+    "pageErrorCount": 0,
+    "inventory": {
+      "entities": 531,
+      "decorations": 30530,
+      "additionalSceneRecords": 122,
+      "prefabDefinitions": 140,
+      "uiNodes": 3740,
+      "uiRoots": 362,
+      "uiScriptLinks": 6,
+      "graphs": 167,
+      "graphNodes": 3568,
+      "graphVariables": 85,
+      "scripts": 16,
+      "environmentConfigurations": 5,
+      "otherRoot15Resources": 116
+    },
+    "constructedChanges": [
+      "One Lua source received a comment.",
+      "One existing object position changed in the separate scene branch."
+    ],
+    "outputBytes": 21832377,
+    "outputSha256": "a4b02aa499fb988081c523c866b762d79e3bf9b21a567c6fb42e451e967e4cde",
+    "matchedIndependentExpectedOutput": true,
+    "singleRunTimingsMilliseconds": {
+      "open": 438,
+      "inventory": 849,
+      "comparison": 6520,
+      "export": 854
+    },
+    "inventoryMainThreadHeartbeat": {
+      "requestedIntervalMilliseconds": 50,
+      "observedTicks": 16,
+      "maximumObservedIntervalMilliseconds": 50
+    },
+    "timingQualification": "One local headless Chromium run. Not a Windows/WebView performance guarantee; the heartbeat was observed during inventory only."
+  },
+  "limits": [
+    "No new Miliastra import, re-export or gameplay check was performed.",
+    "The broader game changes remain one complete source; this is not independent graph, script, UI or variable merging.",
+    "No Windows build, installation or signed upgrade was run for this candidate in this environment.",
+    "Private saves, decoded game content and private screenshots are excluded from this receipt and the public checkout."
+  ]
+}

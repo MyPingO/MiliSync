@@ -426,3 +426,98 @@ test('extra unknown root27 fields and duplicate collections retain namespace unc
       .every(dependency => dependency.resolution !== 'resolved'));
   }
 });
+
+function additionalSceneOwner(identity = parentIdentity, children: bigint[] = []): Uint8Array {
+  return concatenateBytes([entity(identity, children, modelIdentity, modelIdentity), message(6, encodeUnsignedField(1, 1n))]);
+}
+
+test('additional scene owners resolve reciprocal instance ownership without becoming placed entities', () => {
+  const bytes = gil(message(8, encodeBytesField(1, additionalSceneOwner(parentIdentity, [childIdentity]))),
+    message(27, encodeBytesField(2, decoration())));
+  const original = bytes.slice();
+  const index = buildResourceIndex(bytes);
+  const owner = index.resources.find(resource => resource.path === '8[0]/1[0]')!;
+  assert.equal(owner.category, 'scene-owner');
+  assert.deepEqual(owner.identity, { namespace: 'gil:scene-owner', value: parentIdentity.toString() });
+  assert.deepEqual(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolvedPaths, ['8[0]/1[0]']);
+  assert.equal(index.dependencies.filter(dependency => dependency.kind.startsWith('decoration-')
+    && dependency.resolution === 'resolved').length, 2);
+  assert.equal(index.diagnosticCount, 0);
+  assert.equal(index.completeDependencyClosure, false);
+  assert.deepEqual(bytes, original);
+});
+
+test('additional owner identities never substitute for entity registry references', () => {
+  const registry = message(6, message(1, encodeUnsignedField(1, 3n), message(3,
+    encodeUnsignedField(3, 9n), message(5, encodeUnsignedField(1, 200n), encodeUnsignedField(2, parentIdentity)))));
+  const index = buildResourceIndex(gil(message(8, encodeBytesField(1, additionalSceneOwner())), registry));
+  assert.equal(index.resources.filter(resource => resource.identity?.namespace === 'gil:entity').length, 0);
+  const memberships = index.dependencies.filter(dependency => dependency.kind === 'registry-entity');
+  assert.equal(memberships.length, 1);
+  assert.equal(memberships[0]!.resolution, 'missing');
+});
+
+test('an additional owner numeric match alone does not establish decoration ownership', () => {
+  const index = buildResourceIndex(gil(message(8, encodeBytesField(1, additionalSceneOwner())),
+    message(27, encodeBytesField(2, decoration()))));
+  assert.equal(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolution, 'unresolved');
+  assert.equal(index.diagnosticCodes['nonreciprocal-decoration-ownership'], 1);
+});
+
+test('duplicate additional owners and competing memberships remain ambiguous', () => {
+  const owner = encodeBytesField(1, additionalSceneOwner(parentIdentity, [childIdentity]));
+  for (const roots of [[message(8, owner, owner)], [message(8, owner),
+    message(5, encodeBytesField(1, entity(parentIdentity, [childIdentity])))]] ) {
+    const index = buildResourceIndex(gil(...roots, message(27, encodeBytesField(2, decoration()))));
+    assert.notEqual(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolution, 'resolved');
+    assert.ok(index.diagnosticCount > 0);
+  }
+});
+
+test('unknown additional owner profiles keep their namespace incomplete', () => {
+  const variations = [
+    entity(parentIdentity, [childIdentity]),
+    concatenateBytes([additionalSceneOwner(parentIdentity, [childIdentity]), encodeUnsignedField(20, 1n)]),
+    concatenateBytes([additionalSceneOwner(parentIdentity, [childIdentity]), encodeUnsignedField(1, parentIdentity)]),
+    concatenateBytes([additionalSceneOwner(parentIdentity, [childIdentity]), encodeUnsignedField(8, modelIdentity)]),
+  ];
+  for (const owner of variations) {
+    const index = buildResourceIndex(gil(message(8, encodeBytesField(1, owner)),
+      message(5, encodeBytesField(1, entity(parentIdentity, [childIdentity]))),
+      message(27, encodeBytesField(2, decoration()))));
+    assert.ok(index.incompleteIdentityNamespaces.includes('gil:scene-owner'));
+    assert.notEqual(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolution, 'resolved');
+  }
+});
+
+test('additional scene owners cannot establish ownership of definition decorations', () => {
+  const index = buildResourceIndex(gil(message(8, encodeBytesField(1, additionalSceneOwner(parentIdentity, [childIdentity]))),
+    message(27, encodeBytesField(1, decorationDefinition()))));
+  assert.equal(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolution, 'unresolved');
+  assert.equal(index.dependencies.find(dependency => dependency.kind === 'decoration-member')!.resolution, 'unresolved');
+  assert.equal(index.diagnosticCodes['decoration-role-mismatch'], 1);
+});
+
+test('unrecognized additional owner entries and duplicate root8 collections block corroboration', () => {
+  const owner = encodeBytesField(1, additionalSceneOwner(parentIdentity, [childIdentity]));
+  for (const roots of [[message(8, owner), message(8)], [message(8, owner, encodeBytesField(9, new Uint8Array()))]]) {
+    const index = buildResourceIndex(gil(...roots, message(27, encodeBytesField(2, decoration()))));
+    assert.ok(index.incompleteIdentityNamespaces.includes('gil:scene-owner'));
+    assert.notEqual(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolution, 'resolved');
+  }
+});
+
+test('two-field additional owner references retain their discriminator without inferring prefab equivalence', () => {
+  const owner = concatenateBytes([encodeUnsignedField(1, parentIdentity),
+    message(2, encodeUnsignedField(1, parentIdentity), encodeUnsignedField(2, 1n)),
+    ownership(5, [childIdentity]), message(6, encodeUnsignedField(1, 1n)), encodeUnsignedField(8, modelIdentity)]);
+  const index = buildResourceIndex(gil(message(8, encodeBytesField(1, owner)),
+    message(4, encodeBytesField(1, prefab(parentIdentity))), message(27, encodeBytesField(2, decoration()))));
+  assert.equal(index.resources.find(resource => resource.path === '8[0]/1[0]')!.category, 'scene-owner');
+  assert.deepEqual(index.dependencies.find(dependency => dependency.kind === 'decoration-parent')!.resolvedPaths, ['8[0]/1[0]']);
+  const modelReference = index.dependencies.find(dependency => dependency.sourcePath === '8[0]/1[0]/2[0]/1[0]')!;
+  assert.equal(modelReference.kind, 'unclassified-reference');
+  assert.equal(modelReference.resolution, 'unclassified');
+  assert.equal(index.dependencies.filter(dependency => dependency.kind === 'prefab-reference').length, 0);
+  assert.equal(index.diagnosticCount, 0);
+});

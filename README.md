@@ -2,7 +2,7 @@
 
 A Windows-first desktop companion for Miliastra Wonderland saves. Keep local versions, compare independently edited copies, and export reviewed merges.
 
-**Status: unified desktop merge candidate (development source, not a new installer).** Local history, shareable change packages, and the existing GIL merge engine are implemented. This feature branch integrates the verified standalone static structural merge subset into the desktop review and export workflow. The owner imported a controlled position-and-rotation merge into the official editor and returned its re-export; its complete entity collection remained byte-identical. This validates that specific case. Online projects, invitations, and live synchronization inside the native editor are not implemented. See the [native-editor evidence](docs/native-editor-validation.md) and [validation checkpoint](docs/validation.md) for the exact scope and outstanding platform checks.
+**Status: 0.4.0 full-project preview candidate.** Local history, sharing, reversible archiving and reviewed scene merging are retained. This candidate adds a whole-project content inspector and an opt-in mode that preserves one creator's complete gameplay/UI/script copy while transferring compatible object transforms from the other. Both run in background workers. The new mode has full-save byte-preservation and browser tests; a new Windows build/runtime check and full-game native import, re-export and gameplay check remain pending. Existing native scene acceptance remains valid for its exact cases. Online projects, invitations and live synchronization inside the native editor are not implemented. See the [0.4.0 validation](docs/full-game-validation.md) and [game-copy scope](docs/project-preservation.md).
 
 ## Current workflow
 
@@ -18,6 +18,8 @@ A sharing file contains both complete GIL versions. It has integrity checks but 
 MiliSync does not modify the running game or overwrite your selected working file. Its snapshots live in the operating system's application-data directory. Closing MiliSync stops monitoring; the history remains on disk. Monitoring observes the exported file, not unsaved changes inside Miliastra.
 
 ## What can merge today?
+
+**Scene changes** remains the default. **Game copy + object transforms** is an explicitly selected preview that keeps broader data together. The project overview's **Project contents** panel inventories scenery, UI, graphs, Lua and settings without editing or executing them; see [content inspection](docs/project-content.md).
 
 | Change | Current source behavior |
 | --- | --- |
@@ -35,7 +37,9 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Extended native save-envelope changes with the observed 1/2/40/46 pattern, alongside supported structural edits | Require one explicit complete metadata source; refuse other patterns |
 | Unsupported object profiles, changed references or unexplained registry changes | Block export; retain all source copies |
 | Decoration definitions, inherited metadata, unsupported owners or structural decoration edits | Preserve unchanged bytes; block edits |
-| Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs | Preserve in snapshots; block an unsupported merge |
+| One copy changes gameplay/UI/Lua while the other contains compatible existing-object transforms | Preview mode keeps the complete broader copy and transfers checked vectors |
+| Both copies contain different broader gameplay/UI/Lua changes | Block export; no independent resource merging or silent selection |
+| Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs in ordinary scene mode | Preserve in snapshots; block an unsupported merge |
 
 The structural integration is a candidate on this branch; see [unified desktop merging](docs/unified-desktop-merge.md) for the exact supported scope, bounds and remaining release gates. The metadata choice is experimental. These fields' meanings are not established; selecting a source preserves its complete values but does not semantically combine them. All three original snapshots remain available. The completed native trial preserved the merged objects, but the editor rewrote other sections that the merge core still blocks. Retain the returned export as a new, explicitly shared baseline for another controlled round; later exports remain subject to the same blockers. A successful parser round trip alone does not prove native acceptance.
 
@@ -44,7 +48,7 @@ The structural integration is a candidate on this branch; see [unified desktop m
 Development requires Node.js 24+, npm, Rust stable, and the [Tauri 2 platform prerequisites](https://v2.tauri.app/start/prerequisites/). On Windows, install Microsoft's C++ Build Tools and WebView2 as described there.
 
 ```powershell
-git clone --branch develop https://github.com/MyPingO/MiliSync.git
+git clone --branch feature/full-game-collaboration https://github.com/MyPingO/MiliSync.git
 cd MiliSync
 npm ci
 npm run desktop
@@ -60,9 +64,9 @@ npm run desktop:build
 
 The NSIS installer is written under `src-tauri/target/release/bundle/nsis/`. A compiled installer and Windows execution are separate validation steps; source availability alone does not establish either.
 
-The local [Windows build helpers](docs/windows-build.md) support Windows and the documented Linux-to-Windows MSVC cross-build route. The 0.2.0 cross build produced an x64 executable and NSIS installer from source commit `5be7b124d1caf016de53311026ae777d5d3dcf81`. The [build receipt](validation/windows/0.2.0-x64-build.json) records the exact artifacts and checksums. The installer is unsigned; Windows launch, installation, dialogs, and filesystem behavior still need a Windows smoke test.
+The local [Windows build helpers](docs/windows-build.md) support Windows and the documented Linux-to-Windows MSVC cross-build route. The historical 0.2.0 cross build produced an unsigned x64 executable and NSIS installer from source commit `5be7b124d1caf016de53311026ae777d5d3dcf81`; its [build receipt](validation/windows/0.2.0-x64-build.json) records the exact artifacts. Later Windows build and installed desktop evidence is recorded in the dated [validation checkpoints](docs/validation.md). Those results apply to their exact candidates.
 
-The signed updater runtime remains on its separate candidate branch while browser, signing and Windows acceptance gates are open. The [release preparation guide](docs/releases.md) documents the portable offline checker, which requires the exact source, five release assets and successful cryptographic verification. The candidate still lacks its pinned release public key and a completed signed installer. The existing 0.2 installer needs one manual installation of an updater-enabled build before subsequent versions can update in place.
+The permanent release public key is pinned and the previous 0.3.0/0.3.1 signed Windows build evidence is retained on its validation branches. Publication and the real in-place updater trial are deferred. This 0.4.0 candidate needs its own Windows build and native acceptance; source availability does not establish an installed update. The [release preparation guide](docs/releases.md) describes the offline signature and exact-source checks.
 
 ## Browser preview for interface development
 
@@ -83,7 +87,7 @@ npm run test:storage
 
 Tests exercise binary preservation, semantic conflicts, unknown-data gates, immutable snapshots, hash checks, and protected exports. See [docs/validation.md](docs/validation.md) for executed checks and remaining native-editor/Windows gates. See [docs/architecture.md](docs/architecture.md) for the implementation boundaries and [docs/roadmap.md](docs/roadmap.md) for the next milestones.
 
-Development takes place on `develop`. GitHub Actions are not required or configured.
+General development takes place on `develop`; this unmerged candidate is isolated on `feature/full-game-collaboration`. GitHub Actions are not required or configured.
 
 The owner's complete private regression corpus is retained separately, with original filenames, version notes, checksums and a recovery script. See [private reference retrieval](docs/private-reference-corpus.md) and the [production corpus audit](docs/private-corpus-audit.md).
 
@@ -91,7 +95,7 @@ The [read-only resource and dependency index](docs/resource-index.md) inventorie
 
 The [read-only object-structure planner](docs/object-structure.md) distinguishes additions, deletion, matching additions, ID collisions and delete/modify conflicts, with known dependency and registry impacts. It grants no structural writes. The [native-save rewrite study](docs/native-save-rewrites.md) compares thirteen retained edit/return pairs and explains why unexplained editor changes remain blocked.
 
-The verified [decoration-transform subset](docs/decoration-merging.md) is integrated into normal comparison, conflict review and export in the current source. It combines eligible parent-local decoration vectors with unrelated object transforms. An edited child's complete parent record must remain unchanged in both copies. The normal API reproduces the exact [controlled native trial](docs/decoration-transform-trial.md) output whose decoration records, six vectors, owner collections and displayed values were preserved. Current browser layout and Windows runtime checks remain pending; this source update does not replace the previously built installer.
+The verified [decoration-transform subset](docs/decoration-merging.md) is integrated into normal comparison, conflict review and export. It combines eligible parent-local decoration vectors with unrelated object transforms. An edited child's complete parent record must remain unchanged in both copies. The normal API reproduces the exact [controlled native trial](docs/decoration-transform-trial.md) output whose decoration records, six vectors, owner collections and displayed values were preserved. The [current candidate receipt](docs/full-game-validation.md) distinguishes completed browser regressions from the new Windows/native gates.
 
 The separate [standalone-addition developer trial](docs/standalone-addition-trial.md) combines disjoint copies of eligible minimal static scenery with exact registry updates. It requires a valid ancestor template for each model and its controlled native import/re-export check passed; the unified desktop candidate now composes these verified structural operations; it remains subject to the full build and platform validation gates.
 
@@ -99,12 +103,12 @@ The separate [standalone-addition developer trial](docs/standalone-addition-tria
 
 The file-format core reuses the owner's existing Miliastra Scene Editor modules. Exact upstream paths, commit and content hashes are recorded under `src/core/vendor/provenance.json`. No public licence has been granted by this repository; `UNLICENSED` is intentional. This is an independent tool and is not an official HoYoverse product.
 
-## 0.3 combined desktop candidate
+## Previous 0.3 combined desktop candidate
 
 This feature branch combines the independently native-validated unified structural merger, installed 0.2 desktop smoke evidence, reversible project archiving, float32-safe display formatting and the previously isolated signed updater source. The existing official updater version and its committed dependency lock are retained; the npm dependency sets are unchanged. The 0.2 installer cannot update itself, so the first signed 0.3 install must be manual. Later in-place updates require a persistent owner-controlled signing identity and successful Windows upgrade validation.
 
-The private signing key and passphrase are not included. The owner-provided release public key is now pinned; no signed installer or published release is included. The new archive/storage/browser changes and combined updater build have not yet run in the full Windows validation environment. Keep the previous validated candidate available. The original merge algorithm and approved native byte outputs are unchanged by these usability and updater changes.
+The private signing key and passphrase are not included. The owner-provided public key remains pinned. The previous 0.3.0 and 0.3.1 builds passed their Windows build/signature evidence gates, and the owner reported installed archive/restore success. No public release or real in-place signed upgrade has been established. The original merge algorithm and approved native byte outputs remain regression checks for this candidate.
 
 ### Owner-provisioned update trust anchor
 
-The owner generated the permanent MiliSync signing identity locally and supplied only the public key. The supplied canonical Tauri base64 envelope decodes to a minisign Ed25519 public-key record with the matching key identifier `7CCCFBD76851D92E`. Its exact 152-byte file is pinned at `src-tauri/updater-public.key` (SHA-256 `8c1399b2b9da9a853b983eb676840d24609646fb4791ed78f205d1926ffcf62d`). The private key and passphrase remain on the owner's Windows machine. Public-key format validation does not establish successful signing or possession of the matching private key; the actual installer must pass independent signature and signed-version verification before use. No installer has been built or published in this checkpoint.
+The owner generated the permanent MiliSync signing identity locally and supplied only the public key. The supplied canonical Tauri base64 envelope decodes to a minisign Ed25519 public-key record with the matching key identifier `7CCCFBD76851D92E`. Its exact 152-byte file is pinned at `src-tauri/updater-public.key` (SHA-256 `8c1399b2b9da9a853b983eb676840d24609646fb4791ed78f205d1926ffcf62d`). The private key and passphrase remain on the owner's Windows machine. Every new installer must pass independent signature and signed-version verification. This source checkpoint contains no new installer or public release.
