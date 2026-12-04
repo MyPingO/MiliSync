@@ -118,9 +118,9 @@
   },
   "visualReview": "Inspected wide and compact updater and structural merge review screenshots; no obvious clipping in the reviewed panels. Browser update flow uses mocked desktop IPC.",
   "remaining": {
-    "installedUpgradeFrom02": "pending",
-    "installedArchiveRestore": "pending",
-    "liveSignedInPlaceUpgrade": "pending",
+    "installedUpgradeFrom02": "installation and application launch reported successful; history preservation not separately confirmed in this turn",
+    "installedArchiveRestore": "owner reported success",
+    "liveSignedInPlaceUpgrade": "blocked pending first published release; no releases present in repository",
     "installedSharingRoundTrip": "pending",
     "credentialManagerIntegration": "separate untested branch",
     "publicationAuthorized": false,
@@ -130,5 +130,14 @@
     "Original R3 signed installer compiled and passed signature verification; packaging stopped in an inline JavaScript receipt formatting command because of PowerShell argument quoting. Recovery completed packaging without rebuilding or signing.",
     "Individual skipped tests remain skipped; the 27 gate statuses are not individual test counts.",
     "Evidence checkpoint is separate from the exact source commit used to build the installer. No private signing key, passphrase, private GIL files or installer bytes are committed."
-  ]
+  ],
+  "installed030Observation": {
+    "archiveRestoreReportedSuccessful": true,
+    "updateDialogOpened": true,
+    "updateError": "Could not fetch a valid release JSON from the remote",
+    "releaseFeed": "https://github.com/MyPingO/MiliSync/releases/latest/download/latest.json",
+    "repositoryReleaseCount": 0,
+    "networkAndInstallerAcceptance": "not yet demonstrated",
+    "historyAfterInstall": "not separately confirmed"
+  }
 }
