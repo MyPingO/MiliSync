@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "validationDate": "2026-12-03",
+  "baseCandidateCommit": "888eae8ce0d962425643d04d1f0ed70a449d3b81",
+  "keyPath": "src-tauri/updater-public.key",
+  "format": "Canonical Tauri base64 containing a two-line minisign Ed25519 public-key record",
+  "keyId": "7CCCFBD76851D92E",
+  "bytes": 152,
+  "sha256": "8c1399b2b9da9a853b983eb676840d24609646fb4791ed78f205d1926ffcf62d",
+  "gitBlob": "8db882522edb4efec06d745d26d433995388f975",
+  "checks": {
+    "canonicalBase64": true,
+    "decodedMinisignRecordBytes": 42,
+    "algorithmTag": "Ed",
+    "commentKeyIdMatchesRecord": true
+  },
+  "limits": {
+    "matchingPrivateKeyVerified": false,
+    "signatureGenerated": false,
+    "windowsBuild": false,
+    "upgradeTest": false,
+    "published": false
+  },
+  "privateKeyReceived": false
+}
