@@ -93,3 +93,29 @@ The private signing key and passphrase are not included. The owner-provided rele
 ### Owner-provisioned update trust anchor
 
 The owner generated the permanent MiliSync signing identity locally and supplied only the public key. The supplied canonical Tauri base64 envelope decodes to a minisign Ed25519 public-key record with the matching key identifier `7CCCFBD76851D92E`. Its exact 152-byte file is pinned at `src-tauri/updater-public.key` (SHA-256 `8c1399b2b9da9a853b983eb676840d24609646fb4791ed78f205d1926ffcf62d`). The private key and passphrase remain on the owner's Windows machine. Public-key format validation does not establish successful signing or possession of the matching private key; the actual installer must pass independent signature and signed-version verification before use. No installer has been built or published in this checkpoint.
+
+## Optional Windows Credential Manager storage (tooling candidate)
+
+This release-tooling branch keeps the 0.3 signed candidate unchanged while preparing an opt-in convenience feature for later local builds. The current portable 0.3 R2 launcher is not affected.
+
+The repository's Windows release helper checks Credential Manager for a generic credential scoped to the SHA-256 fingerprint of its pinned public key. If a saved credential is unavailable, the helper prompts securely. After a manually entered passphrase has produced an independently verified signed release, the helper asks once whether to remember it. It never enrolls an unverified or environment-supplied passphrase. Declining or a vault failure leaves manual signing available.
+
+The stored credential persists for the same Windows account on this machine. It does not encrypt or replace the existing private key or provide isolation from malware running under that account. Keep the private key and passphrase backed up independently. Do not share either or store them in the repository, release bundle, logs, or plaintext settings. The signer receives its passphrase through the process environment only during the signing build; the helper clears it before independent verification. Temporary secure buffers are disposed.
+
+To bypass the remembered credential for one release (for example, after changing the signing passphrase), pass -PromptSigningPassphrase to scripts/windows-release.ps1. A successful signing run may then replace the saved credential with explicit consent.
+
+To remove the saved credential, open Control Panel > Credential Manager > Windows Credentials > Generic Credentials and remove the entry beginning MiliSync:ReleaseSigning:MyPingO/MiliSync:. This does not delete the private signing key or any project files. Alternatively, from the trusted source checkout:
+
+```powershell
+. .\scripts\signing-credential.ps1
+$CredentialTarget = Get-MiliSyncSigningCredentialTarget -PublicKeyPath .\src-tauri\updater-public.key
+Remove-MiliSyncSigningCredential -TargetName $CredentialTarget
+```
+
+The isolated Windows-only test exercises create, retrieval, Unicode replacement and removal using a unique disposable credential target; it does not read or write the actual release credential:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\signing-credential.test.ps1
+```
+
+The new native Credential Manager bridge and repository release-helper integration have not yet been executed on Windows. Verify them before integrating the feature into a subsequent portable release launcher. No signing secret was received, stored, or committed by the source-editing process.
