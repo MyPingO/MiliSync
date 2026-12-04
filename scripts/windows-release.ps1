@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$PrivateKeyPath,
     [Parameter(Mandatory = $true)][string]$ReleaseNotesPath,
-    [string]$SourceDirectory
+    [string]$SourceDirectory,
+    [switch]$PromptSigningPassphrase
 )
 
 $ErrorActionPreference = "Stop"
@@ -19,6 +20,7 @@ $CandidateDirectory = (Resolve-Path -LiteralPath $SourceDirectory).Path
 $SourceHelperPath = Join-Path $CandidateDirectory "scripts\release-source.mjs"
 $ManifestHelperPath = Join-Path $CandidateDirectory "scripts\update-manifest.mjs"
 $ReadinessHelperPath = Join-Path $PSScriptRoot "release-readiness.mjs"
+$ReceiptNormalizerPath = Join-Path $PSScriptRoot "normalize-release-receipt.cjs"
 $ReadinessTestsPath = Join-Path $PSScriptRoot "release-readiness.test.mjs"
 
 if (!(Test-Path -LiteralPath $SourceHelperPath -PathType Leaf)) {
@@ -67,12 +69,30 @@ $PreviousSigningPassword = $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 $PreviousReleaseFlag = $env:MILISYNC_SIGNED_RELEASE
 $PreviousTarget = $env:CARGO_TARGET_DIR
 $PreviousVerifierSource = $env:MILISYNC_RELEASE_VERIFIER_SOURCE
+$SigningPassphrase = $null
+$EnteredPassphrase = $false
+$CredentialTarget = $null
+$CredentialHelperAvailable = $false
 $TargetDirectory = Join-Path $CandidateDirectory "src-tauri\target"
 $StagingDirectory = Join-Path $CandidateDirectory ("release-output\.v$Version-" + [guid]::NewGuid().ToString("N"))
 
 Push-Location $CandidateDirectory
 try {
-    Invoke-CheckedCommand "node" @("--eval", 'if (Number(process.versions.node.split(".")[0]) < 24) throw new Error("MiliSync requires Node.js 24 or newer.")')
+    Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Item Env:MILISYNC_SIGNED_RELEASE -ErrorAction SilentlyContinue
+    try {
+        . (Join-Path $CandidateDirectory 'scripts\signing-credential.ps1')
+        Initialize-MiliSyncCredentialStore
+        $CredentialTarget = Get-MiliSyncSigningCredentialTarget -PublicKeyPath $PinnedPublicKeyPath
+        $CredentialHelperAvailable = $true
+    } catch {
+        Write-Warning 'Windows Credential Manager is unavailable. This release will use the manual passphrase prompt.'
+    }
+    $NodeVersion = (& node --version | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or $NodeVersion -notmatch '^v([0-9]+)\.' -or [int]$Matches[1] -lt 24) {
+        throw "MiliSync requires Node.js 24 or newer."
+    }
     Invoke-CheckedCommand "npm.cmd" @("ci")
     Invoke-CheckedCommand "npm.cmd" @("test")
     Invoke-CheckedCommand "npm.cmd" @("run", "test:updates")
@@ -99,20 +119,39 @@ try {
     }
     [System.IO.File]::WriteAllText($OverlayPath, ($Overlay | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))
 
-    if ($null -eq $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD) {
-        $SecurePassword = Read-Host "Update signing key password" -AsSecureString
-        $PasswordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecurePassword)
+    if (!$PromptSigningPassphrase -and ![string]::IsNullOrEmpty($PreviousSigningPassword)) {
+        $SigningPassphrase = ConvertTo-SecureString -String $PreviousSigningPassword -AsPlainText -Force
+    } elseif (!$PromptSigningPassphrase -and $CredentialHelperAvailable) {
         try {
-            $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($PasswordPointer)
-        } finally {
-            [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($PasswordPointer)
+            $SigningPassphrase = Read-MiliSyncSigningCredential -TargetName $CredentialTarget
+            if ($null -ne $SigningPassphrase) { Write-Host 'Using the saved MiliSync signing passphrase.' }
+        } catch {
+            Write-Warning 'The saved signing credential could not be read. Enter the passphrase manually.'
         }
     }
 
-    $env:TAURI_SIGNING_PRIVATE_KEY = $ResolvedKey
-    $env:MILISYNC_SIGNED_RELEASE = "1"
-    $env:CARGO_TARGET_DIR = $TargetDirectory
-    Invoke-CheckedCommand "npm.cmd" @("run", "desktop:build", "--", "--target", "x86_64-pc-windows-msvc", "--config", $OverlayPath, "--ci", "--", "--locked")
+    if ($null -eq $SigningPassphrase) {
+        $SigningPassphrase = Read-Host 'Update signing key password' -AsSecureString
+        $EnteredPassphrase = $true
+    }
+    if ($SigningPassphrase.Length -eq 0) { throw 'The signing passphrase must not be empty.' }
+
+    $PasswordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($SigningPassphrase)
+    try {
+        $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($PasswordPointer)
+    } finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($PasswordPointer)
+    }
+    try {
+        $env:TAURI_SIGNING_PRIVATE_KEY = $ResolvedKey
+        $env:MILISYNC_SIGNED_RELEASE = "1"
+        $env:CARGO_TARGET_DIR = $TargetDirectory
+        Invoke-CheckedCommand "npm.cmd" @("run", "desktop:build", "--", "--target", "x86_64-pc-windows-msvc", "--config", $OverlayPath, "--ci", "--", "--locked")
+    } finally {
+        Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY -ErrorAction SilentlyContinue
+        Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD -ErrorAction SilentlyContinue
+        Remove-Item Env:MILISYNC_SIGNED_RELEASE -ErrorAction SilentlyContinue
+    }
 
     $InstallerName = "MiliSync_$($Version)_x64-setup.exe"
     $InstallerPath = Join-Path $TargetDirectory "x86_64-pc-windows-msvc\release\bundle\nsis\$InstallerName"
@@ -149,8 +188,10 @@ try {
         windowsUpgradeAcceptance = "pending"
     }
     $ReceiptPath = Join-Path $StagingDirectory "build-receipt.json"
-    [System.IO.File]::WriteAllText($ReceiptPath, ($Receipt | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))
-    Invoke-CheckedCommand "node" @("--eval", 'const { readFileSync, writeFileSync } = require("node:fs"); const receiptPath = process.argv[1]; const receipt = JSON.parse(readFileSync(receiptPath, "utf8")); writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n");', $ReceiptPath)
+    $RawReceiptPath = Join-Path $StagingDirectory "build-receipt.raw.json"
+    [System.IO.File]::WriteAllText($RawReceiptPath, ($Receipt | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))
+    Invoke-CheckedCommand "node" @($ReceiptNormalizerPath, $RawReceiptPath, $ReceiptPath)
+    Remove-Item -LiteralPath $RawReceiptPath
 
     Get-ChildItem -LiteralPath $StagingDirectory -File | Sort-Object Name | ForEach-Object {
         $Hash = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
@@ -159,7 +200,32 @@ try {
     Invoke-CheckedCommand "node" @($ReadinessHelperPath, "--source", $CandidateDirectory, "--bundle", $StagingDirectory)
     [System.IO.Directory]::Move($StagingDirectory, $OutputDirectory)
     Write-Output "Release files are staged in $OutputDirectory. Run the Windows upgrade checks before publishing."
+    if ($EnteredPassphrase -and $CredentialHelperAvailable) {
+        try {
+            Write-Host 'A saved passphrase is accessible to processes running under your Windows account.'
+            $RememberChoice = Read-Host 'Save this verified signing passphrase in Windows Credential Manager for future releases? [y/N]'
+            if ($RememberChoice -match '^(y|yes)
+    $env:TAURI_SIGNING_PRIVATE_KEY = $PreviousPrivateKey
+    $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = $PreviousSigningPassword
+    $env:MILISYNC_SIGNED_RELEASE = $PreviousReleaseFlag
+    $env:CARGO_TARGET_DIR = $PreviousTarget
+    $env:MILISYNC_RELEASE_VERIFIER_SOURCE = $PreviousVerifierSource
+    Remove-Item -LiteralPath $OverlayPath -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $StagingDirectory) {
+        Remove-Item -LiteralPath $StagingDirectory -Recurse -Force
+    }
+    Pop-Location
+}
+) {
+                Save-MiliSyncSigningCredential -TargetName $CredentialTarget -Passphrase $SigningPassphrase
+                Write-Host 'Signing passphrase saved for this key and Windows account.'
+            }
+        } catch {
+            Write-Warning 'The release is verified, but the passphrase could not be saved. The next release can still use manual entry.'
+        }
+    }
 } finally {
+    if ($null -ne $SigningPassphrase) { $SigningPassphrase.Dispose() }
     $env:TAURI_SIGNING_PRIVATE_KEY = $PreviousPrivateKey
     $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = $PreviousSigningPassword
     $env:MILISYNC_SIGNED_RELEASE = $PreviousReleaseFlag
