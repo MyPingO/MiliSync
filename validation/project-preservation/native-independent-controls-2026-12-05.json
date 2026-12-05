@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-05",
+  "scope": "Two genuine independent native imports of the same December 4 baseline and edited exports from the same respective projects. Isolated control-projection and controlled disjoint-root assembly; not full desktop planner execution.",
+  "sourceCommit": "31ea06e683a40cd6ff39fd3247004bff4d0cd641",
+  "testedModuleBlobs": {
+    "nativeControlProjection": "db2f39f21782ff744476adb06470114f6a5a1402",
+    "nativeDescriptorAudit": "4ae5dfceb31b558feb5af47acb5c4853e58f6ea8",
+    "luaSourceMerge": "53ffc7897ce1d856cc76145a69e43aeb8462a60f"
+  },
+  "baseline": {
+    "bytes": 21833440,
+    "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+  },
+  "local": {
+    "control": {
+      "bytes": 21833395,
+      "sha256": "8bf48f497d4a2575aad2854256105053edcf8bc76eff8883e4ded3476a466a73"
+    },
+    "edited": {
+      "bytes": 21833395,
+      "sha256": "6ab90bc1b097727ffc21d3e9bafd584d1d2d39ce405f8377714b6c47725e370f"
+    },
+    "controlChangedRoots": [
+      1,
+      2,
+      4,
+      5,
+      10,
+      40,
+      46
+    ],
+    "editedChangedRoots": [
+      5,
+      40,
+      46
+    ],
+    "projectedChangedRoots": [
+      5
+    ],
+    "descriptorChanges": 409,
+    "transformChanges": 1,
+    "scriptChanges": 0,
+    "positionDelta": 5.75799078807514
+  },
+  "incoming": {
+    "control": {
+      "bytes": 21833395,
+      "sha256": "a75958911ee1f8e550f0dad2f15a744affcdf05451ee647264ee824eb5f9024d"
+    },
+    "edited": {
+      "bytes": 21833421,
+      "sha256": "675bb94e5522eafd873a02f18269e51416d1b2b07721ce5bb6314c1629f4f278"
+    },
+    "controlChangedRoots": [
+      1,
+      2,
+      4,
+      5,
+      10,
+      40,
+      46
+    ],
+    "editedChangedRoots": [
+      40,
+      46,
+      50
+    ],
+    "projectedChangedRoots": [
+      50
+    ],
+    "descriptorChanges": 409,
+    "transformChanges": 0,
+    "scriptChanges": 1,
+    "luaEdit": "Pure comment and blank-line insertion"
+  },
+  "observations": {
+    "controlToControlChangedRoots": [
+      1,
+      2,
+      40,
+      46
+    ],
+    "differentNativeProjectIdentities": true,
+    "identicalDescriptorRootsAcrossControls": true,
+    "descriptorChangesByRoot": {
+      "4": 5,
+      "5": 141,
+      "10": 263
+    },
+    "postControlDescriptorChanges": 0,
+    "controlRegistryReplacements": 0,
+    "referenceClosureVerified": false
+  },
+  "candidate": {
+    "bytes": 21833466,
+    "sha256": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d",
+    "changedRoots": [
+      5,
+      50
+    ],
+    "rootSections": 42,
+    "preservedRoots": 40,
+    "entityRecords": 531,
+    "preservedEntities": 530,
+    "prefabRecords": 140,
+    "preservedPrefabs": 140,
+    "scriptRecords": 16,
+    "preservedScripts": 15,
+    "unrelatedUiAndDecorationRootsExact": true,
+    "editedEntityMatchesNativeEditedLocal": true,
+    "entireScriptRootMatchesNativeEditedIncoming": true,
+    "independentPythonReconstructionExact": true,
+    "reverseBranchOrderExact": true
+  },
+  "validation": {
+    "isolatedChecksPassed": 10,
+    "checks": [
+      "Both controls project exactly onto baseline",
+      "Both audits match 409 descriptor changes across three exact roots",
+      "Scene projection changes only one vector in root 5",
+      "Game projection changes only one script in root 50",
+      "Neither edit rewrites descriptors",
+      "Cross-paired controls rejected",
+      "Edited exports rejected as untouched controls",
+      "Disjoint merge symmetric and only two roots changed",
+      "Unrelated entities scripts and prefabs preserved",
+      "Lua change is pure insertion"
+    ],
+    "runtime": "Node 22.16.0 experimental type stripping",
+    "fullPlanner": "not executed",
+    "nativeImport": "pending",
+    "nativeReexport": "pending",
+    "gameplay": "pending"
+  },
+  "limitations": [
+    "Both independent imports produced exactly equal descriptor roots in this sample; this is evidence of repeatability, not proof of universal deterministic behavior.",
+    "Prior registry changes were not reproduced in these controls; do not infer they are universally import-generated.",
+    "Output assembled from separately verified disjoint projected roots using the committed Lua merge helper; independent Python construction matches exact output.",
+    "Full desktop planner, CLI integration, regression suite, and dependency closure remain pending. No source algorithm changes, no release, no updater channel changes, and no private game bytes or identifiers published."
+  ]
+}
