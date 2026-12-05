@@ -25,3 +25,5 @@ export { inspectProjectContent, projectContentLimits } from './project-content.t
 export type { ProjectContentSummary, ProjectContentDomain, ProjectContentDomainKey, ProjectContentSection, ProjectContentDiagnostic } from './project-content.ts';
 export { planProjectMerge, resolveProjectMerge, projectMergeLimits } from './project-merge.ts';
 export type { ProjectMergePlan, ProjectPreservation } from './project-merge.ts';
+
+export type { LuaSourceEdit } from './lua-source-merge.ts';
