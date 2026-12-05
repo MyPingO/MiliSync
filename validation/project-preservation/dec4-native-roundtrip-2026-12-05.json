@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-05",
+  "scope": "Controlled two-edit merge on the owner-supplied December 4 baseline, followed by native editor re-export. Supersedes baseline attribution in the earlier exact-input experiment; not a desktop feature admission.",
+  "inputs": {
+    "baseline": {
+      "bytes": 21833440,
+      "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+    },
+    "control": {
+      "bytes": 21833440,
+      "sha256": "759e6734600c840fcc4ab020a7c1051a46994f3daf20c1e4cc87fc1e9e566028"
+    },
+    "scene": {
+      "bytes": 21832293,
+      "sha256": "11565bca33fe565425dba1a3c9db67fd58dfad1220a29dea51f0cd21c659f6b5"
+    },
+    "game": {
+      "bytes": 21832316,
+      "sha256": "8c2cb0d5c9587727e5952d2ab90cf9757ecdb3fdc866cb26fdc6d474b332fb15"
+    }
+  },
+  "candidate": {
+    "bytes": 21833464,
+    "sha256": "82f95c8ad727cf0c5d505546696ff5b7670be933256a15d3211021384c86faa7",
+    "changedRootsFromBaseline": [
+      5,
+      50
+    ],
+    "positionVectorsChanged": 1,
+    "luaSourceInsertBytes": 24,
+    "unrelatedRootSectionsExact": 40
+  },
+  "nativeReturn": {
+    "bytes": 21832312,
+    "sha256": "c0aa227662b34cc3b3e99359764e2cdc994a96bbf6c7b2473975dcc2de73337e",
+    "containerAndRootWireParsing": "passed",
+    "rootSections": 42,
+    "changedRootsFromCandidate": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      10,
+      31,
+      40,
+      46
+    ],
+    "unchangedRootSections": 33,
+    "entityRecords": 531,
+    "prefabRecords": 140,
+    "editedEntityRecordExact": true,
+    "allLuaRootBytesExact": true,
+    "positionDeltaMagnitude": 4.469871520996094,
+    "descriptorDifferencesByRoot": {
+      "4": 5,
+      "5": 141,
+      "10": 263
+    },
+    "descriptorDifferencesTotal": 409,
+    "descriptorOnlyLeafChangesInRoots4_5_10": true,
+    "root6ChangedRecords": 2,
+    "root31Field3RecordsBefore": 9,
+    "root31Field3RecordsAfter": 7,
+    "root31Field3RecordsUnchanged": 5,
+    "root31RemovedOrReplacedRecords": 4,
+    "root31NewRecords": 2
+  },
+  "interpretation": [
+    "The owner clarified that the original scene and gameplay exports were reused after editing a later baseline. The December 4 baseline is authoritative for this experiment.",
+    "The baseline-to-control comparison changes only root 40 and retains original project ID and title. It does not reproduce new-project import metadata changes.",
+    "The native return demonstrates that the editor round trip preserves both deliberate edits while rewriting the same descriptor field shape in 409 slots and replacing temporary-data records. Their semantics and dependency closure are not established.",
+    "Retain unknown native records and fail closed on unsupported changes until a controlled new-project no-edit import and additional reference checks establish normalization rules.",
+    "Native import/re-export confirmed by returned file; gameplay behavior not independently confirmed. No desktop application code, release, or updater changes. No private game payload, entity IDs, script text, or descriptor values stored."
+  ]
+}
