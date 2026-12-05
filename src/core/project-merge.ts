@@ -2,6 +2,8 @@ import { containerMetadataEqual, verifyPreservedFields } from './decoration-merg
 import { entityStructure, maximumGilBytes, parseGil, transformProperties } from './gil.ts';
 import type { ParsedGil } from './gil.ts';
 import { planMerge, resolveMerge } from './merge.ts';
+import { mergeLuaSources } from './lua-source-merge.ts';
+import type { LuaSourceEdit, LuaSourceMerge } from './lua-source-merge.ts';
 import { locateStandaloneAdditionSource } from './standalone-addition-source.ts';
 import { planDesktopMerge, resolveDesktopMerge } from './unified-standalone.ts';
 import type { DesktopMergePlan } from './unified-standalone.ts';
@@ -30,6 +32,7 @@ export interface ProjectPreservation {
 
 export interface ProjectMergePlan extends DesktopMergePlan {
   projectPreservation?: ProjectPreservation;
+  luaSourceEdits?: LuaSourceEdit[];
 }
 
 export const projectMergeLimits = Object.freeze({ combinedBytes: maximumGilBytes, overlayTransforms: 4096 });
@@ -45,6 +48,13 @@ interface ProjectState {
   targetProperties: Map<string, Set<TransformProperty>>;
 }
 
+interface LuaProjectState {
+  projectedPlan: MergePlan;
+  baseRoot: Uint8Array;
+  mergedRoot: Uint8Array;
+}
+
+const luaProjectStates = new WeakMap<ProjectMergePlan, LuaProjectState>();
 const projectStates = new WeakMap<ProjectMergePlan, ProjectState>();
 const strictPlans = new WeakSet<ProjectMergePlan>();
 const blockedPlans = new WeakSet<ProjectMergePlan>();
@@ -215,7 +225,59 @@ function blockedPlan(strict: DesktopMergePlan, message: string): ProjectMergePla
   return plan;
 }
 
-/** Preserves one complete project while transferring a separately verified object-transform edit. */
+function replaceLuaRoot(source: ParsedGil, expected: Uint8Array, replacement: Uint8Array): Uint8Array {
+  const roots = source.rootFields.filter(field => field.fieldNumber === 50);
+  requireCondition(roots.length === 1 && bytesEqual(roots[0]!.encoded, expected),
+    'The Lua collection no longer matches the verified merge input.');
+  return writeContainer(source.container, concatenateBytes(source.rootFields.map(field =>
+    field === roots[0] ? replacement : field.encoded)));
+}
+
+function scriptChanges(edits: readonly LuaSourceEdit[], source: EditedSource): GilChange[] {
+  return edits.filter(edit => edit.source === source || edit.source === 'both').map(edit => ({
+    id: 'lua-source:' + edit.identity, kind: 'script', rootFields: [50],
+    label: edit.name || edit.filename, description: 'Existing Lua source changed; script identity and metadata are preserved.',
+  }));
+}
+
+function planIndependentLuaMerge(sources: Record<'base' | EditedSource, ParsedGil>, scripts: LuaSourceMerge): ProjectMergePlan {
+  const local = replaceLuaRoot(sources.local, scripts.localRoot, scripts.baseRoot);
+  const incoming = replaceLuaRoot(sources.incoming, scripts.incomingRoot, scripts.baseRoot);
+  const projectedLocal = parseGil(local);
+  const projectedIncoming = parseGil(incoming);
+  requireCondition(inspectOverlay(sources.base, projectedLocal).eligible && inspectOverlay(sources.base, projectedIncoming).eligible,
+    'Independent Lua merging cannot discard other changes: only verified existing-object transforms and ordinary save metadata may accompany source edits.');
+  const projectedPlan = planMerge(sources.base.bytes, local, incoming);
+  requireCondition(projectedPlan.blockers.length === 0,
+    'The remaining scene edits cannot be combined safely with the Lua sources.');
+  const plan: ProjectMergePlan = {
+    ...structuredClone(projectedPlan),
+    base: structuredClone(sources.base.summary), local: structuredClone(sources.local.summary),
+    incoming: structuredClone(sources.incoming.summary),
+    localChanges: [...structuredClone(projectedPlan.localChanges), ...scriptChanges(scripts.edits, 'local')],
+    incomingChanges: [...structuredClone(projectedPlan.incomingChanges), ...scriptChanges(scripts.edits, 'incoming')],
+    luaSourceEdits: structuredClone(scripts.edits),
+    warnings: [...projectedPlan.warnings,
+      'Existing Lua sources are selected independently by script identity. Other script records and metadata remain exact.',
+      'Lua behavior and inter-script dependencies are not validated. Import and test the combined project in Miliastra.'],
+  };
+  luaProjectStates.set(plan, { projectedPlan, baseRoot: scripts.baseRoot, mergedRoot: scripts.mergedRoot });
+  return plan;
+}
+
+function resolveIndependentLuaMerge(state: LuaProjectState, resolutions: MergeResolutions): Uint8Array {
+  const projected = parseGil(resolveMerge(state.projectedPlan, resolutions));
+  const output = replaceLuaRoot(projected, state.baseRoot, state.mergedRoot);
+  const verified = parseGil(output);
+  requireCondition(containerMetadataEqual(projected, verified) && verified.rootFields.length === projected.rootFields.length,
+    'Lua merge verification failed: save framing changed.');
+  requireCondition(projected.rootFields.every((field, ordinal) =>
+    bytesEqual(verified.rootFields[ordinal]!.encoded, field.fieldNumber === 50 ? state.mergedRoot : field.encoded)),
+    'Lua merge verification failed: unrelated save sections changed.');
+  return output;
+}
+
+/** Independently merges verified Lua sources or preserves one complete project with compatible object transforms. */
 export function planProjectMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomingBytes: Uint8Array): ProjectMergePlan {
   const strict = planDesktopMerge(baseBytes, localBytes, incomingBytes);
   const containerMetadataUnchanged = [localBytes, incomingBytes].every(bytes =>
@@ -229,12 +291,20 @@ export function planProjectMerge(baseBytes: Uint8Array, localBytes: Uint8Array, 
   }
   try {
     const sources = { base: parseGil(baseBytes), local: parseGil(localBytes), incoming: parseGil(incomingBytes) };
+    let luaBlocker = '';
+    try {
+      const scripts = mergeLuaSources(sources.base.rootFields, sources.local.rootFields, sources.incoming.rootFields);
+      if (scripts) return planIndependentLuaMerge(sources, scripts);
+    } catch (error) {
+      luaBlocker = error instanceof Error ? error.message : 'Independent Lua source verification failed.';
+    }
     const identicalCopies = bytesEqual(sources.local.bytes, sources.incoming.bytes);
     const overlays: Record<EditedSource, OverlayInspection> = identicalCopies
       ? { local: { changes: [], eligible: false }, incoming: { changes: [], eligible: true } }
       : { local: inspectOverlay(sources.base, sources.local), incoming: inspectOverlay(sources.base, sources.incoming) };
     requireCondition(overlays.local.eligible !== overlays.incoming.eligible,
-      'Both copies contain broader project edits. Keep the originals: this mode requires one complete project copy and one copy containing only supported object transforms and save metadata.');
+      'Both copies contain broader project edits. Keep the originals: this mode requires independently verified Lua sources or one complete project copy and one copy containing only supported object transforms and save metadata.'
+      + (luaBlocker ? ' ' + luaBlocker : ''));
     const source: EditedSource = overlays.local.eligible ? 'incoming' : 'local';
     const overlaySource: EditedSource = source === 'local' ? 'incoming' : 'local';
     const selected = sources[source];
@@ -313,6 +383,8 @@ function verifyProjectPreservation(state: ProjectState, output: Uint8Array): voi
 export function resolveProjectMerge(plan: ProjectMergePlan, resolutions: MergeResolutions): Uint8Array {
   if (blockedPlans.has(plan)) throw new SceneFormatError('This project merge contains unsupported changes and cannot be exported.');
   if (strictPlans.has(plan)) return resolveDesktopMerge(plan, resolutions);
+  const luaState = luaProjectStates.get(plan);
+  if (luaState) return resolveIndependentLuaMerge(luaState, resolutions);
   const state = projectStates.get(plan);
   if (!state) throw new TypeError('This project merge plan is no longer available. Compare the three source files again.');
   if (!state.projectedPlan) {
