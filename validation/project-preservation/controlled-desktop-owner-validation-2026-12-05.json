@@ -54,13 +54,26 @@
     "commit": "a7150f1210ce9c533beecf624156ba3b96500e37",
     "onlySourceChange": "Restored original explicit native validation notice to the project preview explanation; existing tests remain unchanged.",
     "exactReadbackVerified": true,
-    "browserRetest": "pending"
+    "browserRetest": {
+      "status": "passed-owner-reported",
+      "commit": "4ccf99a0b15d7c6b62498b1e6fd9337a2f3a671d",
+      "browser": "Microsoft Edge",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 2,
+      "skipReason": "Private native regression files not configured",
+      "previouslyFailingCasesPassed": true,
+      "typeChecking": "passed",
+      "productionBuild": "passed",
+      "cleanCheckout": true
+    }
   },
   "nativeInstallerBuilt": false,
   "releasePublished": false,
   "limitations": [
     "Recorded from owner-provided summary and browser logs; no independent complete application execution in the assistant environment.",
-    "A browser failure stopped both affected cases before their later export assertions. The corrected source must pass browser acceptance before release.",
-    "No private file contents or local filesystem paths recorded."
-  ]
+    "No private file contents or local filesystem paths recorded.",
+    "The corrected browser result is owner-reported; its local log path is not accessible to the assistant. Two optional private-corpus browser cases were skipped. Installed Windows binary and release channel are unchanged."
+  ],
+  "applicationSourceGates": "passed across original validation and corrected browser rerun"
 }
