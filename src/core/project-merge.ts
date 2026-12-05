@@ -6,6 +6,7 @@ import { mergeLuaSources } from './lua-source-merge.ts';
 import type { LuaSourceEdit, LuaSourceMerge } from './lua-source-merge.ts';
 import { auditNativeDescriptorChanges } from './native-descriptor-audit.ts';
 import type { NativeDescriptorAudit } from './native-descriptor-audit.ts';
+import type { ControlledProjectSummary } from './controlled-project-inputs.ts';
 import { locateStandaloneAdditionSource } from './standalone-addition-source.ts';
 import { planDesktopMerge, resolveDesktopMerge } from './unified-standalone.ts';
 import type { DesktopMergePlan } from './unified-standalone.ts';
@@ -36,6 +37,7 @@ export interface ProjectMergePlan extends DesktopMergePlan {
   projectPreservation?: ProjectPreservation;
   luaSourceEdits?: LuaSourceEdit[];
   nativeDescriptorAudit?: Record<EditedSource, NativeDescriptorAudit>;
+  controlledProject?: ControlledProjectSummary;
 }
 
 export const projectMergeLimits = Object.freeze({ combinedBytes: maximumGilBytes, overlayTransforms: 4096 });
