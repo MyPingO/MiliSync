@@ -29,3 +29,15 @@ node scripts/verify-controlled-desktop-corpus.ts "/path/to/conquest-trial-files"
 The corpus directory must contain Conquest_Baseline.gil, Control_A.gil, Edited_A.gil, Control_B.gil, Edited_B.gil, and Conquest_Control_Assisted_Merged.gil from the prior experiment. The script does not modify the inputs; it compares the complete planner output and reversed contributor order with the pinned native-tested candidate and checks refusal of incorrect controls.
 
 Do not ship a new desktop installer until these gates pass. The earlier native re-export proves the controlled candidate round trip, not the complete desktop integration or general gameplay behavior. No main/develop merge, release, GitHub Actions run, or Build Manager channel update is included here.
+
+## Consolidated validation command
+
+After installing locked dependencies with `npm ci` in a clean checkout using Node 24 or newer, run:
+
+```sh
+npm run validate:controlled -- "/path/to/conquest-trial-files"
+```
+
+The validator checks the exact sizes and SHA-256 fingerprints of all six files against the committed native evidence, runs the core regression suite, production build, full Conquest planner comparison, and browser acceptance in sequence, then rechecks the source checkout and private input files. It collects each gate's exit status and log under `local-evidence/controlled-desktop-<commit>-<timestamp>/summary.json`. The browser gate requires an installed Playwright Chromium or an existing executable selected with `MILISYNC_CHROMIUM_PATH`. It sets CI mode to avoid reusing an unrelated running preview server. The runner does not build a native installer or publish an update.
+
+Local follow-up validation: the 12 isolated real-corpus preparation checks and strict TypeScript check passed again. The committed validation runner's helper functions passed seven local checks on Node 22.16.0: six-file fingerprint verification, missing file rejection, wrong-length rejection, same-length corruption rejection, successful child command logging, nonzero exit handling, and missing executable handling. Its local source matched Git blob `1d39ae7e1a5433937deb4c55a6ca9fe0e69d0ee1`. The full entry point requires Node 24, the complete repository and its locked dependencies. Its four application gates have not run in this environment; Git checkout and package retrieval remain blocked. No GitHub Actions run, release, installer, or updater channel has been changed.
