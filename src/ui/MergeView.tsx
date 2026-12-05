@@ -146,7 +146,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     <fieldset className="merge-mode-selector" disabled={controlsDisabled}>
       <legend>How to combine these copies</legend>
       <label className={mergeMode === 'scene' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'scene'} onChange={() => changeMergeMode('scene')} /><span><strong>Scene changes</strong><small>Supported transforms, static object additions, deletions and conflicts.</small></span></label>
-      <label className={mergeMode === 'project' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'project'} onChange={() => changeMergeMode('project')} /><span><strong>Game copy + object transforms <span className="preview-tag">Preview</span></strong><small>Keep broader game changes from one copy and apply eligible object transforms from the other.</small></span></label>
+      <label className={mergeMode === 'project' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'project'} onChange={() => changeMergeMode('project')} /><span><strong>Game copy + object transforms <span className="preview-tag">Preview</span></strong><small>Combine supported Lua source edits and object transforms, or retain broader game data from one copy.</small></span></label>
     </fieldset>
     {mergeMode === 'project' && <p className="project-mode-explanation"><Icon name="info" size={16} /><span>Game edits stay together in one complete copy. Different gameplay, UI or script edits in both copies cannot be combined here. This new mode still needs an import and gameplay check in Miliastra.</span></p>}
     <div className="merge-source-grid">
@@ -231,8 +231,9 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
   const remainingConflicts = plan.conflicts.filter(conflict => !resolutions[conflict.id]).length;
   const readyToExport = plan.blockers.length === 0 && remainingConflicts === 0;
   const structural = plan.structuralOperations ?? [];
-  const automaticEdits = plan.changes.filter(change => change.source !== 'conflict').length + structural.filter(change => change.source !== 'conflict').length;
-  const reviewedEdits = plan.changes.length + structural.length;
+  const scripts = plan.luaSourceEdits ?? [];
+  const automaticEdits = plan.changes.filter(change => change.source !== 'conflict').length + structural.filter(change => change.source !== 'conflict').length + scripts.length;
+  const reviewedEdits = plan.changes.length + structural.length + scripts.length;
   const preservation = plan.projectPreservation;
   return <div className="merge-results">
     <div className={`merge-status ${plan.blockers.length ? 'status-blocked' : remainingConflicts ? 'status-review' : 'status-ready'}`} role="status"><span className="merge-status-symbol"><Icon name={plan.blockers.length ? 'warning' : readyToExport ? 'check' : 'merge'} size={22} /></span><div><strong>{plan.blockers.length ? 'This merge needs unsupported changes' : readyToExport ? 'Ready to export a merged copy' : 'A few decisions before we combine'}</strong><p>{plan.blockers.length ? 'Review the blocked changes below. All three source versions are still available in History.' : remainingConflicts ? `${remainingConflicts} ${remainingConflicts === 1 ? 'decision' : 'decisions'} to review · ${automaticEdits} supported edits can be combined automatically.` : `${reviewedEdits} supported ${reviewedEdits === 1 ? 'edit' : 'edits'} reviewed. The result will be a new GIL file.`}</p></div><span className="merge-entity-count"><span>{plan.base.entityCount} {plan.base.entityCount === 1 ? 'object' : 'objects'}</span>{labels.decorations.size > 0 && <span>{labels.decorations.size} {labels.decorations.size === 1 ? 'decoration' : 'decorations'} with changes</span>}</span></div>
@@ -248,6 +249,8 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
       ? <span>{decorationName(issue.target, labels)} · {decorationContext(issue.target, labels)}</span>
       : issue.decorationId ? <span>Decoration {issue.decorationId}</span>
         : issue.entityId && <span>Object {issue.entityId}</span>}</li>)}</ul><p className="help-text">Continue from an original copy or make these changes in Miliastra after exporting a supported merge. This result cannot be exported.</p></section>}
+
+    {scripts.length > 0 && <section className="panel structural-review" aria-label="Lua source changes"><div className="panel-heading"><h3>Lua source changes</h3><span className="count-badge">{scripts.length}</span></div><ul>{scripts.map(script => <li key={script.identity}><div><strong>{script.name || script.filename}</strong><p>{script.filename} · {script.source === 'both' ? 'Both copies' : sourceLabels[script.source]}</p></div></li>)}</ul><p className="help-text">Existing script identities and metadata stay unchanged. Test the combined scripts in Miliastra.</p></section>}
 
     {structural.length > 0 && <section className="panel structural-review" aria-label="Object changes"><div className="panel-heading"><h3>Object changes</h3><span className="count-badge">{structural.length}</span></div><ul>{structural.map(operation => <li key={operation.id}><div><strong>{operation.name || 'Object ' + operation.entityId}</strong><p>{operation.kind === 'addition' ? 'Add object' : operation.source === 'conflict' ? 'Delete or keep — choose below' : 'Delete object'} · {operation.source === 'both' ? 'Both copies' : operation.source === 'conflict' ? 'Needs a decision' : sourceLabels[operation.source]}</p>{operation.originalIdentity && <p>Preserve both additions · ID {operation.originalIdentity} → {operation.entityId}</p>}</div></li>)}</ul></section>}
 
