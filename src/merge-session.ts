@@ -1,9 +1,13 @@
 import type { ProjectMergePlan } from './core/project-merge.ts';
 import type { MergeResolutions } from './core/types.ts';
+import type { ControlledProjectInputs } from './core/controlled-project-inputs.ts';
+
+export type MergeMode = 'scene' | 'project' | 'controlled';
 
 export type MergeWorkerRequest = {
   kind: 'analyze'; mode: 'scene' | 'project'; base: Uint8Array; local: Uint8Array; incoming: Uint8Array;
-} | { kind: 'export'; resolutions: MergeResolutions };
+} | { kind: 'analyze'; mode: 'controlled'; inputs: ControlledProjectInputs }
+  | { kind: 'export'; resolutions: MergeResolutions };
 
 type MergeWorkerReply = { kind: 'analyzed'; plan: ProjectMergePlan }
   | { kind: 'exported'; bytes: Uint8Array } | { kind: 'failed'; message: string };
@@ -61,6 +65,24 @@ export class MergeSession {
   async analyze(mode: 'scene' | 'project', base: Uint8Array, local: Uint8Array, incoming: Uint8Array): Promise<ProjectMergePlan> {
     const owned = { base: Uint8Array.from(base), local: Uint8Array.from(local), incoming: Uint8Array.from(incoming) };
     const reply = await this.request({ kind: 'analyze', mode, ...owned }, 'analyzed', [owned.base.buffer, owned.local.buffer, owned.incoming.buffer]);
+    if (reply.kind !== 'analyzed') throw new Error('The comparison did not return a merge plan.');
+    return reply.plan;
+  }
+
+  async analyzeControlled(inputs: ControlledProjectInputs): Promise<ProjectMergePlan> {
+    if (inputs.confirmedUntouchedControls !== true) throw new Error('Confirm both untouched controls before comparing.');
+    const owned: ControlledProjectInputs = {
+      baseline: Uint8Array.from(inputs.baseline),
+      localControl: Uint8Array.from(inputs.localControl),
+      localEdited: Uint8Array.from(inputs.localEdited),
+      incomingControl: Uint8Array.from(inputs.incomingControl),
+      incomingEdited: Uint8Array.from(inputs.incomingEdited),
+      confirmedUntouchedControls: true,
+    };
+    const reply = await this.request({ kind: 'analyze', mode: 'controlled', inputs: owned }, 'analyzed', [
+      owned.baseline.buffer, owned.localControl.buffer, owned.localEdited.buffer,
+      owned.incomingControl.buffer, owned.incomingEdited.buffer,
+    ]);
     if (reply.kind !== 'analyzed') throw new Error('The comparison did not return a merge plan.');
     return reply.plan;
   }
