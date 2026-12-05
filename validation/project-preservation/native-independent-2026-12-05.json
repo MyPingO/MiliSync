@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-05",
+  "scope": "Independent native exports of the complete owner-provided game; isolated exact-input merge candidate, not general desktop admission.",
+  "applicationSource": "7c2687fd4b49c0525041cbcbbbdd0c4af055eaa1",
+  "ancestor": {
+    "bytes": 21832332,
+    "sha256": "13e00d7f8a71733e26ec7dd2937edc89059514653aff15e6100b6b7891f784a1",
+    "archive": {
+      "repository": "MyPingO/Miliastra-Scene-Editor-Tool",
+      "commit": "3f8bd9ce6ecff984615768c0e084da6e7feedee5",
+      "path": "references/milisync/2026-12-02/conquest-current-full-save.zip",
+      "sha256": "913793ac3df0c750a7fbc76247411154a75f161d96f44e35b6e2298ce2d61710"
+    },
+    "archiveAndExtractedBytesVerified": true,
+    "localRecoveryExactSha256": true
+  },
+  "scene": {
+    "bytes": 21832293,
+    "sha256": "11565bca33fe565425dba1a3c9db67fd58dfad1220a29dea51f0cd21c659f6b5",
+    "changedRoots": [
+      1,
+      2,
+      4,
+      5,
+      10,
+      40,
+      46
+    ],
+    "intent": "One existing entity position vector",
+    "exactReconstruction": true
+  },
+  "game": {
+    "bytes": 21832316,
+    "sha256": "8c2cb0d5c9587727e5952d2ab90cf9757ecdb3fdc866cb26fdc6d474b332fb15",
+    "changedRoots": [
+      1,
+      2,
+      4,
+      5,
+      10,
+      40,
+      46,
+      50
+    ],
+    "intent": "One existing Lua source, exact 24-byte comment and blank line insertion",
+    "exactReconstruction": true
+  },
+  "observations": {
+    "orderedRootSections": 42,
+    "commonAncestorIdenticalRootSections": 34,
+    "entityRecords": 531,
+    "prefabRecords": 140,
+    "decorationRecords": 30530,
+    "descriptorShape": "Field 502 immediately under field 35 contains exactly varint field 2 = 28 and varint field 4; observed paths in roots 4/5/10.",
+    "descriptorSlotsPerInput": 1156,
+    "distinctValuesPerInput": 1156,
+    "changedSlotsSameInBothBranches": true,
+    "rewrittenDescriptorsPerBranch": 409,
+    "changedDescriptorSlotsByRoot": {
+      "4": 5,
+      "5": 141,
+      "10": 263
+    },
+    "containingRootRecordsByRoot": {
+      "4": 1,
+      "5": 11,
+      "10": 23
+    },
+    "differingDescriptorSlotsBetweenBranches": 307,
+    "descriptorSemanticsVerified": false
+  },
+  "candidate": {
+    "bytes": 21832316,
+    "sha256": "4da11b2bb54ec8ac7d8efa7ca83e673069308a98f8f351eb0509ab59dfe16614",
+    "retainedCompleteBranch": "game",
+    "transferredPositionVectors": 1,
+    "byteDifferencesFromGame": 3,
+    "unrelatedRootsExact": 41,
+    "unrelatedEntitiesExact": 530,
+    "targetRecordMatchesScene": true,
+    "targetRecordBeforeEditMatchesAncestor": true,
+    "allScriptBytesMatchGame": true,
+    "independentDirectBytePatchMatches": true,
+    "nativeImport": "pending",
+    "nativeReexport": "pending",
+    "gameplay": "pending"
+  },
+  "limits": [
+    "No generalized descriptor normalization or rewrite permission; semantics remain unverified.",
+    "The installed 0.4.0 planner has not been executed on this pair in this session.",
+    "No application source changes, Build Manager update, public release, or native acceptance. Private game bytes, IDs, names, script contents, and recovered value lists are excluded from this public receipt."
+  ]
+}
