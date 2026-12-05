@@ -1,5 +1,6 @@
 import type { ProjectMergePlan } from './core/project-merge.ts';
 import type { MergeResolutions } from './core/types.ts';
+import { validateControlledProjectInputs } from './core/controlled-project-inputs.ts';
 import type { ControlledProjectInputs } from './core/controlled-project-inputs.ts';
 
 export type MergeMode = 'scene' | 'project' | 'controlled';
@@ -70,7 +71,7 @@ export class MergeSession {
   }
 
   async analyzeControlled(inputs: ControlledProjectInputs): Promise<ProjectMergePlan> {
-    if (inputs.confirmedUntouchedControls !== true) throw new Error('Confirm both untouched controls before comparing.');
+    validateControlledProjectInputs(inputs);
     const owned: ControlledProjectInputs = {
       baseline: Uint8Array.from(inputs.baseline),
       localControl: Uint8Array.from(inputs.localControl),
