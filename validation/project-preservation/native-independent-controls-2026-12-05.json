@@ -129,14 +129,69 @@
     ],
     "runtime": "Node 22.16.0 experimental type stripping",
     "fullPlanner": "not executed",
-    "nativeImport": "pending",
-    "nativeReexport": "pending",
-    "gameplay": "pending"
+    "nativeImport": "passed-returned-native-export",
+    "nativeReexport": "passed",
+    "gameplay": "not reported for this candidate"
   },
   "limitations": [
     "Both independent imports produced exactly equal descriptor roots in this sample; this is evidence of repeatability, not proof of universal deterministic behavior.",
     "Prior registry changes were not reproduced in these controls; do not infer they are universally import-generated.",
     "Output assembled from separately verified disjoint projected roots using the committed Lua merge helper; independent Python construction matches exact output.",
-    "Full desktop planner, CLI integration, regression suite, and dependency closure remain pending. No source algorithm changes, no release, no updater channel changes, and no private game bytes or identifiers published."
-  ]
+    "Full desktop planner, CLI integration, regression suite, and dependency closure remain pending. No source algorithm changes, no release, no updater channel changes, and no private game bytes or identifiers published.",
+    "The new native re-export rewrote the same 409 slots, but 307 replacement values differ from both untouched controls. All 409 match the previous merged native return instead. The two temporary registry replacements also recur in both merged native returns but not in the untouched controls. The cause is not established, and universal deterministic regeneration must not be assumed.",
+    "The return validates this controlled two-edit merge only; full desktop integration and gameplay regression are not established."
+  ],
+  "nativeReturn": {
+    "bytes": 21832320,
+    "sha256": "bb5e928613f15f4a09b748382949bc6082629c8dbb0851cf4d8701255714ccae",
+    "containerAndRootWireParsing": "passed",
+    "rootSections": 42,
+    "changedRootsFromCandidate": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      10,
+      31,
+      40,
+      46
+    ],
+    "unchangedRootSections": 33,
+    "entityRecords": 531,
+    "prefabRecords": 140,
+    "scriptRecords": 16,
+    "entityIdentitiesAndOrderExact": true,
+    "editedEntityRecordExact": true,
+    "editedEntityMatchesLocalEditedExport": true,
+    "allLuaRootBytesExact": true,
+    "allLuaRootMatchesIncomingEditedExport": true,
+    "uiAndDecorationRootsExact": true,
+    "descriptorChangesByRoot": {
+      "4": 5,
+      "5": 141,
+      "10": 263
+    },
+    "descriptorChangesTotal": 409,
+    "descriptorOnlyReconstructionExact": true,
+    "descriptorSlotsMatchIndependentControls": true,
+    "descriptorSlotsMatchPreviousNativeRoundTrip": true,
+    "descriptorValuesMatchingIndependentControls": 102,
+    "descriptorValuesDifferingFromIndependentControls": 307,
+    "descriptorValuesMatchingPreviousNativeRoundTrip": 409,
+    "distinctReplacementDescriptorValues": 409,
+    "entityRecordsWithDescriptorChanges": 11,
+    "prefabRecordsWithDescriptorChanges": 1,
+    "registry": {
+      "changedSection6Records": 2,
+      "section31RecordsBefore": 9,
+      "section31RecordsAfter": 7,
+      "removed": 4,
+      "added": 2,
+      "retainedExact": 5,
+      "referenceReplacementsCorroborated": true,
+      "changedRegistryRecordsReconstructedExactly": true
+    },
+    "validationMethod": "Independent local Python wire parser and structure-aware exact reconstruction of descriptor roots and changed registry records."
+  }
 }
