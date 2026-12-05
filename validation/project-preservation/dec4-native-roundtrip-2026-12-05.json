@@ -65,13 +65,19 @@
     "root31Field3RecordsAfter": 7,
     "root31Field3RecordsUnchanged": 5,
     "root31RemovedOrReplacedRecords": 4,
-    "root31NewRecords": 2
+    "root31NewRecords": 2,
+    "gameplaySmokeTest": {
+      "status": "passed-owner-reported",
+      "scope": "Native test-play started without errors; limited play duration. No apparent breakage reported.",
+      "fullGameplayRegression": "not performed",
+      "independentlyObserved": false
+    }
   },
   "interpretation": [
     "The owner clarified that the original scene and gameplay exports were reused after editing a later baseline. The December 4 baseline is authoritative for this experiment.",
     "The baseline-to-control comparison changes only root 40 and retains original project ID and title. It does not reproduce new-project import metadata changes.",
     "The native return demonstrates that the editor round trip preserves both deliberate edits while rewriting the same descriptor field shape in 409 slots and replacing temporary-data records. Their semantics and dependency closure are not established.",
     "Retain unknown native records and fail closed on unsupported changes until a controlled new-project no-edit import and additional reference checks establish normalization rules.",
-    "Native import/re-export confirmed by returned file; gameplay behavior not independently confirmed. No desktop application code, release, or updater changes. No private game payload, entity IDs, script text, or descriptor values stored."
+    "Native import/re-export confirmed by returned file; owner reports successful test-play startup and no apparent issues during brief play. Full gameplay behavior not independently confirmed. No desktop application code, release, or updater changes. No private game payload, entity IDs, script text, or descriptor values stored."
   ]
 }
