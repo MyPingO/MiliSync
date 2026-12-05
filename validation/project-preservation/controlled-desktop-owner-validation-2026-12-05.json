@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-05",
+  "scope": "Owner-supplied local validation report for complete independent-import desktop merge candidate",
+  "validatedCommit": "6065a57e96cb1443c6d6286f234e2a72db310b6f",
+  "platform": "win32",
+  "nodeVersion": "v24.15.0",
+  "validatorExitCode": 1,
+  "gates": [
+    {
+      "name": "core-regression",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 2547
+    },
+    {
+      "name": "production-build",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 3510
+    },
+    {
+      "name": "controlled-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 12349,
+      "exactPinnedCandidateBothContributorOrders": true
+    },
+    {
+      "name": "browser-acceptance",
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 34480,
+      "passed": 24,
+      "failed": 2,
+      "skipped": 2,
+      "failure": {
+        "file": "tests/browser/project-content.spec.ts",
+        "line": 106,
+        "assertion": "getByText(/This new mode still needs an import and gameplay check/).toBeVisible()",
+        "affectedCases": [
+          "complete local game copy",
+          "complete incoming game copy"
+        ],
+        "rootCause": "Explicit native import and gameplay validation notice was removed from the project preview explanation during UI changes. The two tests stopped before their remaining export assertions."
+      }
+    }
+  ],
+  "corpusUnchanged": true,
+  "sourceUnchanged": true,
+  "corpusFilesVerified": 6,
+  "mergedCandidateSha256": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d",
+  "correction": {
+    "commit": "a7150f1210ce9c533beecf624156ba3b96500e37",
+    "onlySourceChange": "Restored original explicit native validation notice to the project preview explanation; existing tests remain unchanged.",
+    "exactReadbackVerified": true,
+    "browserRetest": "pending"
+  },
+  "nativeInstallerBuilt": false,
+  "releasePublished": false,
+  "limitations": [
+    "Recorded from owner-provided summary and browser logs; no independent complete application execution in the assistant environment.",
+    "A browser failure stopped both affected cases before their later export assertions. The corrected source must pass browser acceptance before release.",
+    "No private file contents or local filesystem paths recorded."
+  ]
+}
