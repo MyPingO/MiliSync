@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-05",
+  "sourceCommit": "dc8d0a4d9d25407fb9af80d661a8b780e4b2a01b",
+  "sourceBlob": "a3b411f5187815aa92b397fa09da814315d30b6a",
+  "scope": "Isolated gameplay scalar merge research on the existing Conquest independent-control corpus; actual project data with synthetic scalar edits, not native edited exports.",
+  "eligibleBaselineSites": {
+    "nodeInput": 101,
+    "graphVariable": 7,
+    "customVariable": 93
+  },
+  "validation": {
+    "strictTypeScript": "passed (TypeScript 5.8.3, strict/noUncheckedIndexedAccess/noUnusedLocals/noUnusedParameters)",
+    "runtime": "Node 22.16.0 with experimental type stripping",
+    "checksPassed": 11,
+    "checks": [
+      "Strict numeric profile inventory and exact sites across both untouched controls",
+      "Previous native-tested scene/Lua merge output preserved exactly",
+      "Three synthetic scalar changes combined with prior scene and Lua edits",
+      "Reversed contributor order produced byte-identical output",
+      "All three scalar values verified; only roots 5, 10, and 50 changed from baseline",
+      "Competing scalar values refused",
+      "Identical concurrent scalar edits deduplicated",
+      "Unconfirmed and cross-paired controls refused",
+      "Unsupported zero scalar edit refused",
+      "Graph identity edit refused",
+      "Noncanonical scalar encoding refused"
+    ],
+    "output": {
+      "bytes": 21833466,
+      "sha256": "88f136a05c8cec6a65a5393224f877888eb398314b4fcf82ecefa6805a599349"
+    }
+  },
+  "limits": [
+    "Only existing positive numeric scalar payloads in the observed wire layouts; small positive integers and finite positive floats; numeric node inputs limited to float profile.",
+    "No addition, deletion, reordered records, renames, new references, connections, type changes, complex values, or general graph merging.",
+    "The ordinary projection portion of this research trial admits disjoint or identical non-Lua root changes only. It is not the complete desktop planner.",
+    "Independent gameplay edits can interact semantically even if their binary sites do not conflict. Native export evidence, editor round trip, and gameplay checks still required.",
+    "No production planner admission, installed application update, release, or private project contents published."
+  ]
+}
