@@ -21,7 +21,8 @@
     "check": "npm test && npm run build",
     "test:browser": "npm run build && playwright test",
     "test:release": "node --test scripts/release-readiness.test.mjs",
-    "test:updates": "node --test scripts/update-manifest.test.mjs scripts/release-source.test.mjs"
+    "test:updates": "node --test scripts/update-manifest.test.mjs scripts/release-source.test.mjs",
+    "validate:controlled": "node scripts/validate-controlled-desktop.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
