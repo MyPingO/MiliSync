@@ -37,7 +37,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   const [controlsConfirmed, setControlsConfirmed] = useState(false);
   const [plan, setPlan] = useState<ProjectMergePlan | null>(null);
   const [resolutions, setResolutions] = useState<MergeResolutions>({});
-  const [operation, setOperation] = useState<'analyze' | 'export' | 'import-control' | null>(null);
+  const [operation, setOperation] = useState<'analyze' | 'export' | 'import-snapshot' | null>(null);
   const [mergeLabel, setMergeLabel] = useState('Merged changes');
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const analysisSequence = useRef(0);
@@ -101,16 +101,15 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     mergeSession.current?.dispose();
     mergeSession.current = null;
     setMergeMode(mode);
-    setOriginConfirmed(false);
     setControlsConfirmed(false);
     setPlan(null);
     setResolutions({});
     setAnalysisError(null);
   }
 
-  async function importControl(role: 'local-control' | 'incoming-control') {
+  async function importSnapshot(role: Exclude<RevisionRole, 'base'>) {
     if (controlsDisabled) return;
-    setOperation('import-control');
+    setOperation('import-snapshot');
     onBusyChange(true);
     setAnalysisError(null);
     try {
@@ -122,9 +121,11 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
       const imported = updated.revisions.filter(revision => revision.kind === 'incoming' && !existingIds.has(revision.revisionId));
       if (imported.length === 1) {
         changeRevision(role, imported[0]!.revisionId);
-        onNotice({ kind: 'success', message: 'Control snapshot added to History. Confirm it was exported before editing.' });
+        onNotice({ kind: 'success', message: role.endsWith('-control')
+          ? 'Control snapshot added to History. Confirm it was exported before editing.'
+          : 'Edited copy added to History.' });
       } else {
-        onNotice({ kind: 'info', message: 'Choose the imported control from History. No snapshot was selected automatically.' });
+        onNotice({ kind: 'info', message: 'Choose the imported snapshot from History. No snapshot was selected automatically.' });
       }
     } catch (error) {
       if (mounted.current) setAnalysisError(errorMessage(error));
@@ -207,15 +208,15 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     {mergeMode === 'controlled' && <p className="project-mode-explanation"><Icon name="info" size={16} /><span>For each independently imported project, save an untouched GIL before editing, then export again from that same project. Keep the shared original unchanged. This mode supports existing-object transforms and simple existing Lua scripts only.</span></p>}
     <div className="merge-source-grid">
       <RevisionSelector role="base" label="Shared starting version" description="The unchanged copy you both started from." revisions={sortedRevisions} selectedRevisionId={baseRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
-      <RevisionSelector role="local" label="My copy" description="The version containing your own changes." revisions={sortedRevisions} selectedRevisionId={localRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
-      <RevisionSelector role="incoming" label="Teammate copy" description="Their sharing file or GIL, added to this project." revisions={sortedRevisions} selectedRevisionId={incomingRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
+      <RevisionSelector role="local" label="My copy" description="The version containing your own changes." revisions={sortedRevisions} selectedRevisionId={localRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={mergeMode === 'controlled' ? () => void importSnapshot('local') : undefined} />
+      <RevisionSelector role="incoming" label="Teammate copy" description="Their sharing file or GIL, added to this project." revisions={sortedRevisions} selectedRevisionId={incomingRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={mergeMode === 'controlled' ? () => void importSnapshot('incoming') : undefined} />
     </div>
-    {!incomingRevisionId && <div className="missing-copy"><Icon name="upload" size={20} /><div><strong>Bring in your teammate’s work</strong><p>Import the .milisync sharing file or GIL copy they exported after making their changes.</p></div><button className="button button-secondary" onClick={onImport} disabled={controlsDisabled}>Import copy</button></div>}
+    {mergeMode !== 'controlled' && !incomingRevisionId && <div className="missing-copy"><Icon name="upload" size={20} /><div><strong>Bring in your teammate’s work</strong><p>Import the .milisync sharing file or GIL copy they exported after making their changes.</p></div><button className="button button-secondary" onClick={onImport} disabled={controlsDisabled}>Import copy</button></div>}
     {mergeMode === 'controlled' && <section className="native-control-panel" aria-label="Untouched control snapshots">
       <div className="section-heading"><div><h3>Untouched imports</h3><p>Choose each creator’s first export, before they made changes. Imported controls remain in project History.</p></div></div>
       <div className="merge-source-grid native-control-grid">
-        <RevisionSelector role="local-control" label="My untouched import" description="First export from my independently imported project." revisions={sortedRevisions} selectedRevisionId={localControlRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={() => void importControl('local-control')} />
-        <RevisionSelector role="incoming-control" label="Teammate untouched import" description="First export from the teammate’s independently imported project." revisions={sortedRevisions} selectedRevisionId={incomingControlRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={() => void importControl('incoming-control')} />
+        <RevisionSelector role="local-control" label="My untouched import" description="First export from my independently imported project." revisions={sortedRevisions} selectedRevisionId={localControlRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={() => void importSnapshot('local-control')} />
+        <RevisionSelector role="incoming-control" label="Teammate untouched import" description="First export from the teammate’s independently imported project." revisions={sortedRevisions} selectedRevisionId={incomingControlRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={() => void importSnapshot('incoming-control')} />
       </div>
     </section>}
     <div className="merge-prepare-row">{mergeMode === 'controlled'
@@ -226,7 +227,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
 
     {analysisError && <div className="notice notice-error" role="alert"><Icon name="warning" /><span>{analysisError}</span></div>}
 
-    {!plan && !analysisError && <div className="merge-explainer"><div className="merge-explainer-symbol"><Icon name="merge" size={28} /></div><div><h3>Start with a shared version</h3><p>{mergeMode === 'controlled' ? 'Compare the two untouched imports with their corresponding edited copies. Only verified source and transform changes transfer to the shared original.' : 'Review the supported changes and resolve conflicts before exporting. Unsupported changes stop the export.'}</p><span>Your working file stays separate from the merged copy.</span></div></div>}
+    {!plan && !analysisError && <div className="merge-explainer"><div className="merge-explainer-symbol"><Icon name="merge" size={28} /></div><div><h3>Start with a shared version</h3><p>{mergeMode === 'controlled' ? 'Compare the two untouched imports with their corresponding edited copies. Only verified source and transform changes transfer to the shared original.' : 'Combine supported object transforms, eligible decoration transforms, and verified static object additions and deletions. Review conflicting edits before exporting. Unsupported changes stop the export.'}</p><span>Your working file stays separate from the merged copy.</span></div></div>}
 
     {plan && <MergeReview plan={plan} resolutions={resolutions} disabled={controlsDisabled} exporting={operation === 'export'}
       mergeLabel={mergeLabel} onLabelChange={setMergeLabel}
@@ -344,7 +345,7 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
 function RevisionSelector({ role, label, description, revisions, selectedRevisionId, disabled, onChange, onImport }: { role: RevisionRole; label: string; description: string; revisions: RevisionSummary[]; selectedRevisionId: string; disabled: boolean; onChange: (role: RevisionRole, revisionId: string) => void; onImport?: () => void }) {
   const selectedRevision = revisions.find(revision => revision.revisionId === selectedRevisionId);
   const source = role === 'local-control' ? 'local' : role === 'incoming-control' ? 'incoming' : role;
-  return <div className={`revision-selector source-${source}`}><label htmlFor={`revision-${role}`}><span className="source-indicator" />{label}</label><p>{description}</p><select id={`revision-${role}`} value={selectedRevisionId} onChange={event => onChange(role, event.target.value)} disabled={disabled}><option value="">Select a version…</option>{[...revisions].reverse().map(revision => <option key={revision.revisionId} value={revision.revisionId}>{revision.label} · {formatTimestamp(revision.createdAt)} · {revision.contentHash.slice(0, 6)}</option>)}</select><div className="revision-selector-details">{selectedRevision ? <><Icon name="clock" size={13} /><span>{formatTimestamp(selectedRevision.createdAt)}</span><code>{selectedRevision.contentHash.slice(0, 8)}</code></> : <span>No copy selected</span>}</div>{onImport && <button type="button" className="button button-secondary control-import-button" disabled={disabled} onClick={onImport}><Icon name="upload" size={14} />Import control</button>}</div>;
+  return <div className={`revision-selector source-${source}`}><label htmlFor={`revision-${role}`}><span className="source-indicator" />{label}</label><p>{description}</p><select id={`revision-${role}`} value={selectedRevisionId} onChange={event => onChange(role, event.target.value)} disabled={disabled}><option value="">Select a version…</option>{[...revisions].reverse().map(revision => <option key={revision.revisionId} value={revision.revisionId}>{revision.label} · {formatTimestamp(revision.createdAt)} · {revision.contentHash.slice(0, 6)}</option>)}</select><div className="revision-selector-details">{selectedRevision ? <><Icon name="clock" size={13} /><span>{formatTimestamp(selectedRevision.createdAt)}</span><code>{selectedRevision.contentHash.slice(0, 8)}</code></> : <span>No copy selected</span>}</div>{onImport && <button type="button" aria-label={`${label}: import ${role.endsWith('-control') ? 'control' : 'edited copy'}`} className="button button-secondary control-import-button" disabled={disabled} onClick={onImport}><Icon name="upload" size={14} />{role.endsWith('-control') ? 'Import control' : 'Import edited copy'}</button>}</div>;
 }
 
 function ChangeList({ title, changes, tone, labels, preservingProject }: { title: string; changes: GilChange[]; tone: 'local' | 'incoming'; labels: MergeReviewLabels; preservingProject: boolean }) {
