@@ -30,3 +30,6 @@ export type { LuaSourceEdit } from './lua-source-merge.ts';
 
 export { auditNativeDescriptorChanges } from './native-descriptor-audit.ts';
 export type { NativeDescriptorAudit, NativeDescriptorRootAudit } from './native-descriptor-audit.ts';
+
+export { planControlledProjectMerge } from './controlled-project-merge.ts';
+export type { ControlledProjectInputs, ControlledProjectSummary } from './controlled-project-inputs.ts';
