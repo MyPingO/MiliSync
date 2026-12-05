@@ -4,6 +4,8 @@ import type { ParsedGil } from './gil.ts';
 import { planMerge, resolveMerge } from './merge.ts';
 import { mergeLuaSources } from './lua-source-merge.ts';
 import type { LuaSourceEdit, LuaSourceMerge } from './lua-source-merge.ts';
+import { auditNativeDescriptorChanges } from './native-descriptor-audit.ts';
+import type { NativeDescriptorAudit } from './native-descriptor-audit.ts';
 import { locateStandaloneAdditionSource } from './standalone-addition-source.ts';
 import { planDesktopMerge, resolveDesktopMerge } from './unified-standalone.ts';
 import type { DesktopMergePlan } from './unified-standalone.ts';
@@ -33,6 +35,7 @@ export interface ProjectPreservation {
 export interface ProjectMergePlan extends DesktopMergePlan {
   projectPreservation?: ProjectPreservation;
   luaSourceEdits?: LuaSourceEdit[];
+  nativeDescriptorAudit?: Record<EditedSource, NativeDescriptorAudit>;
 }
 
 export const projectMergeLimits = Object.freeze({ combinedBytes: maximumGilBytes, overlayTransforms: 4096 });
@@ -289,8 +292,10 @@ export function planProjectMerge(baseBytes: Uint8Array, localBytes: Uint8Array, 
   if (baseBytes.byteLength + localBytes.byteLength + incomingBytes.byteLength > projectMergeLimits.combinedBytes) {
     return blockedPlan(strict, 'Project preservation supports at most 64 MiB across the three source files.');
   }
+  let auditSources: Record<'base' | EditedSource, ParsedGil> | undefined;
   try {
     const sources = { base: parseGil(baseBytes), local: parseGil(localBytes), incoming: parseGil(incomingBytes) };
+    auditSources = sources;
     let luaBlocker = '';
     try {
       const scripts = mergeLuaSources(sources.base.rootFields, sources.local.rootFields, sources.incoming.rootFields);
@@ -341,7 +346,20 @@ export function planProjectMerge(baseBytes: Uint8Array, localBytes: Uint8Array, 
     projectStates.set(plan, { source: selected, projectedPlan, targetProperties });
     return plan;
   } catch (error) {
-    return blockedPlan(strict, error instanceof Error ? error.message : 'Project preservation could not validate these copies.');
+    const blocked = blockedPlan(strict, error instanceof Error ? error.message : 'Project preservation could not validate these copies.');
+    if (auditSources) {
+      try {
+        const local = auditNativeDescriptorChanges(auditSources.base.rootFields, auditSources.local.rootFields);
+        const incoming = auditNativeDescriptorChanges(auditSources.base.rootFields, auditSources.incoming.rootFields);
+        if (local.matchedValueChanges > 0 || incoming.matchedValueChanges > 0) {
+          blocked.nativeDescriptorAudit = { local, incoming };
+          blocked.warnings.push('Some differences match observed native descriptor shapes. No automatic identifier replacement is authorized; matching shapes do not establish reference closure.');
+        }
+      } catch {
+        blocked.warnings.push('The optional native descriptor diagnostic could not complete. Export remains blocked.');
+      }
+    }
+    return blocked;
   }
 }
 
