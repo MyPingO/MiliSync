@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DesktopBridge, ProjectSummary, RevisionSummary } from '../contracts';
 import type { ProjectMergePlan } from '../core/project-merge';
+import type { GameplayValueReview } from '../core/gameplay-value-plan';
+import type { GameplayValue } from '../core/gameplay-values';
 import { MergeSession } from '../merge-session';
 import type { MergeMode } from '../merge-session';
 import type { DesktopMergeConflict, DesktopMergePlan, WholeObjectConflict } from '../core/unified-standalone';
@@ -73,7 +75,8 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     && sortedRevisions.some(revision => revision.revisionId === incomingControlRevisionId));
   const startingVersionReady = mergeMode === 'controlled' ? controlsConfirmed && controlSelectionsReady
     : matchedStartingVersion || originConfirmed;
-  const readyToExport = Boolean(plan && plan.blockers.length === 0 && plan.conflicts.every(conflict => resolutions[conflict.id]));
+  const readyToExport = Boolean(plan && plan.blockers.length === 0 && plan.conflicts.every(conflict => resolutions[conflict.id])
+    && (plan.gameplayValueEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id]));
 
   function changeRevision(role: RevisionRole, revisionId: string) {
     analysisSequence.current += 1;
@@ -202,10 +205,10 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
       <legend>How to combine these copies</legend>
       <label className={mergeMode === 'scene' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'scene'} onChange={() => changeMergeMode('scene')} /><span><strong>Scene changes</strong><small>Supported transforms, static object additions, deletions and conflicts.</small></span></label>
       <label className={mergeMode === 'project' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'project'} onChange={() => changeMergeMode('project')} /><span><strong>Game copy + object transforms <span className="preview-tag">Preview</span></strong><small>Combine supported Lua source edits and object transforms, or retain broader game data from one copy.</small></span></label>
-      <label className={mergeMode === 'controlled' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'controlled'} onChange={() => changeMergeMode('controlled')} /><span><strong>Independent imports <span className="preview-tag">Experimental</span></strong><small>Use each creator’s untouched import to separate native-generated changes from object transforms and Lua edits.</small></span></label>
+      <label className={mergeMode === 'controlled' ? 'selected' : ''}><input type="radio" name="merge-mode" checked={mergeMode === 'controlled'} onChange={() => changeMergeMode('controlled')} /><span><strong>Independent imports <span className="preview-tag">Experimental</span></strong><small>Separate native-generated changes from supported scene, Lua and gameplay value edits.</small></span></label>
     </fieldset>
     {mergeMode === 'project' && <p className="project-mode-explanation"><Icon name="info" size={16} /><span>Combine verified existing Lua source edits and object transforms, or retain broader game changes from one copy. Unsupported independent gameplay and interface changes remain blocked. This new mode still needs an import and gameplay check in Miliastra.</span></p>}
-    {mergeMode === 'controlled' && <p className="project-mode-explanation"><Icon name="info" size={16} /><span>For each independently imported project, save an untouched GIL before editing, then export again from that same project. Keep the shared original unchanged. This mode supports existing-object transforms and simple existing Lua scripts only.</span></p>}
+    {mergeMode === 'controlled' && <p className="project-mode-explanation"><Icon name="info" size={16} /><span>For each independently imported project, save an untouched GIL before editing, then export again from that same project. Keep the shared original unchanged. Supports existing-object transforms, simple Lua sources and supported graph/custom-variable values. New nodes, references and structural changes remain blocked.</span></p>}
     <div className="merge-source-grid">
       <RevisionSelector role="base" label="Shared starting version" description="The unchanged copy you both started from." revisions={sortedRevisions} selectedRevisionId={baseRevisionId} disabled={controlsDisabled} onChange={changeRevision} />
       <RevisionSelector role="local" label="My copy" description="The version containing your own changes." revisions={sortedRevisions} selectedRevisionId={localRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={mergeMode === 'controlled' ? () => void importSnapshot('local') : undefined} />
@@ -227,7 +230,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
 
     {analysisError && <div className="notice notice-error" role="alert"><Icon name="warning" /><span>{analysisError}</span></div>}
 
-    {!plan && !analysisError && <div className="merge-explainer"><div className="merge-explainer-symbol"><Icon name="merge" size={28} /></div><div><h3>Start with a shared version</h3><p>{mergeMode === 'controlled' ? 'Compare the two untouched imports with their corresponding edited copies. Only verified source and transform changes transfer to the shared original.' : 'Combine supported object transforms, eligible decoration transforms, and verified static object additions and deletions. Review conflicting edits before exporting. Unsupported changes stop the export.'}</p><span>Your working file stays separate from the merged copy.</span></div></div>}
+    {!plan && !analysisError && <div className="merge-explainer"><div className="merge-explainer-symbol"><Icon name="merge" size={28} /></div><div><h3>Start with a shared version</h3><p>{mergeMode === 'controlled' ? 'Compare the two untouched imports with their corresponding edited copies. Only verified source, transform and supported gameplay value changes transfer to the shared original.' : 'Combine supported object transforms, eligible decoration transforms, and verified static object additions and deletions. Review conflicting edits before exporting. Unsupported changes stop the export.'}</p><span>Your working file stays separate from the merged copy.</span></div></div>}
 
     {plan && <MergeReview plan={plan} resolutions={resolutions} disabled={controlsDisabled} exporting={operation === 'export'}
       mergeLabel={mergeLabel} onLabelChange={setMergeLabel}
@@ -294,12 +297,15 @@ function decorationContext(target: DecorationTransformTarget, labels: MergeRevie
 
 export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel, onLabelChange, onResolve, onExport }: MergeReviewProps) {
   const labels = useMemo(() => reviewLabels(plan), [plan]);
-  const remainingConflicts = plan.conflicts.filter(conflict => !resolutions[conflict.id]).length;
+  const gameplay = plan.gameplayValueEdits ?? [];
+  const gameplayConflicts = gameplay.filter(edit => edit.source === 'conflict');
+  const ordinaryRemaining = plan.conflicts.filter(conflict => !resolutions[conflict.id]).length;
+  const remainingConflicts = ordinaryRemaining + gameplayConflicts.filter(edit => !resolutions[edit.id]).length;
   const readyToExport = plan.blockers.length === 0 && remainingConflicts === 0;
   const structural = plan.structuralOperations ?? [];
   const scripts = plan.luaSourceEdits ?? [];
-  const automaticEdits = plan.changes.filter(change => change.source !== 'conflict').length + structural.filter(change => change.source !== 'conflict').length + scripts.length;
-  const reviewedEdits = plan.changes.length + structural.length + scripts.length;
+  const automaticEdits = plan.changes.filter(change => change.source !== 'conflict').length + structural.filter(change => change.source !== 'conflict').length + scripts.length + gameplay.filter(edit => edit.source !== 'conflict').length;
+  const reviewedEdits = plan.changes.length + structural.length + scripts.length + gameplay.length;
   const preservation = plan.projectPreservation;
   return <div className="merge-results">
     <div className={`merge-status ${plan.blockers.length ? 'status-blocked' : remainingConflicts ? 'status-review' : 'status-ready'}`} role="status"><span className="merge-status-symbol"><Icon name={plan.blockers.length ? 'warning' : readyToExport ? 'check' : 'merge'} size={22} /></span><div><strong>{plan.blockers.length ? 'This merge needs unsupported changes' : readyToExport ? 'Ready to export a merged copy' : 'A few decisions before we combine'}</strong><p>{plan.blockers.length ? 'Review the blocked changes below. All three source versions are still available in History.' : remainingConflicts ? `${remainingConflicts} ${remainingConflicts === 1 ? 'decision' : 'decisions'} to review · ${automaticEdits} supported edits can be combined automatically.` : `${reviewedEdits} supported ${reviewedEdits === 1 ? 'edit' : 'edits'} reviewed. The result will be a new GIL file.`}</p></div><span className="merge-entity-count"><span>{plan.base.entityCount} {plan.base.entityCount === 1 ? 'object' : 'objects'}</span>{labels.decorations.size > 0 && <span>{labels.decorations.size} {labels.decorations.size === 1 ? 'decoration' : 'decorations'} with changes</span>}</span></div>
@@ -309,7 +315,7 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
       <p>The comparison uses verified edits projected onto the shared starting version. The original revisions are unchanged.</p>
       <ul className="control-verification-list">{(['local', 'incoming'] as const).map(source => {
         const summary = plan.controlledProject![source];
-        return <li key={source}><strong>{sourceLabels[source]}</strong><span>{summary.descriptorChanges} descriptor changes isolated · {summary.registryRecords} registry replacements · {summary.transformChanges} object vectors · {summary.scriptChanges} Lua sources</span></li>;
+        return <li key={source}><strong>{sourceLabels[source]}</strong><span>{summary.descriptorChanges} descriptor changes isolated · {summary.registryRecords} registry replacements · {summary.transformChanges} object vectors · {summary.scriptChanges} Lua sources · {summary.gameplayChanges ?? 0} gameplay values</span></li>;
       })}</ul>
       <p className="help-text">Full reference closure has not been established. Import the result into Miliastra and test it before continuing.</p>
     </section>}
@@ -329,12 +335,29 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
 
     {scripts.length > 0 && <section className="panel structural-review" aria-label="Lua source changes"><div className="panel-heading"><h3>Lua source changes</h3><span className="count-badge">{scripts.length}</span></div><ul>{scripts.map(script => <li key={script.identity}><div><strong>{script.name || script.filename}</strong><p>{script.filename} · {script.source === 'both' ? 'Both copies' : sourceLabels[script.source]}</p></div></li>)}</ul><p className="help-text">Existing script identities and metadata stay unchanged. Test the combined scripts in Miliastra.</p></section>}
 
+    {gameplay.length > 0 && <section className="panel structural-review" aria-label="Gameplay value changes">
+      <div className="panel-heading"><h3>Gameplay value changes</h3><span className="count-badge">{gameplay.length}</span></div>
+      <ul>{gameplay.map(edit => <li key={edit.id}><div>
+        <strong>{edit.owner} · {edit.name}</strong>
+        <p>{gameplayKindLabel(edit)} · {edit.source === 'conflict' ? 'Needs a decision' : edit.source === 'both' ? 'Both copies' : sourceLabels[edit.source]}</p>
+        {edit.source !== 'conflict' && <div className="gameplay-value-change"><GameplayValueText value={edit.base} /><Icon name="arrow" size={12} /><GameplayValueText value={edit.source === 'incoming' ? edit.incoming : edit.local} /></div>}
+      </div></li>)}</ul>
+      <p className="help-text">Linked custom variables retain all three corroborated records. Test merged gameplay in Miliastra.</p>
+    </section>}
+
     {structural.length > 0 && <section className="panel structural-review" aria-label="Object changes"><div className="panel-heading"><h3>Object changes</h3><span className="count-badge">{structural.length}</span></div><ul>{structural.map(operation => <li key={operation.id}><div><strong>{operation.name || 'Object ' + operation.entityId}</strong><p>{operation.kind === 'addition' ? 'Add object' : operation.source === 'conflict' ? 'Delete or keep — choose below' : 'Delete object'} · {operation.source === 'both' ? 'Both copies' : operation.source === 'conflict' ? 'Needs a decision' : sourceLabels[operation.source]}</p>{operation.originalIdentity && <p>Preserve both additions · ID {operation.originalIdentity} → {operation.entityId}</p>}</div></li>)}</ul></section>}
 
     {labels.decorations.size > 0 && <p className="decoration-merge-context">Decoration values are relative to their parent. The parent must stay unchanged in both copies.</p>}
     <div className="branch-changes-grid"><ChangeList title="Changes in my copy" changes={plan.localChanges} tone="local" labels={labels} preservingProject={Boolean(preservation)} /><ChangeList title="Changes in teammate copy" changes={plan.incomingChanges} tone="incoming" labels={labels} preservingProject={Boolean(preservation)} /></div>
 
-    {plan.conflicts.length > 0 && <section className="conflict-section"><div className="section-heading"><div><h2>Choose what to keep</h2><p>Each choice keeps one complete vector, object record or set of save information.</p></div><span className="subtle-tag">{plan.conflicts.length - remainingConflicts} / {plan.conflicts.length} decided</span></div>{plan.conflicts.map(conflict => <ConflictCard key={conflict.id} conflict={conflict} labels={labels} selectedSource={resolutions[conflict.id]} disabled={disabled || plan.blockers.length > 0} onSelect={source => onResolve(conflict.id, source)} />)}</section>}
+    {plan.conflicts.length > 0 && <section className="conflict-section"><div className="section-heading"><div><h2>Choose what to keep</h2><p>Each choice keeps one complete vector, object record or set of save information.</p></div><span className="subtle-tag">{plan.conflicts.length - ordinaryRemaining} / {plan.conflicts.length} decided</span></div>{plan.conflicts.map(conflict => <ConflictCard key={conflict.id} conflict={conflict} labels={labels} selectedSource={resolutions[conflict.id]} disabled={disabled || plan.blockers.length > 0} onSelect={source => onResolve(conflict.id, source)} />)}</section>}
+
+    {gameplayConflicts.length > 0 && <section className="conflict-section" aria-label="Gameplay value conflicts">
+      <div className="section-heading"><div><h2>Choose gameplay values</h2><p>Each choice keeps the complete value encoding and every linked record together.</p></div>
+        <span className="subtle-tag">{gameplayConflicts.filter(edit => resolutions[edit.id]).length} / {gameplayConflicts.length} decided</span></div>
+      {gameplayConflicts.map(edit => <GameplayConflictCard key={edit.id} edit={edit} selectedSource={resolutions[edit.id]}
+        disabled={disabled || plan.blockers.length > 0} onSelect={source => onResolve(edit.id, source)} />)}
+    </section>}
 
     {plan.warnings.length > 0 && <details className="merge-limitations"><summary><Icon name="info" size={16} /><span>Merge limitations</span><Icon name="chevron" size={13} /></summary><div>{[...new Set(plan.warnings)].map(warning => <p key={warning}>{warning}</p>)}{plan.conflicts.filter(conflict => conflict.kind === 'metadata').map(conflict => <div className="metadata-details" key={conflict.id}><p>Changed save sections: {conflict.rootFields.join(', ')}. All sections in this save-information choice are selected together.</p><dl><dt>Shared version</dt><dd>{conflict.base}</dd><dt>My copy</dt><dd>{conflict.local}</dd><dt>Teammate copy</dt><dd>{conflict.incoming}</dd></dl></div>)}</div></details>}
 
@@ -364,6 +387,28 @@ function ConflictCard({ conflict, selectedSource, disabled, onSelect, labels }: 
   const label = conflict.kind === 'decoration-transform' ? `${decorationName(conflict.target, labels)} · ${conflict.property}` : conflict.label;
   const context = conflict.kind === 'decoration-transform' ? decorationContext(conflict.target, labels) : null;
   return <fieldset className={`conflict-card ${conflict.kind === 'metadata' ? 'metadata-conflict' : ''} ${selectedSource ? 'conflict-decided' : ''}`} aria-label={context ? `${label} · ${context}` : conflict.kind === 'delete-modify' ? label : undefined} disabled={disabled}><legend><Icon name={conflict.kind === 'metadata' ? 'file' : 'merge'} size={17} /><span className="conflict-title">{conflict.kind === 'metadata' ? 'Other save information' : label}</span>{selectedSource && <span className="decision-check"><Icon name="check" size={14} />Decided</span>}</legend>{context && <p className="decoration-target-context">{context}</p>}<p className="conflict-description">{conflict.kind === 'metadata' ? 'Choose which version supplies the extra save information. Supported scene edits from both copies will still be merged. The other versions’ save information is excluded from this export, but their originals remain in History.' + (conflict.rootFields.includes(1) ? ' Our successful tests of this metadata pattern used My copy; the other choices have not been tested in Miliastra.' : '') : conflict.description}</p><div className="conflict-choices">{choices.map(source => <label key={source} className={`conflict-choice ${selectedSource === source ? 'chosen' : ''}`}><div><input type="radio" name={`conflict-${conflict.id}`} value={source} checked={selectedSource === source} onChange={() => onSelect(source)} /><strong>{sourceLabels[source]}</strong></div>{conflict.kind === 'delete-modify' ? <ObjectChoice value={conflict[source]} /> : conflict.kind !== 'metadata' && <VectorValue value={conflict[source]} />}</label>)}</div></fieldset>;
+}
+
+function gameplayKindLabel(edit: GameplayValueReview): string {
+  return edit.kind === 'node-input' ? 'Node input' : edit.kind === 'graph-variable' ? 'Graph variable' : 'Custom variable · ' + edit.memberCount + ' linked records';
+}
+
+function GameplayValueText({ value }: { value: GameplayValue }) {
+  return <span className="gameplay-value-text">{typeof value === 'string' ? JSON.stringify(value) : String(value)}</span>;
+}
+
+function GameplayConflictCard({ edit, selectedSource, disabled, onSelect }: {
+  edit: GameplayValueReview; selectedSource?: MergeSource; disabled: boolean; onSelect: (source: MergeSource) => void;
+}) {
+  const choices: MergeSource[] = ['base', 'local', 'incoming'];
+  return <fieldset className={`conflict-card ${selectedSource ? 'conflict-decided' : ''}`} aria-label={edit.owner + ' · ' + edit.name} disabled={disabled}>
+    <legend><Icon name="merge" size={17} /><span className="conflict-title">{edit.owner} · {edit.name}</span>{selectedSource && <span className="decision-check"><Icon name="check" size={14} />Decided</span>}</legend>
+    <p className="conflict-description">{gameplayKindLabel(edit)}. {edit.encodingConflict ? 'The displayed values agree, but their native encodings differ. Choose which complete encoding to keep.' : 'Both creators changed this value. Choose one complete value.'}</p>
+    <div className="conflict-choices">{choices.map(source => <label key={source} className={`conflict-choice ${selectedSource === source ? 'chosen' : ''}`}>
+      <div><input type="radio" name={`conflict-${edit.id}`} value={source} checked={selectedSource === source} onChange={() => onSelect(source)} /><strong>{sourceLabels[source]}</strong></div>
+      <GameplayValueText value={edit[source]} />
+    </label>)}</div>
+  </fieldset>;
 }
 
 function ObjectChoice({ value }: { value: WholeObjectConflict['base'] | null }) {
