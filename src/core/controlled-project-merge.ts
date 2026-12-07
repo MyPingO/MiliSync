@@ -1,7 +1,14 @@
 import { prepareControlledProjectInputs } from './controlled-project-inputs.ts';
 import type { ControlledProjectInputs } from './controlled-project-inputs.ts';
-import { planProjectMerge } from './project-merge.ts';
+import { planProjectMerge, resolveProjectMerge } from './project-merge.ts';
+import { planGameplayValueEdits, splitGameplayValueResolutions } from './gameplay-value-plan.ts';
+import type { GameplayValuePlan } from './gameplay-value-plan.ts';
+import { applyGameplayValueEdits } from './gameplay-values.ts';
+import type { MergeResolutions } from './types.ts';
 import type { ProjectMergePlan } from './project-merge.ts';
+
+interface ControlledGameplayState { ordinaryPlan: ProjectMergePlan; gameplayPlan: GameplayValuePlan }
+const gameplayStates = new WeakMap<ProjectMergePlan, ControlledGameplayState>();
 
 export function planControlledProjectMerge(inputs: ControlledProjectInputs): ProjectMergePlan {
   const prepared = prepareControlledProjectInputs(inputs);
@@ -27,8 +34,21 @@ export function planControlledProjectMerge(inputs: ControlledProjectInputs): Pro
   plan.controlledProject = prepared.summary;
   plan.warnings.push(
     'Both edited copies were compared with their own untouched native import snapshots. Save metadata, generated identifiers and unrelated data follow the shared starting version.',
-    'Only verified existing-object transforms and simple existing Lua sources are supported in this experimental mode. Graph, variable, UI and structural edits require separate validation.',
+    'This mode combines existing-object transforms, simple existing Lua sources, supported primitive graph values and complete linked custom-variable groups. Structural, reference and interface edits remain unsupported.',
     'Reference closure and Lua behavior are not fully understood. Import and test the merged GIL in Miliastra before using it.',
   );
-  return plan;
+  if (plan.status === 'blocked' || (!prepared.localGameplayEdits.length && !prepared.incomingGameplayEdits.length)) return plan;
+  const gameplayPlan = planGameplayValueEdits(prepared.localGameplayEdits, prepared.incomingGameplayEdits);
+  const extended: ProjectMergePlan = { ...structuredClone(plan), gameplayValueEdits: structuredClone(gameplayPlan.reviews),
+    status: plan.conflicts.length || gameplayPlan.reviews.some(review => review.source === 'conflict') ? 'conflicts' : 'ready' };
+  extended.warnings.push('Gameplay value changes preserve their exact native encodings. Linked custom-variable changes are applied to all three corroborated records together. Primitive profiles beyond the native numeric trial are experimental.');
+  gameplayStates.set(extended, { ordinaryPlan: plan, gameplayPlan });
+  return extended;
+}
+
+export function resolveControlledProjectMerge(plan: ProjectMergePlan, resolutions: MergeResolutions): Uint8Array {
+  const state = gameplayStates.get(plan);
+  if (!state) return resolveProjectMerge(plan, resolutions);
+  const { ordinary, selected } = splitGameplayValueResolutions(state.gameplayPlan, resolutions);
+  return applyGameplayValueEdits(resolveProjectMerge(state.ordinaryPlan, ordinary), selected);
 }
