@@ -155,9 +155,39 @@
       ],
       "allThreeCompleteRecordsMatchNativeEditedSource": true,
       "earlierFourEditsPreserved": true,
-      "nativeImport": "pending",
-      "nativeReexport": "pending",
-      "gameplay": "pending"
+      "nativeImport": "passed-owner-confirmed",
+      "nativeReexport": "passed",
+      "gameplay": "not explicitly reported"
+    },
+    "nativeReturn": {
+      "bytes": 21833466,
+      "sha256": "47ea9297434bcf25640bf345cd22e9830bd6f95d4dba8a86eb6327d091931536",
+      "changedRootsFromCorrectedCandidate": [
+        40
+      ],
+      "unchangedRootSections": 41,
+      "orderedRootSections": 42,
+      "allSevenEditedRecordsExact": true,
+      "allThreeCustomVariableRecordsExact": true,
+      "entireLuaRootExact": true,
+      "descriptorRewrites": 0,
+      "registryChanges": 0,
+      "ownerConfirmedCustomVariableDisplay": true,
+      "containerFramingValidated": true
+    },
+    "linkedVariableInventory": {
+      "prefabRecords": 140,
+      "placedEntityRecords": 531,
+      "additionalSceneRecords": 122,
+      "recordsWithSingleObservedCustomVariableComponent": {
+        "prefabs": 121,
+        "placedEntities": 361,
+        "additionalSceneRecords": 107
+      },
+      "prefabsWithCustomComponentAndExactlyOnePlacedAndOneAdditionalSceneRecord": 8,
+      "threeByteIdenticalComponentGroups": 6,
+      "threeDivergentComponentGroups": 2,
+      "limits": "Counts from December 4 baseline, using root 4 prefab identity and nested root 5/8 field 2/1 references; observed root 4 field-8 and root 5/8 field-7 component type 1 with field 11. No assertion that equal components always share mutation semantics. Divergent components may represent instance overrides."
     }
   }
 }
