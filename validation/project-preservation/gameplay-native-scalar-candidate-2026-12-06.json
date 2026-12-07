@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-06",
+  "scope": "Controlled exact-target transfer of three independently observed native gameplay scalar edits onto the previously accepted scene/Lua candidate. Not an independently calibrated five-file merge.",
+  "sources": {
+    "previousCandidate": {
+      "bytes": 21833466,
+      "sha256": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d"
+    },
+    "nativeLocal": {
+      "bytes": 21833398,
+      "sha256": "36c763d71cecea1a788d04e3cefcbb133fe8bdc605e5b071f75001086cfc1957"
+    },
+    "nativeIncoming": {
+      "bytes": 21833398,
+      "sha256": "e420050e0032b2fe4afd92fdfd5e44dd2ccbb862830a8228fc2dd9ef877ac841"
+    }
+  },
+  "observations": {
+    "nativeLocalChangedRootsComparedWithPriorLocalControl": [
+      1,
+      2,
+      10,
+      40,
+      46
+    ],
+    "nativeIncomingChangedRootsComparedWithPriorIncomingControl": [
+      1,
+      2,
+      4,
+      5,
+      8,
+      10,
+      40,
+      46
+    ],
+    "nativeExportsShareProjectIdentity": true,
+    "nativeExportsMatchEarlierControlProjectIdentity": false,
+    "scalarEdits": [
+      {
+        "kind": "node-input",
+        "wireType": 5,
+        "root": 10,
+        "before": 50,
+        "after": 55,
+        "completeEnclosingGraphExact": true
+      },
+      {
+        "kind": "graph-variable",
+        "wireType": 0,
+        "root": 10,
+        "before": 5,
+        "after": 6,
+        "completeEnclosingGraphExact": true
+      },
+      {
+        "kind": "custom-variable",
+        "wireType": 0,
+        "root": 5,
+        "before": 100,
+        "after": 101,
+        "completeEnclosingEntityExact": true
+      }
+    ],
+    "allThreeTargetPathsEqualAcrossRelevantSources": true,
+    "eachTargetRecordBeforeEditMatchesPriorControlExactly": true,
+    "eachTargetRecordReversesExactly": true
+  },
+  "candidate": {
+    "bytes": 21833466,
+    "sha256": "88f136a05c8cec6a65a5393224f877888eb398314b4fcf82ecefa6805a599349",
+    "matchesPriorSyntheticTrialFingerprint": true,
+    "changedRootsComparedWithPreviousCandidate": [
+      5,
+      10
+    ],
+    "changedRootsComparedWithBaseline": [
+      5,
+      10,
+      50
+    ],
+    "changedBytesComparedWithPreviousCandidate": 3,
+    "reversingAllThreeScalarChangesRestoresPriorCandidateExactly": true,
+    "nativeImport": "pending",
+    "nativeReexport": "pending",
+    "gameplay": "pending"
+  },
+  "limitations": [
+    "The two new exports share the same project identity, which differs from both earlier controls. The incoming export has additional unexplained changes outside the three exact target records. The prior control-assisted projection cannot admit the pair as ordinary calibrated inputs.",
+    "Independent Python wire reconstruction transfers only the three intended leaves, after verifying each entire enclosing record matches the native edit exactly. All unrelated changes are deliberately excluded. Earlier accepted transform and Lua changes come from the exact previously native-tested candidate.",
+    "This corroborates native scalar encodings and the exact predicted output but does not establish general native projection or production admission. No desktop source, installer or release changes. No private game payloads, names or resource identities committed."
+  ]
+}
