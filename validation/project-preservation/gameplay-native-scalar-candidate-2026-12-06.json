@@ -81,13 +81,83 @@
     ],
     "changedBytesComparedWithPreviousCandidate": 3,
     "reversingAllThreeScalarChangesRestoresPriorCandidateExactly": true,
-    "nativeImport": "pending",
-    "nativeReexport": "pending",
-    "gameplay": "pending"
+    "nativeImport": "passed-returned-native-export",
+    "nativeReexport": "passed-binary-preservation-but-custom-variable-display-failed",
+    "gameplay": "not reported"
   },
   "limitations": [
     "The two new exports share the same project identity, which differs from both earlier controls. The incoming export has additional unexplained changes outside the three exact target records. The prior control-assisted projection cannot admit the pair as ordinary calibrated inputs.",
     "Independent Python wire reconstruction transfers only the three intended leaves, after verifying each entire enclosing record matches the native edit exactly. All unrelated changes are deliberately excluded. Earlier accepted transform and Lua changes come from the exact previously native-tested candidate.",
-    "This corroborates native scalar encodings and the exact predicted output but does not establish general native projection or production admission. No desktop source, installer or release changes. No private game payloads, names or resource identities committed."
-  ]
+    "This corroborates native scalar encodings and the exact predicted output but does not establish general native projection or production admission. No desktop source, installer or release changes. No private game payloads, names or resource identities committed.",
+    "The earlier classification of all root 4 and root 8 changes as unrelated was incorrect. This receipt supersedes the initial custom-variable acceptance hypothesis. Do not admit independent entity-only custom-variable edits; identify and verify all corresponding records and reference relationships before supporting this operation in a general merger. The corrected candidate is a controlled exact-record trial; no production code or release changes."
+  ],
+  "nativeReturn": {
+    "bytes": 21833439,
+    "sha256": "0b6d021c9d47629b26ebd2292722ebac76a81c1e6091fc71ea39ae51767e6103",
+    "changedRootsFromCandidate": [
+      1,
+      2,
+      4,
+      5,
+      10,
+      40,
+      46
+    ],
+    "editedGraphRecordsExact": 2,
+    "editedEntityRecordsExact": 2,
+    "entireLuaRootExact": true,
+    "ownerReportedMissingCustomVariableDisplay": true
+  },
+  "correction": {
+    "cause": "The native edit changed three corroborated records sharing the same prefab reference in roots 4, 5 and 8. The initial candidate transferred only root 5, incorrectly excluding the two corresponding scalar edits as unrelated changes.",
+    "recordValues": [
+      {
+        "root": 4,
+        "baseline": 100,
+        "nativeEdited": 101,
+        "initialCandidate": 100,
+        "nativeReturn": 100,
+        "correctedCandidate": 101
+      },
+      {
+        "root": 5,
+        "baseline": 100,
+        "nativeEdited": 101,
+        "initialCandidate": 101,
+        "nativeReturn": 101,
+        "correctedCandidate": 101
+      },
+      {
+        "root": 8,
+        "baseline": 100,
+        "nativeEdited": 101,
+        "initialCandidate": 100,
+        "nativeReturn": 100,
+        "correctedCandidate": 101
+      }
+    ],
+    "eachNativeTargetRecordDiffersFromBaselineByExactlyOneByte": true,
+    "eachTargetRecordBeforeEditMatchesControl": true,
+    "correctedCandidate": {
+      "bytes": 21833466,
+      "sha256": "51a22032ef5a8a03e6f057caaab070aa98e71115defb6b54f2354cef58768bfe",
+      "changedRootsFromInitialCandidate": [
+        4,
+        8
+      ],
+      "changedBytesFromInitialCandidate": 2,
+      "changedRootsFromBaseline": [
+        4,
+        5,
+        8,
+        10,
+        50
+      ],
+      "allThreeCompleteRecordsMatchNativeEditedSource": true,
+      "earlierFourEditsPreserved": true,
+      "nativeImport": "pending",
+      "nativeReexport": "pending",
+      "gameplay": "pending"
+    }
+  }
 }
