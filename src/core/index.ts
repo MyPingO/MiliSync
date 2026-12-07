@@ -31,5 +31,7 @@ export type { LuaSourceEdit } from './lua-source-merge.ts';
 export { auditNativeDescriptorChanges } from './native-descriptor-audit.ts';
 export type { NativeDescriptorAudit, NativeDescriptorRootAudit } from './native-descriptor-audit.ts';
 
-export { planControlledProjectMerge } from './controlled-project-merge.ts';
+export { planControlledProjectMerge, resolveControlledProjectMerge } from './controlled-project-merge.ts';
+export type { GameplayValue, GameplayValueKind } from './gameplay-values.ts';
+export type { GameplayValueReview } from './gameplay-value-plan.ts';
 export type { ControlledProjectInputs, ControlledProjectSummary } from './controlled-project-inputs.ts';
