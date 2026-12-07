@@ -18,7 +18,7 @@ async function hashFile(path) {
   return hash.digest('hex');
 }
 
-export async function verifyCorpus(repository, directory) {
+export async function verifyCorpus(repository, directory, gameplay = false) {
   const receipt = JSON.parse(readFileSync(join(repository, receiptPath), 'utf8'));
   const files = {
     'Conquest_Baseline.gil': receipt.baseline,
@@ -28,6 +28,11 @@ export async function verifyCorpus(repository, directory) {
     'Edited_B.gil': receipt.incoming.edited,
     'Conquest_Control_Assisted_Merged.gil': receipt.candidate,
   };
+  if (gameplay) {
+    const gameplayReceipt = JSON.parse(readFileSync(join(repository, 'validation/project-preservation/gameplay-native-scalar-candidate-2026-12-06.json'), 'utf8'));
+    files['Conquest_Gameplay_Scalar_Corrected.gil'] = gameplayReceipt.correction.correctedCandidate;
+    files['Conquest_Gameplay_Scalar_Corrected Re-Export.gil'] = gameplayReceipt.correction.nativeReturn;
+  }
   const verified = {};
   for (const [name, expected] of Object.entries(files)) {
     const path = join(directory, name);
@@ -64,8 +69,10 @@ export function runGate(repository, outputDirectory, name, executable, args, env
 }
 
 async function main() {
-  const [directoryArgument, ...extra] = process.argv.slice(2);
-  if (!directoryArgument || extra.length) throw new Error('Usage: npm run validate:controlled -- <directory-containing-the-six-Conquest-files>');
+  const argumentsList = process.argv.slice(2);
+  const gameplay = argumentsList[0] === '--gameplay';
+  const [directoryArgument, ...extra] = gameplay ? argumentsList.slice(1) : argumentsList;
+  if (!directoryArgument || extra.length) throw new Error('Usage: npm run validate:controlled -- <corpus-directory> or npm run validate:gameplay -- <expanded-corpus-directory>');
   if (Number(process.versions.node.split('.')[0]) < 24) throw new Error('This repository requires Node.js 24 or newer.');
   const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const directory = resolve(directoryArgument);
@@ -75,11 +82,11 @@ async function main() {
   if (git(repository, ['status', '--porcelain'])) throw new Error('Use a clean, isolated checkout.');
   if (!existsSync(join(repository, 'node_modules', 'typescript'))) throw new Error('Install locked dependencies with npm ci first.');
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const outputDirectory = join(repository, 'local-evidence', 'controlled-desktop-' + commit.slice(0, 12) + '-' + stamp);
+  const outputDirectory = join(repository, 'local-evidence', (gameplay ? 'gameplay-desktop-' : 'controlled-desktop-') + commit.slice(0, 12) + '-' + stamp);
   mkdirSync(outputDirectory, { recursive: true });
   const summaryPath = join(outputDirectory, 'summary.json');
   const summary = {
-    schemaVersion: 1, commit, nodeVersion: process.version, platform: process.platform,
+    schemaVersion: 1, commit, nodeVersion: process.version, platform: process.platform, gameplay,
     startedAt: new Date().toISOString(), status: 'running', corpus: null, gates: [],
     sourceUnchanged: false, corpusUnchanged: false, nativeInstallerBuilt: false,
     releasePublished: false, error: null,
@@ -89,12 +96,13 @@ async function main() {
   const environment = { ...process.env, CI: '1' };
   const npm = args => [process.execPath, [npmEntry, ...args]];
   try {
-    summary.corpus = await verifyCorpus(repository, directory);
+    summary.corpus = await verifyCorpus(repository, directory, gameplay);
     save();
     const gates = [
       ['core-regression', ...npm(['test'])],
       ['production-build', ...npm(['run', 'build'])],
       ['controlled-conquest-corpus', process.execPath, ['scripts/verify-controlled-desktop-corpus.ts', directory]],
+      ...(gameplay ? [['gameplay-conquest-corpus', process.execPath, ['scripts/verify-gameplay-desktop-corpus.ts', directory]]] : []),
       ['browser-acceptance', ...npm(['exec', '--offline', '--', 'playwright', 'test'])],
     ];
     for (const [name, executable, args] of gates) {
@@ -102,7 +110,7 @@ async function main() {
       summary.gates.push(runGate(repository, outputDirectory, name, executable, args, environment));
       save();
     }
-    summary.corpusUnchanged = JSON.stringify(await verifyCorpus(repository, directory)) === JSON.stringify(summary.corpus);
+    summary.corpusUnchanged = JSON.stringify(await verifyCorpus(repository, directory, gameplay)) === JSON.stringify(summary.corpus);
     summary.sourceUnchanged = git(repository, ['rev-parse', 'HEAD']) === commit && !git(repository, ['status', '--porcelain']);
     summary.status = summary.gates.length === gates.length && summary.gates.every(gate => gate.status === 'passed')
       && summary.corpusUnchanged && summary.sourceUnchanged ? 'passed' : 'failed';
