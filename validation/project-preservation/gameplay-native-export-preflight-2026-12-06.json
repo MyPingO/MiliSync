@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-06",
+  "scope": "Preflight inspection of two owner-supplied native gameplay scalar test exports; not a valid independent-control pair.",
+  "priorReceipt": "validation/project-preservation/native-independent-controls-2026-12-05.json",
+  "exports": {
+    "local": {
+      "bytes": 21833398,
+      "sha256": "36c763d71cecea1a788d04e3cefcbb133fe8bdc605e5b071f75001086cfc1957"
+    },
+    "incoming": {
+      "bytes": 21833398,
+      "sha256": "f4730829e572307890c8e2413ba7347f083cc40a9a07905e932c5688fbb1b264"
+    }
+  },
+  "observations": {
+    "validContainerFraming": true,
+    "rootLayoutMatchesControls": true,
+    "betweenExportsChangedRoots": [
+      40
+    ],
+    "sameNativeProjectIdentity": true,
+    "projectIdentityMatchesEitherPreviousControl": false,
+    "changedRootsRelativeToRespectiveControls": [
+      1,
+      2,
+      10,
+      40,
+      46
+    ],
+    "nodeInputChange": {
+      "before": 50,
+      "after": 55,
+      "wireType": 5,
+      "root": 10,
+      "changedBytesInRoot": 1,
+      "presentInBoth": true
+    },
+    "graphVariableChangePresent": false,
+    "customVariableChangePresent": false,
+    "previousPositionChangePresent": false,
+    "previousLuaEditPresent": false,
+    "roots4_5_50MatchUntouchedControls": true
+  },
+  "outcome": "Native numeric node input encoding corroborated; independent two-contributor five-edit test blocked by mismatched export provenance and missing intended edits. No candidate generated or production admission changed."
+}
