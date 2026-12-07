@@ -496,3 +496,7 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .control-verification-list li strong { font-size: 12px; color: #cedfe4; }
 .control-verification-list li span { font-size: 11px; color: #91adb8; line-height: 1.6; }
 @media (max-width: 560px) { .native-control-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.gameplay-value-change { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 2px; }
+.gameplay-value-text { display: block; max-width: 100%; max-height: 120px; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.6; color: #cedfe4; }
+.gameplay-value-change .gameplay-value-text { padding: 4px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; }
