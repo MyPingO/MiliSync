@@ -2,7 +2,7 @@ import { planDesktopMerge, resolveDesktopMerge } from './core/unified-standalone
 import { planProjectMerge, resolveProjectMerge } from './core/project-merge.ts';
 import type { ProjectMergePlan } from './core/project-merge.ts';
 import type { MergeMode, MergeWorkerRequest } from './merge-session.ts';
-import { planControlledProjectMerge } from './core/controlled-project-merge.ts';
+import { planControlledProjectMerge, resolveControlledProjectMerge } from './core/controlled-project-merge.ts';
 
 let activePlan: ProjectMergePlan | null = null;
 let activeMode: MergeMode = 'scene';
@@ -20,6 +20,7 @@ self.addEventListener('message', (event: MessageEvent<MergeWorkerRequest>) => {
     } else {
       if (!activePlan) throw new Error('Compare the three versions before exporting.');
       const result = activeMode === 'scene' ? resolveDesktopMerge(activePlan, request.resolutions)
+        : activeMode === 'controlled' ? resolveControlledProjectMerge(activePlan, request.resolutions)
         : resolveProjectMerge(activePlan, request.resolutions);
       const ownedBytes = Uint8Array.from(result);
       self.postMessage({ kind: 'exported', bytes: ownedBytes }, { transfer: [ownedBytes.buffer] });
