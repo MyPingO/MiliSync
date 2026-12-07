@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-07",
+  "scope": "Expanded controlled gameplay merge adapter and application integration. Local execution of exact new adapter sources and synthetic fixture, not full application pipeline.",
+  "sourceCommit": "74c6b39e7368310adb38326a7cbd1508b109a4ee",
+  "verifiedBlobs": {
+    "src/core/gameplay-values.ts": "4a575486329d971d5c0a0bc9b9837c1dfdeaf6d9",
+    "src/core/gameplay-value-plan.ts": "be45f0f8af4af6d5aad9a684ced9c38ab50bd4cd",
+    "src/core/vendor/binary/wire.ts": "b043731cba618a06c882f6f4fb1053c816b45d29",
+    "src/core/vendor/binary/container.ts": "f71d47b821f2ec2ec876f200337c800dc20f9c4c",
+    "tests/fixtures/gameplay-value-fixtures.ts": "cef3ce759317d47444a75805bc1b1bda63d8aa79",
+    "tests/fixtures/controlled-project-fixtures.ts": "206076adaad845a324b1a69580e2969e2e4b0444"
+  },
+  "runtime": {
+    "node": "22.16.0 (experimental type stripping)",
+    "typescript": "5.8.3",
+    "strictTypeScript": "passed for new modules and synthetic fixture subset"
+  },
+  "inventory": {
+    "logicalSites": 763,
+    "numericNodeInputs": 347,
+    "booleanNodeInputs": 345,
+    "numericGraphVariables": 32,
+    "booleanGraphVariables": 13,
+    "stringGraphVariables": 1,
+    "linkedCustomVariables": {
+      "numeric": 20,
+      "boolean": 4,
+      "string": 1
+    },
+    "allSitesMatchBaselineAcrossBothControlsAndEarlierEditedCopies": true
+  },
+  "exactReplay": {
+    "logicalGameplayEdits": 3,
+    "physicalValueWrites": 5,
+    "retainedTransformEdits": 1,
+    "retainedLuaSourceEdits": 1,
+    "calibratedLocal": {
+      "bytes": 21833395,
+      "sha256": "e71e1816b98d0cc153f8268718723b48af8693419287d8657850eabd7565325e"
+    },
+    "calibratedIncoming": {
+      "bytes": 21833421,
+      "sha256": "63e58c9ca5c197731c33398be1fc0f5d408a8870375052abe7eb17858b481295"
+    },
+    "correctedNativeCandidate": {
+      "bytes": 21833466,
+      "sha256": "51a22032ef5a8a03e6f057caaab070aa98e71115defb6b54f2354cef58768bfe"
+    },
+    "independentPythonNativeRecordAssemblyMatches": true,
+    "extractionRestoresEarlierEditedCopiesExactly": true,
+    "isolatedValuePlanReproducesCorrectedCandidateBothOrders": true,
+    "constructedCalibratedInputsNotGenuineNewNativeExports": true
+  },
+  "stress": {
+    "logicalEdits": 763,
+    "physicalValueWrites": 813,
+    "localEdits": 382,
+    "incomingEdits": 381,
+    "retainedTransformEdits": 1,
+    "retainedLuaEdits": 1,
+    "expectedBytes": 21833344,
+    "sha256": "f528615fe68e1cdaacafea95cd18f51bb4e78e4a66cda934c80f07f477bcb99b",
+    "bothContributorOrdersExact": true,
+    "extractionRestoresEarlierRealBranchesExactly": true,
+    "constructedValuesNotForNativePlaytest": true,
+    "harnessCorrection": "One large float did not change after addition of 1 due to float32 rounding; the test generator was corrected to choose a genuinely different value. No adapter modification was required."
+  },
+  "additionalChecks": {
+    "linkedConflictThreeChoices": "passed",
+    "identicalDeduplication": "passed",
+    "incompleteAndDivergentGroups": "left unstripped/refused by apply",
+    "wrongAncestor": "rejected",
+    "unknownAndAccessorChoices": "rejected",
+    "mutablePublicReview": "cannot redirect private choices",
+    "signedDefaultBooleanUnicodeAndEmptyValues": "passed synthetic fixture",
+    "ambiguousOwnership": "excluded",
+    "nineValueFixture": "exact adapter replay passed"
+  },
+  "integration": {
+    "newCoreRegressionCases": 7,
+    "newBrowserCases": 2,
+    "combinedValidationCommand": "npm run validate:gameplay -- <corpus-directory>",
+    "fullPlannerAndBrowserExecution": "pending",
+    "release": "not published",
+    "installedApp": "unchanged"
+  },
+  "limits": [
+    "Native evidence covers the corrected specific five-edit candidate. Other primitive profiles and signed/default encodings are experimental.",
+    "The new isolated adapter replay uses previously verified ordinary output, not an execution of the complete new planner.",
+    "Complete graph and cross-system dependency closure is unverified. Structural changes, references, complex variables, arbitrary overrides, UI edits and same-script Lua conflicts remain unsupported.",
+    "Direct checkout and package retrieval are blocked; new full regression/build/browser gates must execute in a full checkout. No private game bytes or names committed."
+  ]
+}
