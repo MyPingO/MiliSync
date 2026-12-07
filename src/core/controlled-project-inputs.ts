@@ -1,6 +1,8 @@
 import { projectNativeControlEdits } from './native-control-projection.ts';
 import type { NativeControlProjection } from './native-control-projection.ts';
 import type { LuaSourceEdit } from './lua-source-merge.ts';
+import { stripGameplayValueEdits } from './gameplay-values.ts';
+import type { GameplayValueEdit } from './gameplay-values.ts';
 
 export interface ControlledProjectInputs {
   baseline: Uint8Array;
@@ -17,6 +19,7 @@ export interface ControlProjectionSummary {
   registryRecords: number;
   transformChanges: number;
   scriptChanges: number;
+  gameplayChanges?: number;
 }
 
 export interface ControlledProjectSummary {
@@ -31,6 +34,8 @@ export interface PreparedControlledProject {
   incoming: Uint8Array;
   localScriptEdits: LuaSourceEdit[];
   incomingScriptEdits: LuaSourceEdit[];
+  localGameplayEdits: GameplayValueEdit[];
+  incomingGameplayEdits: GameplayValueEdit[];
   summary: ControlledProjectSummary;
 }
 
@@ -50,19 +55,24 @@ export function validateControlledProjectInputs(inputs: ControlledProjectInputs)
   }
 }
 
-function summarize(projection: NativeControlProjection): ControlProjectionSummary {
+function summarize(projection: NativeControlProjection, gameplayChanges: number): ControlProjectionSummary {
   return {
     controlChangedRoots: [...projection.controlChangedRoots],
     descriptorChanges: projection.descriptorChanges,
     registryRecords: projection.replacedRegistryRecords,
     transformChanges: projection.transformChanges,
     scriptChanges: projection.scriptChanges.length,
+    gameplayChanges,
   };
 }
 
-function projectContributor(baseline: Uint8Array, control: Uint8Array, edited: Uint8Array, label: string): NativeControlProjection {
+function projectContributor(baseline: Uint8Array, control: Uint8Array, edited: Uint8Array, label: string): { projection: NativeControlProjection; edits: GameplayValueEdit[] } {
   try {
-    return projectNativeControlEdits(baseline, control, edited, true);
+    if (baseline.byteLength + control.byteLength + edited.byteLength > controlledProjectInputLimits.individualBytes) {
+      throw new RangeError('Native projection exceeds the 64 MiB combined limit for one contributor.');
+    }
+    const gameplay = stripGameplayValueEdits(baseline, control, edited);
+    return { projection: projectNativeControlEdits(baseline, control, gameplay.stripped, true), edits: gameplay.edits };
   } catch (error) {
     throw new Error(label + ': ' + (error instanceof Error ? error.message : 'Native control verification failed.'));
   }
@@ -75,8 +85,9 @@ export function prepareControlledProjectInputs(inputs: ControlledProjectInputs):
   const local = projectContributor(baseline, inputs.localControl, inputs.localEdited, 'My copy');
   const incoming = projectContributor(baseline, inputs.incomingControl, inputs.incomingEdited, 'Teammate copy');
   return {
-    baseline, local: local.bytes, incoming: incoming.bytes,
-    localScriptEdits: local.scriptChanges, incomingScriptEdits: incoming.scriptChanges,
-    summary: { local: summarize(local), incoming: summarize(incoming), referenceClosureVerified: false },
+    baseline, local: local.projection.bytes, incoming: incoming.projection.bytes,
+    localScriptEdits: local.projection.scriptChanges, incomingScriptEdits: incoming.projection.scriptChanges,
+    localGameplayEdits: local.edits, incomingGameplayEdits: incoming.edits,
+    summary: { local: summarize(local.projection, local.edits.length), incoming: summarize(incoming.projection, incoming.edits.length), referenceClosureVerified: false },
   };
 }
