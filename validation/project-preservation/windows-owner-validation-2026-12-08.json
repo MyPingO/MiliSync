@@ -7,7 +7,7 @@
   "nodeVersion": "v24.15.0",
   "windowsTarget": "x86_64-pc-windows-msvc",
   "browser": "Installed Microsoft Edge (ProgramFiles(x86))",
-  "status": "ten-gates-passed-verifier-link-retest-pending",
+  "status": "all-eleven-automated-windows-gates-passed-across-original-run-and-targeted-retries",
   "gates": [
     {
       "name": "core-regression",
@@ -128,6 +128,18 @@
       "outputPathCharacters": 265,
       "diagnosis": "The output path exceeds the traditional Windows MAX_PATH limit; a short independent Cargo target directory is the proposed remediation, not a confirmed cause.",
       "testAssertionsExecuted": false
+    },
+    "finalRetest": {
+      "status": "passed-owner-reported",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "command": "cargo test --locked --offline --manifest-path crates/milisync-release-verify/Cargo.toml --target-dir <short-independent-temp-directory>",
+      "compileDurationSeconds": 1.44,
+      "commandTests": 1,
+      "signatureVerificationTests": 8,
+      "shortTargetDirectoryResolvedLinkerFailure": true,
+      "source": "Owner-pasted PowerShell output"
     }
   },
   "controlledConquest": {
@@ -160,6 +172,15 @@
   "limitations": [
     "Windows cargo check establishes compilation checking, not installer creation or installed runtime behavior.",
     "The graph stress test uses constructed layout changes. Node structural admission remains narrow and synthetic; native graph acceptance is pending.",
-    "Release-readiness suite passed after cache preparation. The standalone verifier suite still needs successful test linking and execution; no source changes or signature-check weakening are required by the proposed short-target retry."
-  ]
+    "All eleven automated gates have passed across the original validation and targeted retries; the original summary itself still records its two historical offline dependency failures. Final standalone verifier success is owner-reported. The tested source has not been packaged, signed, installed or updated; native-editor acceptance of new graph operations remains pending."
+  ],
+  "finalResults": {
+    "passedGates": 11,
+    "failedGates": 0,
+    "method": "Original Windows validation at b4c874111bf7e4acf18c6bbf3e2c7977e3b69a90 plus two targeted owner-run retry commands in the same checkout",
+    "individualTestsPassed": 525,
+    "individualTestsFailed": 0,
+    "individualTestsSkipped": 21,
+    "corpusGatesPassed": 3
+  }
 }
