@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "validatedCommit": "b4c874111bf7e4acf18c6bbf3e2c7977e3b69a90",
+  "source": "Owner-supplied consolidated Windows validation summary and all eleven gate logs",
+  "platform": "win32",
+  "nodeVersion": "v24.15.0",
+  "windowsTarget": "x86_64-pc-windows-msvc",
+  "browser": "Installed Microsoft Edge (ProgramFiles(x86))",
+  "status": "nine-gates-passed-two-release-gates-pending-retest",
+  "gates": [
+    {
+      "name": "core-regression",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 3306
+    },
+    {
+      "name": "production-build",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 4193
+    },
+    {
+      "name": "controlled-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 12837
+    },
+    {
+      "name": "gameplay-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 30866
+    },
+    {
+      "name": "graph-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 56472
+    },
+    {
+      "name": "browser-acceptance",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 25110
+    },
+    {
+      "name": "rust-storage",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 15482
+    },
+    {
+      "name": "rust-release-verifier",
+      "status": "failed",
+      "exitCode": 101,
+      "durationMs": 115
+    },
+    {
+      "name": "update-tooling",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 310
+    },
+    {
+      "name": "release-readiness-tooling",
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 1964
+    },
+    {
+      "name": "windows-desktop-check",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 59413
+    }
+  ],
+  "coreRegression": {
+    "total": 451,
+    "passed": 434,
+    "failed": 0,
+    "skipped": 17,
+    "skipReason": "Optional private fixtures and platform-specific filesystem tests"
+  },
+  "browserAcceptance": {
+    "total": 34,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 2,
+    "durationSeconds": 24.4,
+    "buildFingerprint": "a6c3ce4f5d3f3b8fa51b6f6138088e235192daeb4544fd868d24a56356d8a9dd"
+  },
+  "rustStorage": {
+    "passed": 35,
+    "failed": 0
+  },
+  "updateTooling": {
+    "passed": 7,
+    "failed": 0
+  },
+  "releaseReadiness": {
+    "passed": 7,
+    "failed": 1,
+    "skipped": 2,
+    "failure": "Public signature fixture failed because the offline locked verifier did not authenticate. The separate verifier gate reports an absent cached minisign-verify package; the release test's generic error is consistent with that dependency failure but still requires retesting."
+  },
+  "rustReleaseVerifier": {
+    "failure": "Offline Cargo resolution could not find minisign-verify in the local crates.io cache/index. The later Windows desktop check downloaded minisign-verify 0.3.0. No verifier assertion failure established.",
+    "remediation": "Populate the exact locked verifier dependency cache and rerun offline cargo test and the release-readiness suite with the trusted current source configured. Do not disable offline authentication."
+  },
+  "controlledConquest": {
+    "nativeCandidateExact": true,
+    "bothOrdersExact": true,
+    "incorrectPairingRejected": true
+  },
+  "gameplayConquest": {
+    "nativeCandidateExact": true,
+    "bothOrdersExact": true,
+    "constructedLogicalEdits": 763,
+    "physicalWrites": 813,
+    "stressFingerprint": "f528615fe68e1cdaacafea95cd18f51bb4e78e4a66cda934c80f07f477bcb99b"
+  },
+  "graphConquest": {
+    "constructedLayoutEdits": 149,
+    "graphsInspected": 167,
+    "nativeDuplicationProfilesAdmitted": 0,
+    "bothOrdersExact": true,
+    "explicitWholeGraphChoicesVerified": 3,
+    "stressFingerprint": "d7bd212f91dab5d97684a44400893c99ed1985e26f6d58de02d09a2f9a78a654",
+    "nativeImportOrGameplayValidated": false
+  },
+  "corpusFilesVerified": 8,
+  "sourceUnchanged": true,
+  "corpusUnchanged": true,
+  "nativeDesktopChecked": true,
+  "nativeInstallerBuilt": false,
+  "releasePublished": false,
+  "limitations": [
+    "Windows cargo check establishes compilation checking, not installer creation or installed runtime behavior.",
+    "The graph stress test uses constructed layout changes. Node structural admission remains narrow and synthetic; native graph acceptance is pending.",
+    "The two release-related gates require a targeted retest; previous passed gates are retained at the exact tested source commit."
+  ]
+}
