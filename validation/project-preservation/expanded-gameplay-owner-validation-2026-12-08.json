@@ -7,7 +7,7 @@
     "node": "v24.15.0",
     "platform": "win32"
   },
-  "status": "failed-browser-gate-only",
+  "status": "passed-application-source-gates-after-browser-retest",
   "gates": [
     {
       "name": "core-regression",
@@ -43,7 +43,20 @@
         "message": "Vite command-lock detected another preview process for the same project at http://127.0.0.1:1420/",
         "testsStarted": false,
         "source": "Owner-supplied browser-acceptance log",
-        "retest": "pending"
+        "retest": "passed"
+      },
+      "retest": {
+        "status": "passed-owner-reported",
+        "tests": 30,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 2,
+        "skipReason": "Optional private native structural regression cases not configured",
+        "durationSeconds": 20.7,
+        "expandedGameplayReviewAndExportPassed": true,
+        "linkedValueConflictReviewAndExportPassed": true,
+        "previewServerStartupResolved": true,
+        "source": "Owner-pasted PowerShell output following served HTML verification"
       }
     }
   ],
@@ -55,6 +68,7 @@
   "limitations": [
     "The summary establishes successful complete core, build and corpus gates. The expanded corpus gate includes the exact corrected five-edit replay and the constructed 763-value stress case in both contributor orders.",
     "The broader primitive profiles still require native gameplay evidence. No application update or publication occurred.",
-    "Browser acceptance did not reach test execution because an existing Vite preview process prevented startup. No browser assertion failures are evidenced; a clean preview-server rerun is required."
-  ]
+    "Browser retest is owner-reported. Earlier startup failure was environmental, not a failed assertion. Two optional private native browser tests remain skipped. No native installer, signed update, release or installed Windows runtime validation has occurred for this expanded candidate."
+  ],
+  "applicationSourceGates": "passed across consolidated validation and subsequent browser acceptance rerun"
 }
