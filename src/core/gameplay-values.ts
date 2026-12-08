@@ -121,6 +121,22 @@ function member(record: LocatedField, value: LocatedField, context: readonly Uin
     ...context.map(part => part.slice()), rewriteField(record.field, value.path.slice(record.path.length), encodeBytesField(value.field.fieldNumber, new Uint8Array())),
   ] };
 }
+function occurrenceCounts<Value>(values: readonly (Value | undefined)[]): Map<Value, number> {
+  const counts = new Map<Value, number>();
+  for (const value of values) if (value !== undefined) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return counts;
+}
+
+function groupRecordsByReference(records: readonly RecordLocation[]): Map<bigint, RecordLocation[]> {
+  const groups = new Map<bigint, RecordLocation[]>();
+  for (const record of records) {
+    const group = groups.get(record.reference);
+    if (group) group.push(record);
+    else groups.set(record.reference, [record]);
+  }
+  return groups;
+}
+
 function graphSites(root: LocatedField): GameplayValueSite[] {
   const sites: GameplayValueSite[] = [];
   const graphRecords = children(root).filter(location => location.field.fieldNumber === 1).map(wrapper => {
@@ -142,9 +158,10 @@ function graphSites(root: LocatedField): GameplayValueSite[] {
     if (!owner || !nameField) continue;
     const context = [graph.identity.field.encoded, nameField.field.encoded];
     const variables = graph.graphFields.filter(location => location.field.fieldNumber === 6).map(record => ({ record, parts: children(record) }));
+    const variableNameCounts = occurrenceCounts(variables.map(variable => stringValue(select(variable.parts, 2))));
     for (const { record, parts } of variables) {
       const name = stringValue(select(parts, 2)), type = integer(select(parts, 3)), value = select(parts, 4);
-      if (!name || type === undefined || !value || variables.filter(variable => stringValue(select(variable.parts, 2)) === name).length !== 1
+      if (!name || type === undefined || !value || variableNameCounts.get(name) !== 1
         || (!shape(parts, '2:2,3:0,4:2,7:0,8:0') && !shape(parts, '2:2,3:0,4:2,5:0,7:0,8:0'))) continue;
       const decoded = decodePrimitive(value, type, 'graph');
       if (decoded === undefined) continue;
@@ -163,8 +180,9 @@ function graphSites(root: LocatedField): GameplayValueSite[] {
         const index = integer(select(portFields, 1)) === 3n ? integer(select(portFields, 2)) ?? 0n : undefined;
         return { record, pinFields, index };
       });
+      const pinIndexCounts = occurrenceCounts(pins.map(pin => pin.index));
       for (const { record, pinFields, index } of pins) {
-        if (index === undefined || pins.filter(pin => pin.index === index).length !== 1
+        if (index === undefined || pinIndexCounts.get(index) !== 1
           || (!shape(pinFields, '1:2,2:2,3:2,4:0') && !shape(pinFields, '1:2,2:2,3:2,4:0,7:0'))
           || !bytesEqual(pinFields[0]!.field.value, pinFields[1]!.field.value)) continue;
         const portFields = children(pinFields[0]!);
@@ -218,9 +236,11 @@ function customSites(rootFields: readonly LocatedField[]): GameplayValueSite[] {
   const prefabs = recordInventory(definitions, true), entities = recordInventory(placed, false), others = recordInventory(additional, false);
   if (!prefabs || !entities || !others) return [];
   const sites: GameplayValueSite[] = [];
+  const entityGroups = groupRecordsByReference(entities);
+  const additionalGroups = groupRecordsByReference(others);
   for (const prefab of prefabs) {
-    const entityGroup = entities.filter(record => record.reference === prefab.identity);
-    const otherGroup = others.filter(record => record.reference === prefab.identity);
+    const entityGroup = entityGroups.get(prefab.identity) ?? [];
+    const otherGroup = additionalGroups.get(prefab.identity) ?? [];
     if (entityGroup.length !== 1 || otherGroup.length !== 1 || !entityGroup[0]!.exactReference || !otherGroup[0]!.exactReference) continue;
     const records = [prefab, entityGroup[0]!, otherGroup[0]!];
     const components = records.map((record, index) => customComponent(record, index === 0 ? 8 : 7));
@@ -230,11 +250,12 @@ function customSites(rootFields: readonly LocatedField[]): GameplayValueSite[] {
     const collections = verifiedComponents.map(component => children(children(component)[2]!));
     if (collections.some(collection => collection.some(record => record.field.fieldNumber !== 1 || record.field.wireType !== 2))) continue;
     const variableRecords = collections.map(collection => collection.map(record => ({ record, parts: children(record) })));
+    const variableNameCounts = occurrenceCounts(variableRecords[0]!.map(variable => stringValue(select(variable.parts, 2))));
     const groupIdentity = records.flatMap(record => [select(record.parts, 1)!.field.encoded, select(record.parts, 2)!.field.encoded]);
     for (const [ordinal, variable] of variableRecords[0]!.entries()) {
       const parts = variable.parts, name = stringValue(select(parts, 2)), type = integer(select(parts, 3)), value = select(parts, 4);
       if (!name || type === undefined || !value || !shape(parts, '2:2,3:0,4:2,5:0,6:2')
-        || variableRecords[0]!.filter(item => stringValue(select(item.parts, 2)) === name).length !== 1) continue;
+        || variableNameCounts.get(name) !== 1) continue;
       const descriptor = children(parts[4]!);
       if (!shape(descriptor, '1:0,2:2') || integer(descriptor[0]) !== type || descriptor[1]!.field.value.length !== 0) continue;
       const decoded = decodePrimitive(value, type, 'custom');

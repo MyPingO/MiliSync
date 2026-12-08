@@ -500,3 +500,21 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .gameplay-value-change { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 2px; }
 .gameplay-value-text { display: block; max-width: 100%; max-height: 120px; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.6; color: #cedfe4; }
 .gameplay-value-change .gameplay-value-text { padding: 4px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; }
+
+.graph-review, .graph-review .conflict-card, .graph-review .conflict-choice { min-width: 0; }
+.graph-identity { display: block; margin: 8px 0; color: #91adb8; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; white-space: normal; }
+.graph-review .conflict-choice p { margin: 9px 0 0; font-size: 11px; line-height: 1.7; color: #a7bec9; overflow-wrap: anywhere; }
+.graph-review .conflict-title { overflow-wrap: anywhere; }
+.project-change-review { margin: 18px 0; padding: 18px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); min-width: 0; }
+.project-change-review .panel-heading { margin-bottom: 10px; }
+.project-change-review .help-text { line-height: 1.7; }
+.project-change-copy { margin: 16px 0; padding-top: 14px; border-top: 1px solid var(--border); min-width: 0; }
+.project-change-copy h4 { margin: 0 0 7px; font-size: 12px; color: #cedfe4; }
+.project-change-resources { margin: 12px 0; padding: 0; list-style: none; max-height: 400px; overflow-y: auto; }
+.project-change-resources li { display: flex; flex-direction: column; gap: 5px; padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+.project-change-resources strong { color: #cedfe4; font-weight: 550; }
+.project-change-resources span, .project-change-resources code { color: #91adb8; }
+.project-change-sections, .project-change-diagnostics { margin-top: 12px; color: #a7bec9; font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }
+.project-change-sections summary, .project-change-diagnostics summary { cursor: pointer; }
+.project-change-sections ul, .project-change-diagnostics ul { padding-left: 20px; margin: 8px 0; }
+@media (max-width: 700px) { .graph-review .conflict-choices { grid-template-columns: minmax(0, 1fr); } }

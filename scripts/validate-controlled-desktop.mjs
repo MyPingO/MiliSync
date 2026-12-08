@@ -103,7 +103,8 @@ async function main() {
       ['production-build', ...npm(['run', 'build'])],
       ['controlled-conquest-corpus', process.execPath, ['scripts/verify-controlled-desktop-corpus.ts', directory]],
       ...(gameplay ? [['gameplay-conquest-corpus', process.execPath, ['scripts/verify-gameplay-desktop-corpus.ts', directory]]] : []),
-      ['browser-acceptance', ...npm(['exec', '--offline', '--', 'playwright', 'test'])],
+      ...(gameplay ? [['graph-conquest-corpus', process.execPath, ['scripts/verify-graph-desktop-corpus.ts', directory]]] : []),
+      ['browser-acceptance', process.execPath, ['scripts/test-browser.ts']],
     ];
     for (const [name, executable, args] of gates) {
       console.log('Running ' + name + '...');

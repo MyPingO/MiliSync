@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { controlledFixture, controlledFixtureInputs } from '../fixtures/controlled-project-fixtures.ts';
 import { gameplayFixture, gameplayFixtureInputs } from '../fixtures/gameplay-value-fixtures.ts';
+import { graphFixture, graphFixtureInputs } from '../fixtures/graph-structure-fixtures.ts';
 
 async function chooseSave(page: Page, trigger: Locator, name: string, bytes: Uint8Array): Promise<void> {
   const chooser = page.waitForEvent('filechooser');
@@ -102,4 +103,90 @@ test('gameplay conflicts prevent export until all linked records have a chosen s
   const outputPath = await (await download).path();
   expect(outputPath).toBeTruthy();
   expect(new Uint8Array(await readFile(outputPath!))).toEqual(gameplayFixture({ maximum: 102 }));
+});
+
+test('complete graph changes combine with the scene, Lua and linked gameplay edits through browser export', async ({ page }) => {
+  await prepareControlledMode(page, graphFixtureInputs());
+  await page.getByLabel(confirmationLabel).check();
+  await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
+  const graphs = page.getByRole('region', { name: 'Graph changes', exact: true });
+  await expect(graphs).toContainText('First graph');
+  await expect(graphs).toContainText('Second graph');
+  await expect(graphs).toContainText('1 added node');
+  await expect(page.getByRole('region', { name: 'Gameplay value changes' })).toContainText('101');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export merged GIL', exact: true }).click();
+  const outputPath = await (await download).path();
+  expect(new Uint8Array(await readFile(outputPath!))).toEqual(graphFixture({ position: 8, firstSource: 'return 11\n',
+    secondSource: 'return 22\n', maximum: 101, firstGraph: { addNode: true }, secondGraph: { moveFirstNode: 20 } }));
+});
+
+test('graph and linked-value conflicts gate export and are invalidated by new inputs', async ({ page }, testInfo) => {
+  await prepareControlledMode(page, { ...graphFixtureInputs(),
+    localEdited: graphFixture({ projectIdentity: 101n, firstGraph: { addNode: true }, maximum: 101 }),
+    incomingEdited: graphFixture({ projectIdentity: 102n, firstGraph: { moveFirstNode: 20 }, maximum: 102 }),
+  });
+  await page.getByLabel(confirmationLabel).check();
+  await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
+  const graphs = page.getByRole('region', { name: 'Graph conflicts' });
+  const values = page.getByRole('region', { name: 'Gameplay value conflicts' });
+  const exportButton = page.getByRole('button', { name: 'Export merged GIL', exact: true });
+  await expect(exportButton).toBeDisabled();
+  await graphs.getByRole('radio', { name: /Teammate copy/ }).check();
+  await expect(exportButton).toBeDisabled();
+  await values.getByRole('radio', { name: /My copy/ }).check();
+  await expect(exportButton).toBeEnabled();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await graphs.screenshot({ path: testInfo.outputPath('graph-conflicts-wide.png') });
+  await page.setViewportSize({ width: 900, height: 1000 });
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 900);
+  await graphs.screenshot({ path: testInfo.outputPath('graph-conflicts-compact.png') });
+  const download = page.waitForEvent('download');
+  await exportButton.click();
+  const outputPath = await (await download).path();
+  expect(new Uint8Array(await readFile(outputPath!))).toEqual(graphFixture({ firstGraph: { moveFirstNode: 20 }, maximum: 101 }));
+  const sharedVersion = await page.getByLabel('Shared starting version', { exact: true }).inputValue();
+  await page.getByLabel('My copy', { exact: true }).selectOption(sharedVersion);
+  await expect(graphs).toHaveCount(0);
+  await expect(exportButton).toHaveCount(0);
+  await expect(page.getByLabel(confirmationLabel)).not.toBeChecked();
+});
+
+test('unrelated graph layout changes retain existing primitive review and exact values', async ({ page }) => {
+  await prepareControlledMode(page, {
+    baseline: graphFixture({ firstGraph: { graphExtra: true } }),
+    localControl: graphFixture({ projectIdentity: 101n, firstGraph: { graphExtra: true } }),
+    incomingControl: graphFixture({ projectIdentity: 102n, firstGraph: { graphExtra: true } }),
+    localEdited: graphFixture({ projectIdentity: 101n, firstGraph: { graphExtra: true, variableValue: 6 } }),
+    incomingEdited: graphFixture({ projectIdentity: 102n, firstGraph: { graphExtra: true }, secondGraph: { moveFirstNode: 20 } }),
+    confirmedUntouchedControls: true,
+  });
+  await page.getByLabel(confirmationLabel).check();
+  await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Gameplay value changes' })).toContainText('First graph · Countdown');
+  await expect(page.getByRole('region', { name: 'Graph changes', exact: true })).toContainText('Second graph');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export merged GIL', exact: true }).click();
+  const outputPath = await (await download).path();
+  expect(new Uint8Array(await readFile(outputPath!))).toEqual(graphFixture({ firstGraph: { graphExtra: true, variableValue: 6 }, secondGraph: { moveFirstNode: 20 } }));
+});
+
+test('a blocked comparison shows changed resources and clears its report when inputs change', async ({ page }, testInfo) => {
+  await prepareControlledMode(page, { ...graphFixtureInputs(),
+    localEdited: graphFixture({ projectIdentity: 101n, firstGraph: { graphExtra: true } }),
+  });
+  await page.getByLabel(confirmationLabel).check();
+  await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('My copy:');
+  const report = page.getByRole('region', { name: 'Changed resources' });
+  await expect(report).toContainText('First graph');
+  await expect(report).toContainText('Coverage is partial');
+  await expect(page.getByRole('button', { name: 'Export merged GIL', exact: true })).toHaveCount(0);
+  await page.setViewportSize({ width: 900, height: 1000 });
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 900);
+  await report.screenshot({ path: testInfo.outputPath('blocked-resources-compact.png') });
+  const sharedVersion = await page.getByLabel('Shared starting version', { exact: true }).inputValue();
+  await page.getByLabel('My copy', { exact: true }).selectOption(sharedVersion);
+  await expect(report).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });

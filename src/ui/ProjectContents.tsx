@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DesktopBridge, ProjectSummary } from '../contracts.ts';
-import type { ProjectContentSummary } from '../core/project-content.ts';
+import type { ProjectContentDomainKey, ProjectContentSummary } from '../core/project-content.ts';
 import { Icon } from './Icons.tsx';
 import { errorMessage, formatBytes, formatTimestamp } from './format.ts';
 import { projectDomainCounts } from './project-content-format.ts';
 
 type InspectionReply = { kind: 'complete'; summary: ProjectContentSummary } | { kind: 'error'; message: string };
+
+const mergeSupport: Record<ProjectContentDomainKey, string> = {
+  scene: 'Supported transforms and restricted static object changes',
+  prefabs: 'Linked primitive custom values in Independent imports; other definition changes remain blocked',
+  ui: 'Retained with the chosen game copy; independent interface edits remain blocked',
+  'node-graphs': 'Primitive values and supported complete existing graphs in Independent imports',
+  scripts: 'Independent simple Lua source changes with unchanged script structure',
+  environment: 'Retained with the chosen game copy; independent resource edits remain blocked',
+  'game-settings': 'Retained with the chosen game copy; independent setting edits remain blocked',
+  other: 'Preserved in full; unsupported changes block independent merging',
+};
 
 export function ProjectContents({ bridge, project, disabled }: {
   bridge: DesktopBridge; project: ProjectSummary; disabled: boolean;
@@ -93,10 +104,10 @@ export function ProjectContents({ bridge, project, disabled }: {
       <table className="project-content-table" aria-label="Project content coverage">
         <thead><tr><th scope="col">Contents</th><th scope="col">Detected in this version</th><th scope="col">Merge support</th></tr></thead>
         <tbody>{summary.domains.filter(domain => domain.sectionNumbers.length > 0).map(domain => <tr key={domain.key}>
-          <th scope="row">{domain.label}</th><td>{projectDomainCounts(domain)}</td><td>{domain.key === 'scene' ? 'Supported transforms and restricted static object changes' : 'Retained in snapshots; no independent merge'}</td>
+          <th scope="row">{domain.label}</th><td>{projectDomainCounts(domain)}</td><td>{mergeSupport[domain.key]}</td>
         </tr>)}</tbody>
       </table>
-      <p className="help-text inspection-scope">Inventory coverage is partial. Detecting a resource does not mean its edits can be merged independently. The game-copy mode keeps broader changes together and combines eligible object transforms.</p>
+      <p className="help-text inspection-scope">Inventory coverage is partial. Independent imports uses each creator’s untouched control to verify supported scene, Lua, gameplay and existing-graph changes. Graph support is experimental. The game-copy mode keeps broader changes together and combines eligible object transforms. Unsupported edits and unverified dependencies can still block export.</p>
       {summary.diagnosticCount > 0 && <details className="inspection-observations"><summary>{summary.diagnosticCount.toLocaleString()} inspection {summary.diagnosticCount === 1 ? 'observation' : 'observations'}</summary>
         <p>Some known structures or relationships could not be confirmed. The original data remains in the snapshot.</p>
         <ul>{summary.diagnostics.map((diagnostic, index) => <li key={`${diagnostic.code}:${index}`}>{diagnostic.message}</li>)}</ul>

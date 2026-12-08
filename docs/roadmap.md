@@ -1,5 +1,30 @@
 # Desktop-first roadmap
 
+## Current work — December 8, 2026
+
+The active source branch is `feature/independent-lua-source-merge`, based on the owner-validated expanded-gameplay checkpoint `f84d1d40ed915ff8ef5248115657f55ed443ca12`. The last unpublished implementation and evidence commits, `edd641208a8525c1c31b65edb63ec7cfd617b4ea` and `77593a82617d00b453d335d306701c4aab7dba18`, were removed with the temporary workspace before the approved push. Those exact commits were not recovered. This iteration reconstructs their intended functionality and requires fresh validation of the replacement source; the earlier results do not certify the rebuilt files.
+
+### Active source batch
+
+- [x] Rebuild complete existing-graph inspection, supported edit extraction and explicit whole-graph choices for Independent imports, retaining exact-byte checks and strict unsupported-data blockers.
+- [x] Keep primitive edits in unrelated graphs on the existing value adapter; only graphs with structural or layout changes switch to complete-graph choices.
+- [x] Add read-only changed-resource details to blocked comparisons, including identity ambiguity and bounded-report disclosures.
+- [x] Replace browser preview reuse with a run-owned production server and a verified build identity.
+- [x] Precompute gameplay name, pin-index and owner-reference lookups without weakening duplicate or linked-group checks.
+- [x] Update project-inventory capability copy to describe the actual Lua, gameplay and graph workflows.
+- [ ] Run the complete locked core/build/browser suite and all three Conquest corpus checks against the rebuilt revision; record the resulting commit and evidence.
+- [ ] Push the replacement commits to the approved feature branch and verify its remote head.
+
+### Remaining acceptance and delivery work
+
+- Validate the new graph profile in the official editor. Constructed layout and structural regression inputs establish source behavior only; they do not establish native gameplay acceptance. Do not repeat native checks for previously accepted exact scene or primitive-gameplay outputs.
+- Run Windows desktop and signed-upgrade acceptance for the new source before advertising an installable update. Keep private signing material on the owner's machine.
+- Deliver application changes through the existing signed updater after those gates. Existing private Conquest inputs should be reused; a corpus archive is not an application update.
+- Continue adapter research for unsupported interface, graph, prefab and broader resource changes. Preserve unrecognized bytes and explicit blockers; read-only inventory coverage is not complete dependency closure or write permission.
+- Verify the remaining installed-desktop persistence/sharing checks recorded in the historical receipts where they are still applicable.
+
+The entries below preserve the historical milestones and evidence. Their “next” and “pending” statements describe those checkpoints; use this current work section and the latest validation receipt for the active branch.
+
 ## Milestone 1: local history and reviewed transform merges
 
 - Tauri desktop shell with real native file dialogs.

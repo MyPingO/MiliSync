@@ -2,6 +2,18 @@ import type { ProjectMergePlan } from './core/project-merge.ts';
 import type { MergeResolutions } from './core/types.ts';
 import { validateControlledProjectInputs } from './core/controlled-project-inputs.ts';
 import type { ControlledProjectInputs } from './core/controlled-project-inputs.ts';
+import type { ProjectChangeReport } from './core/project-change-report.ts';
+
+export interface ProjectChangeReviewEntry { label: string; report: ProjectChangeReport }
+
+export class MergeAnalysisError extends Error {
+  readonly reports: ProjectChangeReviewEntry[];
+  constructor(message: string, reports: ProjectChangeReviewEntry[] = []) {
+    super(message);
+    this.name = 'MergeAnalysisError';
+    this.reports = reports;
+  }
+}
 
 export type MergeMode = 'scene' | 'project' | 'controlled';
 
@@ -11,7 +23,7 @@ export type MergeWorkerRequest = {
   | { kind: 'export'; resolutions: MergeResolutions };
 
 type MergeWorkerReply = { kind: 'analyzed'; plan: ProjectMergePlan }
-  | { kind: 'exported'; bytes: Uint8Array } | { kind: 'failed'; message: string };
+  | { kind: 'exported'; bytes: Uint8Array } | { kind: 'failed'; message: string; reports?: ProjectChangeReviewEntry[] };
 
 interface PendingReply {
   kind: 'analyzed' | 'exported';
@@ -30,7 +42,7 @@ export class MergeSession {
       const pending = this.pendingReply;
       this.pendingReply = null;
       if (!pending) return;
-      if (event.data.kind === 'failed') pending.reject(new Error(event.data.message));
+      if (event.data.kind === 'failed') pending.reject(new MergeAnalysisError(event.data.message, event.data.reports));
       else if (event.data.kind !== pending.kind) pending.reject(new Error('The merge reply did not match the requested operation. Compare again.'));
       else pending.resolve(event.data);
     };

@@ -35,3 +35,10 @@ export { planControlledProjectMerge, resolveControlledProjectMerge } from './con
 export type { GameplayValue, GameplayValueKind } from './gameplay-values.ts';
 export type { GameplayValueReview } from './gameplay-value-plan.ts';
 export type { ControlledProjectInputs, ControlledProjectSummary } from './controlled-project-inputs.ts';
+
+export { inspectProjectChanges } from './project-change-report.ts';
+export type { ProjectChangeReport } from './project-change-report.ts';
+export { controlledGraphChangeIdentities, hasControlledGraphChanges, stripControlledGraphEdits, applyControlledGraphEdits } from './graph-structure-edits.ts';
+export type { ControlledGraphEdit } from './graph-structure-edits.ts';
+export { planGraphStructureEdits, splitGraphStructureResolutions, resolveGraphStructureEdits } from './graph-structure-plan.ts';
+export type { GraphStructureReview, GraphStructurePlan } from './graph-structure-plan.ts';

@@ -8,6 +8,8 @@ import { auditNativeDescriptorChanges } from './native-descriptor-audit.ts';
 import type { NativeDescriptorAudit } from './native-descriptor-audit.ts';
 import type { ControlledProjectSummary } from './controlled-project-inputs.ts';
 import type { GameplayValueReview } from './gameplay-value-plan.ts';
+import type { GraphStructureReview } from './graph-structure-plan.ts';
+import type { ProjectChangeReport } from './project-change-report.ts';
 import { locateStandaloneAdditionSource } from './standalone-addition-source.ts';
 import { planDesktopMerge, resolveDesktopMerge } from './unified-standalone.ts';
 import type { DesktopMergePlan } from './unified-standalone.ts';
@@ -40,6 +42,8 @@ export interface ProjectMergePlan extends DesktopMergePlan {
   nativeDescriptorAudit?: Record<EditedSource, NativeDescriptorAudit>;
   controlledProject?: ControlledProjectSummary;
   gameplayValueEdits?: GameplayValueReview[];
+  graphStructureEdits?: GraphStructureReview[];
+  projectChangeReports?: { label: string; report: ProjectChangeReport }[];
 }
 
 export const projectMergeLimits = Object.freeze({ combinedBytes: maximumGilBytes, overlayTransforms: 4096 });

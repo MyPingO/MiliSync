@@ -2,7 +2,7 @@
 
 A Windows-first desktop companion for Miliastra Wonderland saves. Keep local versions, compare independently edited copies, and export reviewed merges.
 
-**Status: 0.4.0 full-project preview candidate.** Local history, sharing, reversible archiving and reviewed scene merging are retained. This candidate adds a whole-project content inspector and an opt-in mode that preserves one creator's complete gameplay/UI/script copy while transferring compatible object transforms from the other. Both run in background workers. The new mode has full-save byte-preservation and browser tests; a new Windows build/runtime check and full-game native import, re-export and gameplay check remain pending. Existing native scene acceptance remains valid for its exact cases. Online projects, invitations and live synchronization inside the native editor are not implemented. See the [0.4.0 validation](docs/full-game-validation.md) and [game-copy scope](docs/project-preservation.md).
+**Status: 0.4.0 controlled collaboration candidate.** Local history, sharing, reversible archiving and reviewed scene merging are retained. Independent imports can combine supported scene transforms, simple existing Lua sources, primitive gameplay values, linked custom-variable groups and bounded edits to existing graphs. Complete graph conflicts require an explicit source choice. Blocked comparisons can show read-only changed-resource details. The game-copy mode still preserves broader data from one creator while transferring compatible object transforms. New graph operations remain experimental until native import/gameplay acceptance; this source also needs its own Windows and signed-update checks. Online projects, invitations and live synchronization inside the native editor are not implemented. See [controlled graph scope](docs/controlled-graph-merge.md), [current validation](docs/validation.md), and [game-copy preservation](docs/project-preservation.md).
 
 ## Current workflow
 
@@ -19,7 +19,7 @@ MiliSync does not modify the running game or overwrite your selected working fil
 
 ## What can merge today?
 
-**Scene changes** remains the default. **Game copy + object transforms** is an explicitly selected preview that keeps broader data together. The project overview's **Project contents** panel inventories scenery, UI, graphs, Lua and settings without editing or executing them; see [content inspection](docs/project-content.md).
+**Scene changes** remains the default. **Independent imports** uses each creator’s untouched native import as a control for supported changes. **Game copy + object transforms** is an explicitly selected preview that keeps broader data together. The project overview's **Project contents** panel inventories scenery, UI, graphs, Lua and settings without editing or executing them; see [content inspection](docs/project-content.md).
 
 | Change | Current source behavior |
 | --- | --- |
@@ -38,7 +38,11 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Unsupported object profiles, changed references or unexplained registry changes | Block export; retain all source copies |
 | Decoration definitions, inherited metadata, unsupported owners or structural decoration edits | Preserve unchanged bytes; block edits |
 | One copy changes gameplay/UI/Lua while the other contains compatible existing-object transforms | Preview mode keeps the complete broader copy and transfers checked vectors |
-| Both copies contain different broader gameplay/UI/Lua changes | Block export; no independent resource merging or silent selection |
+| Different simple existing Lua sources change | Combine eligible sources with their identities and declarations unchanged |
+| Supported primitive gameplay values or complete linked custom-variable groups change | Combine independent values in Independent imports; require explicit choices for conflicting values |
+| Supported edits affect different existing graphs | Combine complete graph records in Independent imports |
+| Both copies change the same existing graph differently | Require one complete shared/local/incoming graph choice |
+| Both copies contain incompatible broader gameplay/UI/resource changes | Block export and show bounded read-only changed-resource details |
 | Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs in ordinary scene mode | Preserve in snapshots; block an unsupported merge |
 
 The structural integration is a candidate on this branch; see [unified desktop merging](docs/unified-desktop-merge.md) for the exact supported scope, bounds and remaining release gates. The metadata choice is experimental. These fields' meanings are not established; selecting a source preserves its complete values but does not semantically combine them. All three original snapshots remain available. The completed native trial preserved the merged objects, but the editor rewrote other sections that the merge core still blocks. Retain the returned export as a new, explicitly shared baseline for another controlled round; later exports remain subject to the same blockers. A successful parser round trip alone does not prove native acceptance.
@@ -48,7 +52,7 @@ The structural integration is a candidate on this branch; see [unified desktop m
 Development requires Node.js 24+, npm, Rust stable, and the [Tauri 2 platform prerequisites](https://v2.tauri.app/start/prerequisites/). On Windows, install Microsoft's C++ Build Tools and WebView2 as described there.
 
 ```powershell
-git clone --branch feature/full-game-collaboration https://github.com/MyPingO/MiliSync.git
+git clone --branch feature/independent-lua-source-merge https://github.com/MyPingO/MiliSync.git
 cd MiliSync
 npm ci
 npm run desktop
@@ -83,11 +87,12 @@ Open `http://127.0.0.1:1420`. The preview can import real GIL files, compare the
 npm test
 npm run build
 npm run test:storage
+npm run test:browser
 ```
 
 Tests exercise binary preservation, semantic conflicts, unknown-data gates, immutable snapshots, hash checks, and protected exports. See [docs/validation.md](docs/validation.md) for executed checks and remaining native-editor/Windows gates. See [docs/architecture.md](docs/architecture.md) for the implementation boundaries and [docs/roadmap.md](docs/roadmap.md) for the next milestones.
 
-General development takes place on `develop`; this unmerged candidate is isolated on `feature/full-game-collaboration`. GitHub Actions are not required or configured.
+General development takes place on `develop`; this unmerged candidate is isolated on `feature/independent-lua-source-merge`. GitHub Actions are not required or configured.
 
 The owner's complete private regression corpus is retained separately, with original filenames, version notes, checksums and a recovery script. See [private reference retrieval](docs/private-reference-corpus.md) and the [production corpus audit](docs/private-corpus-audit.md).
 

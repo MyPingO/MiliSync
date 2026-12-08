@@ -76,7 +76,7 @@ test('unknown graph edits remain visible after primitive extraction and block th
   const inputs = gameplayFixtureInputs();
   assert.throws(() => planControlledProjectMerge({ ...inputs,
     localEdited: gameplayFixture({ projectIdentity: 101n, recovery: 55, graphExtra: true }),
-  }), /My copy:.*Unsupported edit/);
+  }), /My copy:.*Unsupported graph metadata/);
 });
 
 test('typed adapter preserves exact native value fields including default and signed values', () => {

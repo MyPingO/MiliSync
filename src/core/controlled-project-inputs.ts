@@ -1,8 +1,10 @@
 import { projectNativeControlEdits } from './native-control-projection.ts';
 import type { NativeControlProjection } from './native-control-projection.ts';
 import type { LuaSourceEdit } from './lua-source-merge.ts';
-import { stripGameplayValueEdits } from './gameplay-values.ts';
+import { applyGameplayValueEdits, stripGameplayValueEdits } from './gameplay-values.ts';
 import type { GameplayValueEdit } from './gameplay-values.ts';
+import { controlledGraphChangeIdentities, stripControlledGraphEdits } from './graph-structure-edits.ts';
+import type { ControlledGraphEdit } from './graph-structure-edits.ts';
 
 export interface ControlledProjectInputs {
   baseline: Uint8Array;
@@ -20,6 +22,7 @@ export interface ControlProjectionSummary {
   transformChanges: number;
   scriptChanges: number;
   gameplayChanges?: number;
+  graphChanges?: number;
 }
 
 export interface ControlledProjectSummary {
@@ -36,6 +39,8 @@ export interface PreparedControlledProject {
   incomingScriptEdits: LuaSourceEdit[];
   localGameplayEdits: GameplayValueEdit[];
   incomingGameplayEdits: GameplayValueEdit[];
+  localGraphEdits: ControlledGraphEdit[];
+  incomingGraphEdits: ControlledGraphEdit[];
   summary: ControlledProjectSummary;
 }
 
@@ -55,7 +60,7 @@ export function validateControlledProjectInputs(inputs: ControlledProjectInputs)
   }
 }
 
-function summarize(projection: NativeControlProjection, gameplayChanges: number): ControlProjectionSummary {
+function summarize(projection: NativeControlProjection, gameplayChanges: number, graphChanges: number): ControlProjectionSummary {
   return {
     controlChangedRoots: [...projection.controlChangedRoots],
     descriptorChanges: projection.descriptorChanges,
@@ -63,16 +68,45 @@ function summarize(projection: NativeControlProjection, gameplayChanges: number)
     transformChanges: projection.transformChanges,
     scriptChanges: projection.scriptChanges.length,
     gameplayChanges,
+    graphChanges,
   };
 }
 
-function projectContributor(baseline: Uint8Array, control: Uint8Array, edited: Uint8Array, label: string): { projection: NativeControlProjection; edits: GameplayValueEdit[] } {
+function prepareValues(baseline: Uint8Array, control: Uint8Array, edited: Uint8Array, label: string) {
   try {
     if (baseline.byteLength + control.byteLength + edited.byteLength > controlledProjectInputLimits.individualBytes) {
       throw new RangeError('Native projection exceeds the 64 MiB combined limit for one contributor.');
     }
     const gameplay = stripGameplayValueEdits(baseline, control, edited);
-    return { projection: projectNativeControlEdits(baseline, control, gameplay.stripped, true), edits: gameplay.edits };
+    return { ...gameplay, changedGraphs: controlledGraphChangeIdentities(control, gameplay.stripped) };
+  } catch (error) {
+    throw new Error(label + ': ' + (error instanceof Error ? error.message : 'Native control verification failed.'));
+  }
+}
+
+function graphIdentity(edit: GameplayValueEdit): string | null {
+  if (edit.original.kind === 'custom-variable') return null;
+  const identity: unknown = JSON.parse(edit.original.identity);
+  if (!Array.isArray(identity) || identity[0] !== edit.original.kind || typeof identity[1] !== 'string') {
+    throw new Error('A gameplay value has an unrecognized graph identity.');
+  }
+  return identity[1];
+}
+
+function projectContributor(baseline: Uint8Array, control: Uint8Array, edited: Uint8Array,
+  preparedValues: ReturnType<typeof prepareValues>, wholeGraphIdentities: ReadonlySet<string>, label: string) {
+  try {
+    const gameplayEdits = preparedValues.edits.filter(edit => {
+      const identity = graphIdentity(edit);
+      return identity === null || !wholeGraphIdentities.has(identity);
+    });
+    const withoutStandaloneValues = wholeGraphIdentities.size === 0 ? preparedValues.stripped
+      : applyGameplayValueEdits(edited, gameplayEdits.map(edit => ({ original: edit.edited, edited: edit.original })));
+    const graph = stripControlledGraphEdits(baseline, control, withoutStandaloneValues);
+    if (graph.edits.some(edit => !wholeGraphIdentities.has(edit.identity))) {
+      throw new Error('The complete graph changes did not match the inspected graph identities.');
+    }
+    return { projection: projectNativeControlEdits(baseline, control, graph.stripped, true), gameplayEdits, graphEdits: graph.edits };
   } catch (error) {
     throw new Error(label + ': ' + (error instanceof Error ? error.message : 'Native control verification failed.'));
   }
@@ -82,12 +116,20 @@ function projectContributor(baseline: Uint8Array, control: Uint8Array, edited: U
 export function prepareControlledProjectInputs(inputs: ControlledProjectInputs): PreparedControlledProject {
   validateControlledProjectInputs(inputs);
   const baseline = Uint8Array.from(inputs.baseline);
-  const local = projectContributor(baseline, inputs.localControl, inputs.localEdited, 'My copy');
-  const incoming = projectContributor(baseline, inputs.incomingControl, inputs.incomingEdited, 'Teammate copy');
+  const localValues = prepareValues(baseline, inputs.localControl, inputs.localEdited, 'My copy');
+  const incomingValues = prepareValues(baseline, inputs.incomingControl, inputs.incomingEdited, 'Teammate copy');
+  const wholeGraphIdentities = new Set([...localValues.changedGraphs, ...incomingValues.changedGraphs]);
+  const local = projectContributor(baseline, inputs.localControl, inputs.localEdited, localValues, wholeGraphIdentities, 'My copy');
+  const incoming = projectContributor(baseline, inputs.incomingControl, inputs.incomingEdited, incomingValues, wholeGraphIdentities, 'Teammate copy');
   return {
     baseline, local: local.projection.bytes, incoming: incoming.projection.bytes,
     localScriptEdits: local.projection.scriptChanges, incomingScriptEdits: incoming.projection.scriptChanges,
-    localGameplayEdits: local.edits, incomingGameplayEdits: incoming.edits,
-    summary: { local: summarize(local.projection, local.edits.length), incoming: summarize(incoming.projection, incoming.edits.length), referenceClosureVerified: false },
+    localGameplayEdits: local.gameplayEdits, incomingGameplayEdits: incoming.gameplayEdits,
+    localGraphEdits: local.graphEdits, incomingGraphEdits: incoming.graphEdits,
+    summary: {
+      local: summarize(local.projection, local.gameplayEdits.length, local.graphEdits.length),
+      incoming: summarize(incoming.projection, incoming.gameplayEdits.length, incoming.graphEdits.length),
+      referenceClosureVerified: false,
+    },
   };
 }
