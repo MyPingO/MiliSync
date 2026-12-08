@@ -7,7 +7,7 @@
   "nodeVersion": "v24.15.0",
   "windowsTarget": "x86_64-pc-windows-msvc",
   "browser": "Installed Microsoft Edge (ProgramFiles(x86))",
-  "status": "nine-gates-passed-two-release-gates-pending-retest",
+  "status": "ten-gates-passed-verifier-link-retest-pending",
   "gates": [
     {
       "name": "core-regression",
@@ -103,11 +103,32 @@
     "passed": 7,
     "failed": 1,
     "skipped": 2,
-    "failure": "Public signature fixture failed because the offline locked verifier did not authenticate. The separate verifier gate reports an absent cached minisign-verify package; the release test's generic error is consistent with that dependency failure but still requires retesting."
+    "failure": "Public signature fixture failed because the offline locked verifier did not authenticate. The separate verifier gate reports an absent cached minisign-verify package; the release test's generic error is consistent with that dependency failure but still requires retesting.",
+    "retest": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 2,
+      "skipReason": "Windows symbolic-link restrictions and POSIX-only executable-path test",
+      "publicSignatureFixturePassed": true,
+      "hashConsistentTamperingRejected": true,
+      "source": "Owner-supplied release-readiness retry log"
+    }
   },
   "rustReleaseVerifier": {
     "failure": "Offline Cargo resolution could not find minisign-verify in the local crates.io cache/index. The later Windows desktop check downloaded minisign-verify 0.3.0. No verifier assertion failure established.",
-    "remediation": "Populate the exact locked verifier dependency cache and rerun offline cargo test and the release-readiness suite with the trusted current source configured. Do not disable offline authentication."
+    "remediation": "Populate the exact locked verifier dependency cache and rerun offline cargo test and the release-readiness suite with the trusted current source configured. Do not disable offline authentication.",
+    "retest": {
+      "status": "failed-during-test-link",
+      "cacheResolutionSucceeded": true,
+      "compiledDependencies": [
+        "base64 0.22.1",
+        "minisign-verify 0.3.0"
+      ],
+      "error": "MSVC link.exe exit 1104; could not open generated lib-test executable output path",
+      "outputPathCharacters": 265,
+      "diagnosis": "The output path exceeds the traditional Windows MAX_PATH limit; a short independent Cargo target directory is the proposed remediation, not a confirmed cause.",
+      "testAssertionsExecuted": false
+    }
   },
   "controlledConquest": {
     "nativeCandidateExact": true,
@@ -139,6 +160,6 @@
   "limitations": [
     "Windows cargo check establishes compilation checking, not installer creation or installed runtime behavior.",
     "The graph stress test uses constructed layout changes. Node structural admission remains narrow and synthetic; native graph acceptance is pending.",
-    "The two release-related gates require a targeted retest; previous passed gates are retained at the exact tested source commit."
+    "Release-readiness suite passed after cache preparation. The standalone verifier suite still needs successful test linking and execution; no source changes or signature-check weakening are required by the proposed short-target retry."
   ]
 }
