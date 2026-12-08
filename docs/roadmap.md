@@ -2,7 +2,7 @@
 
 ## Current work — December 8, 2026
 
-The active source branch is `feature/independent-lua-source-merge`, based on the owner-validated expanded-gameplay checkpoint `f84d1d40ed915ff8ef5248115657f55ed443ca12`. The last unpublished implementation and evidence commits, `edd641208a8525c1c31b65edb63ec7cfd617b4ea` and `77593a82617d00b453d335d306701c4aab7dba18`, were removed with the temporary workspace before the approved push. Those exact commits were not recovered. This iteration reconstructs their intended functionality and requires fresh validation of the replacement source; the earlier results do not certify the rebuilt files.
+The active source branch is `feature/independent-lua-source-merge`, based on the owner-validated expanded-gameplay checkpoint `f84d1d40ed915ff8ef5248115657f55ed443ca12`. The last unpublished implementation and evidence commits, `edd641208a8525c1c31b65edb63ec7cfd617b4ea` and `77593a82617d00b453d335d306701c4aab7dba18`, were removed with the temporary workspace before the approved push. Those exact commits were not recovered. Their intended functionality has been rebuilt and freshly validated. The replacement [source](https://github.com/MyPingO/MiliSync/commit/80c5bba70ab8d82f09533520ae7422e478d10038) and [evidence](https://github.com/MyPingO/MiliSync/commit/09861460c10f93ffa078a5db9ea7767f00fe7d38) are published; the fetched remote files match the tested source tree.
 
 ### Active source batch
 
@@ -13,7 +13,8 @@ The active source branch is `feature/independent-lua-source-merge`, based on the
 - [x] Precompute gameplay name, pin-index and owner-reference lookups without weakening duplicate or linked-group checks.
 - [x] Update project-inventory capability copy to describe the actual Lua, gameplay and graph workflows.
 - [x] Run the complete locked core/build/browser suite and all three Conquest corpus checks against the rebuilt revision; see the [fresh receipt](../validation/project-preservation/controlled-graph-source-validation-2026-12-08.json).
-- [ ] Push the replacement commits to the approved feature branch and verify its remote head.
+- [x] Push the replacement commits to the approved feature branch and verify its remote head.
+- [x] Add a single [Windows validation command](windows-build.md#validate-the-current-source-in-one-run) that reuses the existing corpus and installed browser, records eleven independent gates, and retains useful logs after failures. Actual Windows execution of this revision remains open.
 
 ### Remaining acceptance and delivery work
 

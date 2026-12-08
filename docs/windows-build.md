@@ -2,6 +2,44 @@
 
 MiliSync targets 64-bit Windows through Tauri 2 and the Rust `x86_64-pc-windows-msvc` target. The application configuration produces an NSIS installer for the current Windows user. These build commands run locally and do not require GitHub Actions.
 
+## Validate the current source in one run
+
+Reuse the existing expanded Conquest corpus and a clean checkout of the current feature branch. The corpus directory must contain the same eight fingerprinted files used by `validate:gameplay`; no new corpus download is required. Node.js 24 or newer, the locked npm dependencies, Rust with the `x86_64-pc-windows-msvc` target, and the Windows C++ build prerequisites must already be installed. The offline release-verifier gate also requires its locked crates in the Cargo cache. Dependency preparation remains separate from validation.
+
+Run this command in PowerShell from the repository, substituting the folder that already holds those eight files:
+
+```powershell
+npm run validate:windows -- "C:\path\to\existing\Conquest-corpus"
+```
+
+The validator selects an existing Microsoft Edge installation from Program Files, Program Files (x86), or the current user's local application directory. An explicit `MILISYNC_CHROMIUM_PATH` takes priority and must identify an existing browser `.exe`; an invalid explicit path is reported rather than silently replaced. Browser acceptance uses its own temporary loopback server, so an existing MiliSync preview on port 1420 can stay open.
+
+The single run collects these eleven gates:
+
+| Gate | Check |
+| --- | --- |
+| Core regression | Complete Node test suite |
+| Production build | TypeScript and the frontend production build |
+| Controlled Conquest corpus | Exact previously accepted controlled merge in both contributor orders |
+| Gameplay Conquest corpus | Corrected primitive-gameplay candidate and expanded value stress case |
+| Graph Conquest corpus | Constructed layout changes, combined gameplay/scene/Lua edits and whole-graph choices |
+| Browser acceptance | Production import, review, conflict and export workflows |
+| Rust storage | Locked storage crate tests |
+| Rust release verifier | Locked, offline verifier tests |
+| Update tooling | Manifest and source tests |
+| Release readiness tooling | Release-checker regression tests, including public signature fixtures |
+| Windows desktop check | Locked `cargo check` for `x86_64-pc-windows-msvc` |
+
+Each gate has a separate log, and independent gates continue after a failure. Browser acceptance requires a successful production build from the same run; it records a failure instead of testing an older build. Missing commands and browser configuration errors are recorded in their logs. The console prints the full evidence directory and summary path; reports are saved under:
+
+```text
+local-evidence/windows-desktop-<commit>-<timestamp>/summary.json
+```
+
+The summary records the exact source commit, selected browser, every gate result, and before/after corpus and source integrity. A successful desktop check sets `nativeDesktopChecked`; installer creation and release publication remain false. The run does not build an installer, publish a release, install an application or download a browser. Child processes receive a validation-only environment with signing configuration removed; the caller's environment is unchanged. The release-verifier fixture uses this same checkout.
+
+The runner's orchestration is regression-tested on the source-validation host. An actual eleven-gate Windows result is still required for this revision. A successful run establishes automated source checks and desktop compilation; installed application behavior, native editor acceptance of new graph operations, and a signed in-place upgrade remain separate checks.
+
 ## Build on Windows
 
 Install the [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows): Microsoft C++ Build Tools with the desktop C++ workload, the Windows SDK, and WebView2. Install Node.js 24 or newer and Rust stable with the MSVC toolchain. Open a PowerShell terminal in the repository and run:

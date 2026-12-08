@@ -23,7 +23,8 @@
     "test:release": "node --test scripts/release-readiness.test.mjs",
     "test:updates": "node --test scripts/update-manifest.test.mjs scripts/release-source.test.mjs",
     "validate:controlled": "node scripts/validate-controlled-desktop.mjs",
-    "validate:gameplay": "node scripts/validate-controlled-desktop.mjs --gameplay"
+    "validate:gameplay": "node scripts/validate-controlled-desktop.mjs --gameplay",
+    "validate:windows": "node scripts/validate-controlled-desktop.mjs --windows"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",

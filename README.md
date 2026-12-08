@@ -92,6 +92,8 @@ npm run test:browser
 
 Tests exercise binary preservation, semantic conflicts, unknown-data gates, immutable snapshots, hash checks, and protected exports. See [docs/validation.md](docs/validation.md) for executed checks and remaining native-editor/Windows gates. See [docs/architecture.md](docs/architecture.md) for the implementation boundaries and [docs/roadmap.md](docs/roadmap.md) for the next milestones.
 
+On a configured Windows checkout, `npm run validate:windows -- "<existing-corpus-directory>"` collects all eleven source, corpus, browser, Rust, update-tooling and desktop-compilation gates in one report. It reuses the existing eight Conquest files, selects installed Edge, and retains later gate results after a failure. See the [Windows validation guide](docs/windows-build.md#validate-the-current-source-in-one-run) for prerequisites and the summary location. It does not produce or install an application update. Cross-platform `validate:gameplay` remains the six-gate source command.
+
 General development takes place on `develop`; this unmerged candidate is isolated on `feature/independent-lua-source-merge`. GitHub Actions are not required or configured.
 
 The owner's complete private regression corpus is retained separately, with original filenames, version notes, checksums and a recovery script. See [private reference retrieval](docs/private-reference-corpus.md) and the [production corpus audit](docs/private-corpus-audit.md).
