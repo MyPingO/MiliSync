@@ -1,5 +1,24 @@
 # Validation checkpoint
 
+## Consolidated Windows validation runner — December 8, 2026
+
+The exact GitHub source commit [`1cd556ca4f02d221939b1cc88b6fc59026cacd5d`](https://github.com/MyPingO/MiliSync/commit/1cd556ca4f02d221939b1cc88b6fc59026cacd5d) passed all six cross-platform source gates on a clean Linux checkout using the locked dependencies and the same eight pinned Conquest files. The [fresh receipt](../validation/project-preservation/windows-validation-runner-2026-12-08.json) records all results, source and log fingerprints, and the unchanged native/application trees. **The eleven-gate Windows command has not yet run on Windows.**
+
+| Check | Result |
+| --- | --- |
+| Core regression | 439 passed, zero failed, 12 optional private-fixture skips; 451 total |
+| Windows-runner regressions | Seven passed, included in the core total |
+| TypeScript and production build | Passed |
+| Three Conquest corpus gates | Passed; exact original/corrected candidates, 763 constructed gameplay edits across 813 writes, and 149 constructed graph layout edits with both orders and all graph choices verified |
+| Browser acceptance | 32 passed, zero failed, 2 optional private-fixture skips; 34 total, 32.7 seconds in Linux Chromium 158.0.8127.0 |
+| Update tooling | Seven passed |
+| Release readiness tooling | Nine passed; one Rust-backed public signature fixture skipped because Cargo is unavailable |
+| Corpus and source integrity | Unchanged |
+
+`npm run validate:windows -- "<existing-corpus-directory>"` now combines eleven gates with installed Edge selection, separate logs and one summary. Missing commands and browser configuration errors remain visible, while independent gates continue after a failure. Browser acceptance requires a successful production build from the same run and cannot certify stale output. The [Windows guide](windows-build.md#validate-the-current-source-in-one-run) lists the prerequisites and report location. No browser or corpus archive is downloaded by this command.
+
+This follow-up changes validation tooling and documentation only. The rebuilt graph merge, read-only changed-resource report, browser harness and gameplay inventory improvements remain covered by the full source run. New native graph import/gameplay, current-source Windows compilation/runtime and signed-upgrade acceptance remain open. No installer, release, installation or application update occurred. The prior receipt below remains intact.
+
 ## Rebuilt controlled graph iteration — December 8, 2026
 
 All six consolidated source gates passed together on clean local commit `d4f52a58472b4bf448357cbf9c9534d70c3ad7f2` using the locked dependencies and the same eight pinned Conquest files. The [published source commit](https://github.com/MyPingO/MiliSync/commit/80c5bba70ab8d82f09533520ae7422e478d10038) has the identical complete Git tree `749aa71f1c0f943ccfa2e68a2ab3935ecde25b47`; only commit metadata differs because publication used the connected GitHub account. Source and corpus integrity checks passed. The [aggregate receipt](../validation/project-preservation/controlled-graph-source-validation-2026-12-08.json) records source/log fingerprints, exact corpus results, runtime and qualifications. The [implementation guide](controlled-graph-merge.md) defines the supported profile.
