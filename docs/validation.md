@@ -1,5 +1,26 @@
 # Validation checkpoint
 
+## Rebuilt controlled graph iteration — December 8, 2026
+
+All six consolidated source gates passed together on clean local commit `d4f52a58472b4bf448357cbf9c9534d70c3ad7f2` using the locked dependencies and the same eight pinned Conquest files. The [published source commit](https://github.com/MyPingO/MiliSync/commit/80c5bba70ab8d82f09533520ae7422e478d10038) has the identical complete Git tree `749aa71f1c0f943ccfa2e68a2ab3935ecde25b47`; only commit metadata differs because publication used the connected GitHub account. Source and corpus integrity checks passed. The [aggregate receipt](../validation/project-preservation/controlled-graph-source-validation-2026-12-08.json) records source/log fingerprints, exact corpus results, runtime and qualifications. The [implementation guide](controlled-graph-merge.md) defines the supported profile.
+
+| Gate | Result |
+| --- | --- |
+| Core regression | 432 passed, zero failed, 12 optional private-fixture skips; 444 total |
+| TypeScript and production build | Passed |
+| Original controlled Conquest replay | Exact prior native-accepted candidate in both contributor orders; incorrect pairing rejected |
+| Expanded gameplay replay | Exact corrected five-edit candidate; constructed stress case passes 763 logical edits across 813 writes |
+| Graph Conquest replay | 149 constructed layout edits (75 local, 74 incoming), all three prior gameplay edits, scene movement and Lua edit; both orders and all three whole-graph choices match independent expected bytes |
+| Browser acceptance | 32 passed, zero failed, 2 optional private-fixture skips; 34 total, 30.2 seconds in Linux Chromium 158.0.8127.0 |
+
+The previously unpushed commits `edd6412` and `77593a8` were removed by workspace maintenance and were not recovered. This replacement was rebuilt from `f84d1d4` and tested afresh. Its constructed graph stress output is independently pinned to `d7bd212f91dab5d97684a44400893c99ed1985e26f6d58de02d09a2f9a78a654`; the lost iteration's results and stress fingerprint are not reused as current evidence.
+
+Existing graphs now have complete-graph review and explicit conflicts, scoped to affected graph identities so unrelated primitive values retain their prior adapter. Blocked comparisons show bounded read-only changed-resource details. Browser acceptance uses an owned immutable production snapshot and ephemeral loopback server, removing Vite preview-lock dependence. Wide/compact review layouts were inspected, and the overview capability descriptions now match the implemented modes.
+
+None of the 167 native Conquest graphs qualified for node duplication. Node addition/deletion/connection coverage remains synthetic; new native graph import/gameplay acceptance is pending. The existing exact native scene and corrected gameplay outputs were reproduced and do not require repeated completed owner trials. All eight inputs remained unchanged.
+
+The Rust crates, native desktop source and package lockfile remain unchanged from the base commit. Fresh storage tests could not run because Cargo is unavailable (exit 127). No Windows installer, signed release, installation or application update occurred. Windows/native/signed-upgrade gates remain separate. The sections below retain their historical scope.
+
 ## Full-project preview — December 4, 2026
 
 The 0.4.0 candidate adds read-only whole-project inspection and a game-copy preservation mode with checked existing-object transforms. The final local suite passed 336 Node tests (nine optional-fixture skips), all 26 browser tests, TypeScript and the production frontend build. The unchanged storage and release-tooling baselines passed 36 and seven tests respectively. All nine archived native output hashes still match. Complete-save inspection and constructed preservation/conflict/refusal checks passed; no new native import or gameplay acceptance is implied. The [current candidate validation](full-game-validation.md) records exact sources, full-save evidence, browser/toolchain qualifications and the new Windows/native gates. The sections below retain their historical checkpoint scope.

@@ -1,0 +1,442 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "status": "passed-application-source-validation",
+  "baseCommit": "f84d1d40ed915ff8ef5248115657f55ed443ca12",
+  "validatedCommit": "d4f52a58472b4bf448357cbf9c9534d70c3ad7f2",
+  "branch": "feature/independent-lua-source-merge",
+  "recovery": {
+    "exactLostCommitsRecovered": false,
+    "lostUnpublishedCodeCommit": "edd641208a8525c1c31b65edb63ec7cfd617b4ea",
+    "lostUnpublishedReceiptCommit": "77593a82617d00b453d335d306701c4aab7dba18",
+    "reason": "Workspace maintenance removed the unpushed checkout. No saved copy of those commit objects was available.",
+    "method": "Rebuilt from the published base, verified with a new clean six-gate run. Historical test results are not claimed for this replacement."
+  },
+  "command": "MILISYNC_CHROMIUM_PATH=<installed-chromium> npm run validate:gameplay -- <existing-eight-file-corpus>",
+  "dependencyInstallation": "npm ci --no-audit --no-fund with unchanged package-lock.json",
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "browser": "Chromium 158.0.8127.0",
+    "browserProvisioning": "Installed outside the repository; no application dependency changes"
+  },
+  "consolidatedValidation": {
+    "schemaVersion": 1,
+    "commit": "d4f52a58472b4bf448357cbf9c9534d70c3ad7f2",
+    "nodeVersion": "v24.22.3",
+    "platform": "linux",
+    "gameplay": true,
+    "startedAt": "2026-12-08T18:09:24.467Z",
+    "status": "passed",
+    "corpus": {
+      "Conquest_Baseline.gil": {
+        "bytes": 21833440,
+        "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+      },
+      "Control_A.gil": {
+        "bytes": 21833395,
+        "sha256": "8bf48f497d4a2575aad2854256105053edcf8bc76eff8883e4ded3476a466a73"
+      },
+      "Edited_A.gil": {
+        "bytes": 21833395,
+        "sha256": "6ab90bc1b097727ffc21d3e9bafd584d1d2d39ce405f8377714b6c47725e370f"
+      },
+      "Control_B.gil": {
+        "bytes": 21833395,
+        "sha256": "a75958911ee1f8e550f0dad2f15a744affcdf05451ee647264ee824eb5f9024d"
+      },
+      "Edited_B.gil": {
+        "bytes": 21833421,
+        "sha256": "675bb94e5522eafd873a02f18269e51416d1b2b07721ce5bb6314c1629f4f278"
+      },
+      "Conquest_Control_Assisted_Merged.gil": {
+        "bytes": 21833466,
+        "sha256": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d"
+      },
+      "Conquest_Gameplay_Scalar_Corrected.gil": {
+        "bytes": 21833466,
+        "sha256": "51a22032ef5a8a03e6f057caaab070aa98e71115defb6b54f2354cef58768bfe"
+      },
+      "Conquest_Gameplay_Scalar_Corrected Re-Export.gil": {
+        "bytes": 21833466,
+        "sha256": "47ea9297434bcf25640bf345cd22e9830bd6f95d4dba8a86eb6327d091931536"
+      }
+    },
+    "gates": [
+      {
+        "name": "core-regression",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 5733,
+        "log": "core-regression.log"
+      },
+      {
+        "name": "production-build",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 5000,
+        "log": "production-build.log"
+      },
+      {
+        "name": "controlled-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 19442,
+        "log": "controlled-conquest-corpus.log"
+      },
+      {
+        "name": "gameplay-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 45677,
+        "log": "gameplay-conquest-corpus.log"
+      },
+      {
+        "name": "graph-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 75943,
+        "log": "graph-conquest-corpus.log"
+      },
+      {
+        "name": "browser-acceptance",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 31065,
+        "log": "browser-acceptance.log"
+      }
+    ],
+    "sourceUnchanged": true,
+    "corpusUnchanged": true,
+    "nativeInstallerBuilt": false,
+    "releasePublished": false,
+    "error": null,
+    "finishedAt": "2026-12-08T18:12:27.897Z"
+  },
+  "coreRegression": {
+    "tests": 444,
+    "pass": 432,
+    "fail": 0,
+    "skipped": 12,
+    "cancelled": 0,
+    "skipReason": "Optional private native fixture regressions were not configured"
+  },
+  "browserAcceptance": {
+    "tests": 34,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 2,
+    "durationSeconds": 30.2,
+    "skipReason": "Optional private native structural fixture cases were not configured",
+    "buildFingerprint": "6e65d76fdb64615c85a54f1b27c82b0d7c22a8443459628206de14d00bbef10a",
+    "buildFiles": 5,
+    "buildBytes": 539638,
+    "server": "Owned immutable production snapshot on an ephemeral loopback port, verified by token and build fingerprint",
+    "layout": "Wide and compact graph review plus compact blocked-resource report inspected; horizontal-overflow assertions passed"
+  },
+  "controlledConquest": {
+    "result": "passed",
+    "inputFingerprintsVerified": 6,
+    "inputsUnchanged": true,
+    "exactNativeCandidate": true,
+    "reverseOrderExact": true,
+    "fingerprint": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d",
+    "controls": {
+      "local": {
+        "controlChangedRoots": [
+          1,
+          2,
+          4,
+          5,
+          10,
+          40,
+          46
+        ],
+        "descriptorChanges": 409,
+        "registryRecords": 0,
+        "transformChanges": 1,
+        "scriptChanges": 0,
+        "gameplayChanges": 0,
+        "graphChanges": 0
+      },
+      "incoming": {
+        "controlChangedRoots": [
+          1,
+          2,
+          4,
+          5,
+          10,
+          40,
+          46
+        ],
+        "descriptorChanges": 409,
+        "registryRecords": 0,
+        "transformChanges": 0,
+        "scriptChanges": 1,
+        "gameplayChanges": 0,
+        "graphChanges": 0
+      },
+      "referenceClosureVerified": false
+    },
+    "transformChanges": 1,
+    "scriptChanges": 1,
+    "incorrectPairingRejected": true
+  },
+  "gameplayConquest": {
+    "result": "passed",
+    "inputFingerprintsVerified": 8,
+    "inputsUnchanged": true,
+    "nativeCandidateExact": true,
+    "bothOrdersExact": true,
+    "logicalGameplayEdits": 763,
+    "physicalValueWrites": 813,
+    "retainedSceneEdits": 1,
+    "retainedLuaEdits": 1,
+    "stressOutputFingerprint": "f528615fe68e1cdaacafea95cd18f51bb4e78e4a66cda934c80f07f477bcb99b",
+    "stressInputsAreConstructed": true,
+    "nativeGameplayNotExercisedByStressCase": true
+  },
+  "graphConquest": {
+    "profileProbes": {
+      "phase": "profile-probes",
+      "graphCount": 167,
+      "acceptedGraphs": 149,
+      "addedNodes": 0,
+      "layoutChanges": 149,
+      "rejectedDuplications": 167,
+      "rejectedLayouts": 17,
+      "missingCoordinates": 1
+    },
+    "result": {
+      "result": "passed",
+      "inputFingerprintsVerified": 8,
+      "inputsUnchanged": true,
+      "graphEdits": 149,
+      "localGraphMutations": 75,
+      "incomingGraphMutations": 74,
+      "standaloneGameplayValueReviews": 2,
+      "duplicatedNodes": 0,
+      "movedNodes": 149,
+      "retainedNativeGameplayEdits": 3,
+      "retainedLinkedValueWrites": 3,
+      "retainedSceneEdits": 1,
+      "retainedLuaEdits": 1,
+      "forwardAndReverseExact": true,
+      "explicitWholeGraphChoicesVerified": 3,
+      "expectedBytesConstructedByDirectWireReplacement": true,
+      "stressOutputFingerprint": "d7bd212f91dab5d97684a44400893c99ed1985e26f6d58de02d09a2f9a78a654",
+      "allGraphInputsConstructedInMemory": true,
+      "generatedGilFilesWritten": 0,
+      "nativeGraphImportOrGameplayValidated": false
+    }
+  },
+  "logFingerprints": {
+    "core-regression": {
+      "bytes": 44805,
+      "sha256": "52323780ae87d79dec231e1c09bb547045e803f0290aa8a3c04128664f923800"
+    },
+    "production-build": {
+      "bytes": 930,
+      "sha256": "e95d48081455e994263392303aebe613fc5081cc77922a9f5e0eb3bcbad3bbcf"
+    },
+    "controlled-conquest-corpus": {
+      "bytes": 993,
+      "sha256": "3155a5cc4a12cd5acf59ee2763af482acdb560573f33a57db23ab699e26b3c20"
+    },
+    "gameplay-conquest-corpus": {
+      "bytes": 551,
+      "sha256": "2a9fcbcb3aabf74ed511e7d024e719247d713f1ada1ec925926b8892d0775086"
+    },
+    "graph-conquest-corpus": {
+      "bytes": 1020,
+      "sha256": "d97d0264554c813d36002049ea93c26176f43fb39de53320ad9c79460fc9567b"
+    },
+    "browser-acceptance": {
+      "bytes": 411,
+      "sha256": "29c9cc4b130f713862d2b98e44a5846f14440383f6cfc8b058d694a6f0f1fbc4"
+    }
+  },
+  "sourceFingerprints": {
+    "README.md": {
+      "bytes": 14009,
+      "sha256": "abf7fb4e8b7619af400fb9073b857295da3380a8869ad00d09c136e42f850ec3"
+    },
+    "docs/controlled-graph-merge.md": {
+      "bytes": 9146,
+      "sha256": "0f4be814e953eac4e1387b4dbc02856309995c9cfd78fb29670c543c1860826b"
+    },
+    "docs/expanded-gameplay-merge.md": {
+      "bytes": 6963,
+      "sha256": "439160aaabbf9f884c604f8ae0d96dfaea271da993828f10a50fad59b46c77e4"
+    },
+    "docs/roadmap.md": {
+      "bytes": 21778,
+      "sha256": "ea3b5831a600f8f3972f7d53d6c6894903014c09e49c699df49f8126cd80e2aa"
+    },
+    "package.json": {
+      "bytes": 1515,
+      "sha256": "05c0490cef7230a2de89404f8aee28bf524584d350e2f9672a36c3e6a4aefc33"
+    },
+    "playwright.config.ts": {
+      "bytes": 643,
+      "sha256": "dde1ba199cc5893bdda4601170eadf2ba2d0196b686d0529d95eeaaa35d377d7"
+    },
+    "scripts/browser-test-server.ts": {
+      "bytes": 9434,
+      "sha256": "f77f4d67c0d59341b09c9b76da6a2a6b7631e0d663c42376b423098af681307d"
+    },
+    "scripts/browser-test-setup.ts": {
+      "bytes": 539,
+      "sha256": "cc2511a733a7ecf45cd5852a8bed03edfcd1fecea394dfce3d9424d82303442f"
+    },
+    "scripts/test-browser.ts": {
+      "bytes": 2900,
+      "sha256": "2553d3e446cfc63fb581106cee33b947919224985b37b04255f7c278b7ae6b0c"
+    },
+    "scripts/validate-controlled-desktop.mjs": {
+      "bytes": 7001,
+      "sha256": "fe02ab58de2925eaa64b6d86f22f80fb2bdf42ffb85876b550314102bec4b55f"
+    },
+    "scripts/verify-graph-desktop-corpus.ts": {
+      "bytes": 15665,
+      "sha256": "8e3f3a6125ee3ecdedc0c2d002d20102193f407524f9e377117631657f67d326"
+    },
+    "src/core/controlled-project-inputs.ts": {
+      "bytes": 6876,
+      "sha256": "caad1ab06e01bf909006e2965d80dda40db108c6cfc8ed1eb2c962b1ab48b087"
+    },
+    "src/core/controlled-project-merge.ts": {
+      "bytes": 5078,
+      "sha256": "263d130144c30c701be59e20a393f58e00475cbeb74bccacd101f4467a0e7912"
+    },
+    "src/core/gameplay-values.ts": {
+      "bytes": 24181,
+      "sha256": "7f3f10227cb9347fa367a9b0395ab6877cae365f8ced35f4888f2961f854f6f3"
+    },
+    "src/core/graph-structure-edits.ts": {
+      "bytes": 32311,
+      "sha256": "c9a6cb82e6e43b348bb715d5acc0ee1879016911bed6e7586e91782aeebc7247"
+    },
+    "src/core/graph-structure-plan.ts": {
+      "bytes": 5479,
+      "sha256": "6fbef212c652d5b4a743d357386e11b42a8eaf372e8266ea975df51df8f5721a"
+    },
+    "src/core/index.ts": {
+      "bytes": 3176,
+      "sha256": "df94dde90c5b34c7a560a1e6a0a4eba6d5c0f6d4cae4dbae6e9ff187df8dc82d"
+    },
+    "src/core/project-change-report.ts": {
+      "bytes": 18538,
+      "sha256": "6252ed1ef465828e8fe7ddb93eab36e940c3bcaf5726b0fd97d96ecd2d8ffa6d"
+    },
+    "src/core/project-merge.ts": {
+      "bytes": 26078,
+      "sha256": "f8933fbb4e6992ec7872f0a9dfebbf385dce11b7f6d74a0e6c20bdab8ce84164"
+    },
+    "src/merge-session.ts": {
+      "bytes": 5161,
+      "sha256": "0eabe4a08f5537cc8f550a9a2050b508287d8cea6ef75a7b864e7e73e7718bf0"
+    },
+    "src/merge-worker.ts": {
+      "bytes": 2859,
+      "sha256": "84776f8dfb57b842810ab8c72866f6d7ff21e33355673e2626a3b99a500b6b53"
+    },
+    "src/ui/GraphReview.tsx": {
+      "bytes": 4399,
+      "sha256": "0c1f34288da2c886273504ce6c4d03aceb97cbd92f8bd7233f5d705ec4d3a3c6"
+    },
+    "src/ui/MergeView.tsx": {
+      "bytes": 41363,
+      "sha256": "8fe33410106623292b1081c267720f9911d62678e2e41209c4381f35c7594a60"
+    },
+    "src/ui/ProjectChangeReview.tsx": {
+      "bytes": 4376,
+      "sha256": "9f23999bafbe0cb4cb083f032502d25c554516000a76b0b93ec72836fe7e96c1"
+    },
+    "src/ui/ProjectContents.tsx": {
+      "bytes": 7292,
+      "sha256": "2d77fd3285ac0cd2476d1a79e28b4c3cb620c268814a06ffd9edeae10ff276aa"
+    },
+    "src/ui/styles.css": {
+      "bytes": 40482,
+      "sha256": "eac6bef09891295f57d5c354e368b90d4fb0761b361f081d03dc0664be3ca370"
+    },
+    "tests/browser-test-server.test.ts": {
+      "bytes": 11982,
+      "sha256": "b9486a20d3bfa83d55e1f4b1d9cc6c28c4229afcfe1916f35a0d3cac2070fd43"
+    },
+    "tests/browser/controlled-project.spec.ts": {
+      "bytes": 13135,
+      "sha256": "b6634034c15e3526660a20711badde53dbdff6cc989e88706894589f21b08fba"
+    },
+    "tests/controlled-graph-merge.test.ts": {
+      "bytes": 7779,
+      "sha256": "d28db03f6fea85443265364f9cf0c8398bdab50aa0540e3cde180256c37e5fdb"
+    },
+    "tests/fixtures/graph-structure-fixtures.ts": {
+      "bytes": 5804,
+      "sha256": "280d393f94f90ea8a2319556c38241c9e4d195eb783594cb6dc357df9cab9247"
+    },
+    "tests/gameplay-inventory.test.ts": {
+      "bytes": 5991,
+      "sha256": "b16232121ecd2483ac6fe7f77c32342e4420c8de2af085b14c93fc62476b9b2a"
+    },
+    "tests/gameplay-value-merge.test.ts": {
+      "bytes": 6852,
+      "sha256": "65a2e4efb98356faa6cc0550f28cc7b3367c28fd1097f87f97aa23e91652f8cf"
+    },
+    "tests/graph-structure-adversarial.test.ts": {
+      "bytes": 20668,
+      "sha256": "0d971c33ca5587012491255dc71a472dc568563671e0b7c26b3c4287a7202792"
+    },
+    "tests/graph-structure-merge.test.ts": {
+      "bytes": 9246,
+      "sha256": "a2c362aed1cf3041f936b029d5e296a67fb908136445569499732c88fd21cb72"
+    },
+    "tests/project-change-report.test.ts": {
+      "bytes": 12253,
+      "sha256": "dccc9f1469578b1afdb95bd84367527320206ff767d3c646c82ca5ce6a1d5af7"
+    }
+  },
+  "unchangedNativeAndLockfileObjects": {
+    "crates/milisync-store": "35638fe99d5125019b9ab202360fdf022261e7b7",
+    "crates/milisync-release-verify": "77c3445a7dd1641680fef781a514ef79ce3075db",
+    "src-tauri": "bce55fcbd845acc2360e8d010e1c0d32c60a8b3d",
+    "package-lock.json": "172483992b733601d10ee433bb48b75aee921ca2"
+  },
+  "freshRustStorageTests": {
+    "status": "not-run",
+    "exitCode": 127,
+    "reason": "Cargo is unavailable in this environment. Native crates and desktop shell source remain unchanged."
+  },
+  "nativeInstallerBuilt": false,
+  "releasePublished": false,
+  "installedApplicationUpdated": false,
+  "limitations": [
+    "All six source gates passed on the clean validated commit. The subsequent evidence commit changes only validation documentation and this aggregate receipt.",
+    "The original and corrected Conquest candidate bytes reproduce previous native acceptance. New native editor import or gameplay was not performed.",
+    "149 constructed layout edits are admitted across 167 native graphs. No native graph qualified for node duplication. Add/delete/connection tests use synthetic fixtures.",
+    "The rebuilt constructed graph output has its own fingerprint; it is not the lost iteration output. All graph mutations were in memory and no GIL files were written.",
+    "Changed-resource reports grant no merge permission and do not establish complete identity or reference coverage.",
+    "Linux browser validation does not establish Windows compilation, installed runtime behavior, installer signing or signed upgrade acceptance."
+  ],
+  "publishedSourceCommit": "80c5bba70ab8d82f09533520ae7422e478d10038",
+  "validatedSourceTree": "749aa71f1c0f943ccfa2e68a2ab3935ecde25b47",
+  "publication": {
+    "method": "Connected GitHub Git-data API",
+    "sourceTreeMatchesValidatedTree": true,
+    "reason": "The command-line checkout has no push credentials. The API records new commit metadata; the complete source tree is byte-identical to the tested local commit."
+  }
+}

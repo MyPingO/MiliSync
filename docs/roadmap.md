@@ -12,7 +12,7 @@ The active source branch is `feature/independent-lua-source-merge`, based on the
 - [x] Replace browser preview reuse with a run-owned production server and a verified build identity.
 - [x] Precompute gameplay name, pin-index and owner-reference lookups without weakening duplicate or linked-group checks.
 - [x] Update project-inventory capability copy to describe the actual Lua, gameplay and graph workflows.
-- [ ] Run the complete locked core/build/browser suite and all three Conquest corpus checks against the rebuilt revision; record the resulting commit and evidence.
+- [x] Run the complete locked core/build/browser suite and all three Conquest corpus checks against the rebuilt revision; see the [fresh receipt](../validation/project-preservation/controlled-graph-source-validation-2026-12-08.json).
 - [ ] Push the replacement commits to the approved feature branch and verify its remote head.
 
 ### Remaining acceptance and delivery work
