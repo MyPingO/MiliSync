@@ -10,6 +10,14 @@ The completed Windows baseline is source `b4c874111bf7e4acf18c6bbf3e2c7977e3b69a
 
 The missing offline verifier dependency was fetched into the owner's Cargo cache. The remaining linker failure disappeared when the verifier tests used a short independent temporary target directory. These were environment repairs; the accepted application source did not change. Do not ask the owner to repeat the completed automated gates for that exact source.
 
+## Current batch — native graph rewiring
+
+A new isolated data-rewire validator has been implemented and strictly typechecked against the exact retained wire parser and gameplay-value decoder. Ten focused tests passed locally (Node 22.16.0). A read-only Conquest probe found 4,887 saved connections; many flow and data destinations are implicit. The new profile admits only existing basic ordinary-server data input retargets to a previously witnessed explicit matching primitive output. It preserves all other graph bytes, excludes dynamic/persistent ports and unsupported type metadata, and checks visible final data dependencies for cycles.
+
+A constructed read-only replay admitted 92 retargets across 17 graphs on the eight pinned original files. The output retained all unrelated roots and the previously accepted scalar/scene/Lua changes; its length is 21,833,454 bytes and SHA-256 is 067e2c94326928246f998a45f288df8190c15096c7ec25b2492f9b244bdddf3e. This is isolated adapter evidence, not full controlled-planner or native-editor acceptance.
+
+This checkpoint saves the tested core before integration. Next save its focused tests and reproducible corpus verifier, connect the adapter to complete-graph review/export, and validate the combined implementation. The previous Lua conflict UI/integration remains authored but not fully validated. The current container cannot resolve GitHub for a normal clone or install the locked Node 24 dependencies.
+
 ## Next batch — Lua source choices
 
 Owner confirmed the expanded 0.4.0 Windows development application launched and displayed the Independent imports merge view. See the [launch observation](../validation/project-preservation/expanded-layout-windows-launch-2026-12-08.json); it is not a signed installation or native merge check.
