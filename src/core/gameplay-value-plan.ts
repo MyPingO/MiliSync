@@ -1,4 +1,4 @@
-import { applyGameplayValueEdits, sameGameplayContext, sameGameplayEncoding } from './gameplay-values.ts';
+import { applyGameplayValueEdits, sameGameplayContext, sameGameplayEncoding, sameGameplayValue } from './gameplay-values.ts';
 import type { GameplayValue, GameplayValueEdit, GameplayValueKind } from './gameplay-values.ts';
 
 export type GameplayValueSource = 'base' | 'local' | 'incoming';
@@ -28,7 +28,7 @@ function requireCondition(condition: unknown, message: string): asserts conditio
 function indexEdits(edits: readonly GameplayValueEdit[]): Map<string, GameplayValueEdit> {
   const indexed = new Map<string, GameplayValueEdit>();
   for (const edit of edits) {
-    requireCondition(sameGameplayContext(edit.original, edit.edited) && !Object.is(edit.original.value, edit.edited.value), 'Invalid gameplay value edit.');
+    requireCondition(sameGameplayContext(edit.original, edit.edited) && !sameGameplayValue(edit.original.value, edit.edited.value), 'Invalid gameplay value edit.');
     requireCondition(!indexed.has(edit.original.identity), 'Duplicate gameplay value edit.');
     indexed.set(edit.original.identity, structuredClone(edit));
   }
@@ -47,7 +47,7 @@ export function planGameplayValueEdits(localEdits: readonly GameplayValueEdit[],
       id: 'gameplay-value:' + identity, kind: original.kind, owner: original.owner, name: original.name,
       base: original.value, local: first?.edited.value ?? original.value, incoming: second?.edited.value ?? original.value,
       source: first && second ? identical ? 'both' : 'conflict' : first ? 'local' : 'incoming',
-      memberCount: original.members.length, encodingConflict: Boolean(first && second && !identical && Object.is(first.edited.value, second.edited.value)),
+      memberCount: original.members.length, encodingConflict: Boolean(first && second && !identical && sameGameplayValue(first.edited.value, second.edited.value)),
     };
     return { review, local: first, incoming: second };
   });

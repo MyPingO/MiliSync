@@ -1,9 +1,13 @@
 import { readContainer, writeContainer } from './vendor/binary/container.ts';
 import { bytesEqual, concatenateBytes, encodeBytesField, encodeFloat32Field, encodeUnsignedField, parseWireMessage, readFloat32Value, readUnsignedValue, replaceLengthDelimitedPayload } from './vendor/binary/wire.ts';
 import type { WireField } from './vendor/binary/wire.ts';
+import { createGameplayValueReadBudget, decodeGameplayGraphValue, sameGameplayValue } from './gameplay-value-data.ts';
+import type { GameplayScalarValue, GameplayValue, GameplayValueReadBudget } from './gameplay-value-data.ts';
+
+export { sameGameplayValue } from './gameplay-value-data.ts';
+export type { GameplayListElementType, GameplayListValue, GameplayScalarValue, GameplayValue, GameplayVectorValue } from './gameplay-value-data.ts';
 
 export type GameplayValueKind = 'node-input' | 'graph-variable' | 'custom-variable';
-export type GameplayValue = number | boolean | string;
 export interface GameplayValueMember {
   path: number[];
   context: Uint8Array[];
@@ -64,37 +68,25 @@ function rewriteField(field: WireField, path: readonly number[], replacement: Ui
     ordinal === path[0] ? rewriteField(part, path.slice(1), replacement) : part.encoded)));
 }
 
-const primitiveProfiles = new Map<bigint, { graphType: bigint; graphPayload: number; customPayload: number; wire: number }>([
-  [3n, { graphType: 2n, graphPayload: 102, customPayload: 13, wire: 0 }],
-  [4n, { graphType: 6n, graphPayload: 106, customPayload: 14, wire: 0 }],
-  [5n, { graphType: 4n, graphPayload: 104, customPayload: 15, wire: 5 }],
-  [6n, { graphType: 5n, graphPayload: 105, customPayload: 16, wire: 2 }],
+const customPrimitiveProfiles = new Map<bigint, { payload: number; wire: number }>([
+  [3n, { payload: 13, wire: 0 }],
+  [4n, { payload: 14, wire: 0 }],
+  [5n, { payload: 15, wire: 5 }],
+  [6n, { payload: 16, wire: 2 }],
 ]);
-function decodePrimitive(location: LocatedField, type: bigint, family: 'graph' | 'custom'): GameplayValue | undefined {
-  const profile = primitiveProfiles.get(type);
+function decodeCustomPrimitive(location: LocatedField, type: bigint): GameplayScalarValue | undefined {
+  const profile = customPrimitiveProfiles.get(type);
   if (!profile || location.field.wireType !== 2) return undefined;
   const parts = children(location);
-  const payloadNumber = family === 'graph' ? profile.graphPayload : profile.customPayload;
+  const payloadNumber = profile.payload;
   const payload = select(parts, payloadNumber);
   if (payload?.field.wireType !== 2) return undefined;
-  if (family === 'graph') {
-    if ((!shape(parts, '1:0,2:0,4:2,' + payloadNumber + ':2') && !shape(parts, '1:0,4:2,' + payloadNumber + ':2'))
-      || integer(select(parts, 1)) !== profile.graphType || (select(parts, 2) && integer(select(parts, 2)) !== 1n)) return undefined;
-    const descriptor = children(select(parts, 4)!);
-    if (!shape(descriptor, '1:0,100:2') || integer(descriptor[0]) !== 1n) return undefined;
-    const descriptorType = children(descriptor[1]!);
-    if (!shape(descriptorType, '1:0') || integer(descriptorType[0]) !== type) return undefined;
-  } else {
-    if (!shape(parts, '1:0,2:2,' + payloadNumber + ':2') || integer(parts[0]) !== type) return undefined;
-    const descriptor = children(parts[1]!);
-    if (!shape(descriptor, '1:0,2:2') || integer(descriptor[0]) !== type || descriptor[1]!.field.value.length !== 0) return undefined;
-  }
-  const canonicalDescriptor = family === 'graph'
-    ? encodeBytesField(4, concatenateBytes([encodeUnsignedField(1, 1n), encodeBytesField(100, encodeUnsignedField(1, type))]))
-    : encodeBytesField(2, concatenateBytes([encodeUnsignedField(1, type), encodeBytesField(2, new Uint8Array())]));
+  if (!shape(parts, '1:0,2:2,' + payloadNumber + ':2') || integer(parts[0]) !== type) return undefined;
+  const descriptor = children(parts[1]!);
+  if (!shape(descriptor, '1:0,2:2') || integer(descriptor[0]) !== type || descriptor[1]!.field.value.length !== 0) return undefined;
+  const canonicalDescriptor = encodeBytesField(2, concatenateBytes([encodeUnsignedField(1, type), encodeBytesField(2, new Uint8Array())]));
   const canonicalValue = encodeBytesField(location.field.fieldNumber, concatenateBytes([
-    encodeUnsignedField(1, family === 'graph' ? profile.graphType : type),
-    ...(family === 'graph' && select(parts, 2) ? [encodeUnsignedField(2, 1n)] : []),
+    encodeUnsignedField(1, type),
     canonicalDescriptor, encodeBytesField(payloadNumber, payload.field.value),
   ]));
   if (!bytesEqual(location.field.encoded, canonicalValue)) return undefined;
@@ -137,7 +129,7 @@ function groupRecordsByReference(records: readonly RecordLocation[]): Map<bigint
   return groups;
 }
 
-function graphSites(root: LocatedField): GameplayValueSite[] {
+function graphSites(root: LocatedField, budget: GameplayValueReadBudget): GameplayValueSite[] {
   const sites: GameplayValueSite[] = [];
   const graphRecords = children(root).filter(location => location.field.fieldNumber === 1).map(wrapper => {
     const parts = children(wrapper);
@@ -163,7 +155,7 @@ function graphSites(root: LocatedField): GameplayValueSite[] {
       const name = stringValue(select(parts, 2)), type = integer(select(parts, 3)), value = select(parts, 4);
       if (!name || type === undefined || !value || variableNameCounts.get(name) !== 1
         || (!shape(parts, '2:2,3:0,4:2,7:0,8:0') && !shape(parts, '2:2,3:0,4:2,5:0,7:0,8:0'))) continue;
-      const decoded = decodePrimitive(value, type, 'graph');
+      const decoded = decodeGameplayGraphValue(value.field, type, budget);
       if (decoded === undefined) continue;
       sites.push({ identity: JSON.stringify(['graph-variable', graph.key, name]), kind: 'graph-variable', owner, name, value: decoded, members: [member(record, value, context)] });
     }
@@ -188,9 +180,9 @@ function graphSites(root: LocatedField): GameplayValueSite[] {
         const portFields = children(pinFields[0]!);
         if (!shape(portFields, '1:0') && !shape(portFields, '1:0,2:0')) continue;
         const type = integer(pinFields[3]);
-        if (type === undefined || type === 6n) continue;
+        if (type === undefined || type === 6n || type === 11n) continue;
         const value = pinFields[2]!;
-        const decoded = decodePrimitive(value, type, 'graph');
+        const decoded = decodeGameplayGraphValue(value.field, type, budget);
         if (decoded === undefined) continue;
         sites.push({ identity: JSON.stringify(['node-input', graph.key, String(identity), String(index)]), kind: 'node-input', owner,
           name: 'Node ' + identity + ', input ' + index, value: decoded,
@@ -258,7 +250,7 @@ function customSites(rootFields: readonly LocatedField[]): GameplayValueSite[] {
         || variableNameCounts.get(name) !== 1) continue;
       const descriptor = children(parts[4]!);
       if (!shape(descriptor, '1:0,2:2') || integer(descriptor[0]) !== type || descriptor[1]!.field.value.length !== 0) continue;
-      const decoded = decodePrimitive(value, type, 'custom');
+      const decoded = decodeCustomPrimitive(value, type);
       if (decoded === undefined) continue;
       const members = variableRecords.map((collection, index) => {
         const record = collection[ordinal]!;
@@ -273,7 +265,7 @@ function customSites(rootFields: readonly LocatedField[]): GameplayValueSite[] {
 /** Recognizes only typed values and complete, byte-equal one-to-one-to-one custom-variable groups. */
 export function inspectGameplayValues(bytes: Uint8Array, domains: { graph: boolean; custom: boolean } = { graph: true, custom: true }): GameplayValueSite[] {
   const rootFields = roots(bytes), graph = select(rootFields, 10);
-  const sites = [...(domains.graph && graph?.field.wireType === 2 ? graphSites(graph) : []), ...(domains.custom ? customSites(rootFields) : [])];
+  const sites = [...(domains.graph && graph?.field.wireType === 2 ? graphSites(graph, createGameplayValueReadBudget()) : []), ...(domains.custom ? customSites(rootFields) : [])];
   requireCondition(sites.length <= maximumSites, 'Gameplay value inventory exceeds its supported limit.');
   const counts = new Map<string, number>();
   for (const site of sites) counts.set(site.identity, (counts.get(site.identity) ?? 0) + 1);
@@ -326,7 +318,7 @@ export function stripGameplayValueEdits(baseline: Uint8Array, control: Uint8Arra
   const current = new Map(inspectGameplayValues(edited, domains).map(site => [site.identity, site]));
   const changes = inspectGameplayValues(control, domains).flatMap(original => {
     const next = current.get(original.identity);
-    return next && sameGameplayContext(original, next) && !Object.is(original.value, next.value) ? [{ original, edited: next }] : [];
+    return next && sameGameplayContext(original, next) && !sameGameplayValue(original.value, next.value) ? [{ original, edited: next }] : [];
   });
   if (!changes.length) return { stripped: edited, edits: [] };
   requireCondition(changes.length <= maximumEdits, 'Too many gameplay value edits.');

@@ -12,13 +12,19 @@ The missing offline verifier dependency was fetched into the owner's Cargo cache
 
 Implementation is being evaluated in three independent workstreams:
 
-- [ ] Reference-free structured gameplay values: inspect existing server graph-variable and linked custom-variable encodings for vectors and primitive lists. Retain declarations, references and exact source encodings. Arbitrary string node inputs remain blocked unless their role is established.
+- [x] Reference-free structured gameplay values: direct server vectors and homogeneous integer, Boolean, float, string and vector lists now have bounded exact-encoding adapters. Linked custom-variable scope remains unchanged. Arbitrary string/string-list node inputs remain blocked. See [admitted profiles](structured-gameplay-values.md).
 - [ ] Independent edits within the same existing graph: evaluate per-node layout choices and composition with existing gameplay values. Keep structural/reference changes under the existing whole-graph profile and explicit conflict handling.
 - [ ] Existing interface display properties: inspect root-9 control layouts for an evidence-backed property adapter. Preserve identities, hierarchy, scripts, resource references and unrecognized bytes. Read-only inspection alone grants no write permission.
 - [ ] Integrate admitted profiles into desktop review and export with meaningful refusal, conflict and exact-reconstruction regressions.
 - [ ] Validate the combined source against the same eight Conquest files, inspect desktop/compact browser flows and publish a fresh receipt.
 
 These entries describe investigation and planned implementation, not completed merge support or native acceptance. Record admitted profiles, actual test results and unresolved blockers here as each checkpoint is published.
+
+### Structured-value implementation checkpoint
+
+The first implementation chunk adds 13 dedicated regressions; all 22 focused gameplay tests and TypeScript checking passed in the working source. The eight original files contain 68 newly admitted sites: 60 node vectors, three graph-vector defaults, one integer-list default and four string-list defaults. Their exact encodings match across the baseline and both untouched controls. The original 763-scalar stress case remains separately selected so its pinned candidate does not change as inventory coverage expands.
+
+The graph-presentation adapter, UI-property adapter, central composition and desktop review are still being integrated at this checkpoint. A mixed synthetic regression already combines structured gameplay values, graph position/note edits, UI properties, scene transforms and Lua sources with exact output in both contributor orders; it is not yet the completed clean-source validation receipt. No new profile has native acceptance or a released installer.
 
 ## Recovery and private evidence
 

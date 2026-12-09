@@ -115,6 +115,7 @@ function mutate(bytes: Uint8Array, replacements: readonly Replacement[]): Uint8A
   return writeContainer(container, rewrite(container.payload, tree));
 }
 function change(site: GameplayValueSite): GameplayValue {
+  assert.notEqual(typeof site.value, 'object', 'The retained primitive stress case must only include scalar values.');
   if (typeof site.value === 'boolean') return !site.value;
   if (typeof site.value === 'string') return site.value + ' [test 1]';
   if (site.value === 0) return 1;
@@ -124,10 +125,10 @@ function change(site: GameplayValueSite): GameplayValue {
 function replacements(sites: readonly GameplayValueSite[]): Replacement[] {
   return sites.flatMap(site => site.members.map(member => ({ path: member.path, encoded: valueEncoding(member, change(site)) })));
 }
-const sites = inspectGameplayValues(baseline);
+const sites = inspectGameplayValues(baseline).filter(site => typeof site.value !== 'object');
 assert.equal(sites.length, 763);
 for (const bytes of [localControl, incomingControl, localOrdinary, incomingOrdinary]) {
-  const current = new Map(inspectGameplayValues(bytes).map(site => [site.identity, site]));
+  const current = new Map(inspectGameplayValues(bytes).filter(site => typeof site.value !== 'object').map(site => [site.identity, site]));
   assert.equal(current.size, sites.length);
   assert.ok(sites.every(site => current.has(site.identity) && sameGameplayEncoding(site, current.get(site.identity)!)));
 }
