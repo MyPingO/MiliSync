@@ -89,3 +89,39 @@ test('native graph controls must retain the exact shared graph and independent e
   for (const source of ['local', 'incoming'] as const) assert.deepEqual(resolveControlledProjectMerge(plan, { [review.id]: source }),
     nativeRewireFixture({ position: 8, firstSource: 'return 11\n', firstGraph: source === 'local' ? { firstTarget: 2n } : { secondTarget: 5n } }));
 });
+
+test('connection additions and removals survive independent controls and preserve exact whole graph bytes', () => {
+  const baselineOptions = { firstGraph: { firstConnected: false } };
+  const inputs = {
+    baseline: nativeRewireFixture(baselineOptions),
+    localControl: nativeRewireFixture({ ...baselineOptions, projectIdentity: 101n }),
+    localEdited: nativeRewireFixture({ projectIdentity: 101n, position: 8, firstGraph: { firstTarget: 2n } }),
+    incomingControl: nativeRewireFixture({ ...baselineOptions, projectIdentity: 102n }),
+    incomingEdited: nativeRewireFixture({ ...baselineOptions, projectIdentity: 102n, maximum: 101, secondGraph: { firstConnected: false } }),
+    confirmedUntouchedControls: true,
+  };
+  const expected = nativeRewireFixture({ position: 8, maximum: 101, firstGraph: { firstTarget: 2n }, secondGraph: { firstConnected: false } });
+  for (const reversed of [false, true]) {
+    const plan = planControlledProjectMerge(reversed ? { ...inputs, localControl: inputs.incomingControl, localEdited: inputs.incomingEdited,
+      incomingControl: inputs.localControl, incomingEdited: inputs.localEdited } : inputs);
+    assert.equal(plan.status, 'ready', JSON.stringify(plan.blockers));
+    assert.equal(plan.graphStructureEdits?.length, 2);
+    const reviews = plan.graphStructureEdits!;
+    assert.ok(reviews.some(review => review.base.connections !== review.local.connections || review.base.connections !== review.incoming.connections));
+    assert.deepEqual(resolveControlledProjectMerge(plan, {}), expected);
+  }
+});
+
+test('retarget versus removal remains a complete graph choice with accurate connection counts', () => {
+  const inputs = nativeRewireFixtureInputs();
+  inputs.incomingEdited = nativeRewireFixture({ projectIdentity: 102n, firstGraph: { firstConnected: false } });
+  const plan = planControlledProjectMerge(inputs);
+  assert.equal(plan.status, 'conflicts');
+  const review = plan.graphStructureEdits![0]!;
+  assert.equal(review.incoming.connections, review.base.connections - 1);
+  assert.throws(() => resolveControlledProjectMerge(plan, {}), /Resolve every graph conflict/);
+  for (const source of ['base', 'local', 'incoming'] as const) {
+    assert.deepEqual(resolveControlledProjectMerge(plan, { [review.id]: source }), nativeRewireFixture({ position: 8, firstSource: 'return 11\n',
+      firstGraph: source === 'incoming' ? { firstConnected: false } : source === 'local' ? { firstTarget: 2n } : {} }));
+  }
+});

@@ -6,6 +6,9 @@ import { concatenateBytes, encodeBytesField, encodeFloat32Field, encodeUnsignedF
 export interface NativeRewireGraphOptions {
   firstTarget?: bigint;
   secondTarget?: bigint;
+  firstConnected?: boolean;
+  secondConnected?: boolean;
+  omitFirstLiteral?: boolean;
   firstInputType?: bigint;
   firstLiteral?: number;
   firstPosition?: number;
@@ -38,10 +41,10 @@ function wrappedLiteral(amount: number): Uint8Array {
     ]),
   ])]);
 }
-function inputPort(target: bigint, type = 5n, literal?: number, bound = false): Uint8Array {
+function inputPort(target: bigint | undefined, type = 5n, literal?: number, bound = false): Uint8Array {
   return messageField(4, [portSignature(1, 3n), portSignature(2, 3n),
     ...(literal === undefined ? [] : [wrappedLiteral(literal)]), encodeUnsignedField(4, type),
-    messageField(5, [encodeUnsignedField(1, target), portSignature(2, 4n), portSignature(3, 4n)]),
+    ...(target === undefined ? [] : [messageField(5, [encodeUnsignedField(1, target), portSignature(2, 4n), portSignature(3, 4n)])]),
     ...(bound ? [portSignature(6, 5n)] : []),
   ]);
 }
@@ -52,8 +55,9 @@ function node(identity: bigint, ports: readonly Uint8Array[], extras: readonly U
 function graphRecord(identity: bigint, options: NativeRewireGraphOptions): Uint8Array {
   return messageField(1, [descriptor(1, identity, true), encodeBytesField(2, new TextEncoder().encode('Rewire graph ' + identity)),
     node(1n, [outputPort()]), node(2n, [outputPort()]),
-    node(3n, [outputPort(), inputPort(options.firstTarget ?? 1n, options.firstInputType ?? 5n, options.firstLiteral ?? 1, options.boundInput)], [], options.firstPosition ?? 10),
-    node(4n, [outputPort(), inputPort(options.secondTarget ?? 2n)]), node(5n, [outputPort()]),
+    node(3n, [outputPort(), inputPort(options.firstConnected === false ? undefined : options.firstTarget ?? 1n,
+      options.firstInputType ?? 5n, options.omitFirstLiteral ? undefined : options.firstLiteral ?? 1, options.boundInput)], [], options.firstPosition ?? 10),
+    node(4n, [outputPort(), inputPort(options.secondConnected === false ? undefined : options.secondTarget ?? 2n)]), node(5n, [outputPort()]),
     node(6n, [], [messageField(10, [encodeUnsignedField(1, 99n)])]),
     node(7n, [inputPort(3n)]), node(8n, [inputPort(4n)]), node(9n, [inputPort(5n)]),
     encodeUnsignedField(100, options.metadata ?? 5n),

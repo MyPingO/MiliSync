@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { mergeLuaSources, resolveLuaSourceChoices } from '../src/core/lua-source-merge.ts';
-import type { LuaConflictSource } from '../src/core/lua-source-merge.ts';
+import type { LuaConflictSource, LuaSourceEdit } from '../src/core/lua-source-merge.ts';
 import { planControlledProjectMerge, resolveControlledProjectMerge } from '../src/core/controlled-project-merge.ts';
 import { inspectGameplayValues, sameGameplayEncoding, stripGameplayValueEdits } from '../src/core/gameplay-values.ts';
 import type { GameplayValueEdit } from '../src/core/gameplay-values.ts';
@@ -183,6 +183,92 @@ assert.equal(controlledRoots.length, roots.length);
 for (const [ordinal, field] of roots.entries()) {
   if (field.fieldNumber !== 50) exact(controlledRoots[ordinal]!.encoded, field.encoded);
 }
+
+const automaticPrefix = encoder.encode('-- constructed independent beginning edit\n');
+const automaticSuffix = encoder.encode('-- constructed independent ending edit\n');
+function automaticallyEditedRoot(original: WireField, prefix: Uint8Array, suffix: Uint8Array) {
+  const originalRecords = parseWireMessage(original.value);
+  assert.equal(originalRecords.length, records.length);
+  const sources = new Map<number, Uint8Array>();
+  const replacements = new Map(eligible.map(script => {
+    const record = originalRecords[script.ordinal]!;
+    const fields = parseWireMessage(record.value);
+    const source = fields.find(field => field.fieldNumber === 5)!;
+    const combinedSource = concatenateBytes([prefix, source.value, suffix]);
+    sources.set(script.ordinal, combinedSource);
+    return [script.ordinal, replaceLengthDelimitedPayload(record, concatenateBytes(fields.map(field => field === source
+      ? replaceLengthDelimitedPayload(field, combinedSource) : field.encoded)))] as const;
+  }));
+  const root = replaceLengthDelimitedPayload(original,
+    concatenateBytes(originalRecords.map((record, ordinal) => replacements.get(ordinal) ?? record.encoded)));
+  return { root, sources };
+}
+const emptyAddition = new Uint8Array();
+const automaticLocal = automaticallyEditedRoot(scriptRoot, automaticPrefix, emptyAddition);
+const automaticIncoming = automaticallyEditedRoot(scriptRoot, emptyAddition, automaticSuffix);
+const automaticExpected = automaticallyEditedRoot(scriptRoot, automaticPrefix, automaticSuffix);
+const automaticPlan = mergeLuaSources(roots, parseWireMessage(automaticLocal.root), parseWireMessage(automaticIncoming.root), true)!;
+assert.equal(automaticPlan.conflicts.length, 0, 'Separated constructed edits should not require complete-source choices.');
+assert.equal(automaticPlan.edits.length, eligible.length);
+assert.equal(automaticPlan.edits.filter(edit => edit.combinedSource).length, eligible.length);
+const automaticResult = resolveLuaSourceChoices(automaticPlan, {}).mergedRoot;
+exact(automaticResult, automaticExpected.root);
+for (const script of eligible) {
+  const edit: LuaSourceEdit = automaticPlan.edits.find(candidate => candidate.identity === script.identity.toString())!;
+  assert.equal(edit.source, 'both');
+  assert.ok(edit.combinedSource, 'Every constructed automatic result needs complete source review data.');
+  exact(encoder.encode(edit.combinedSource.text), automaticExpected.sources.get(script.ordinal)!);
+  assert.equal(edit.combinedSource.bytes, automaticExpected.sources.get(script.ordinal)!.byteLength);
+  assert.equal(edit.combinedSource.localChangeCount, 1);
+  assert.equal(edit.combinedSource.incomingChangeCount, 1);
+}
+const automaticReverse = mergeLuaSources(roots, parseWireMessage(automaticIncoming.root), parseWireMessage(automaticLocal.root), true)!;
+assert.equal(automaticReverse.conflicts.length, 0);
+exact(resolveLuaSourceChoices(automaticReverse, {}).mergedRoot, automaticExpected.root);
+const automaticBytes = replaceScriptCollection(correctedBytes, automaticResult);
+const automaticExpectedBytes = replaceScriptCollection(correctedBytes, automaticExpected.root);
+exact(automaticBytes, automaticExpectedBytes);
+assert.equal(automaticBytes.byteLength, 21_834_519);
+assert.equal(fingerprint(automaticBytes), 'cd1fff42e6c024cc9b50f9d109a39e9a64cdfa143bc486ebdf566efa806e0563');
+const automaticRoots = parseWireMessage(readContainer(automaticBytes).payload);
+assert.equal(automaticRoots.length, roots.length);
+for (const [ordinal, field] of roots.entries()) {
+  exact(automaticRoots[ordinal]!.encoded, field === scriptRoot ? automaticExpected.root : field.encoded);
+}
+
+const automaticControlledIncoming = automaticallyEditedRoot(baselineScriptRoot, emptyAddition, automaticSuffix);
+const automaticControlledInputs = {
+  ...controlledInputs,
+  localEdited: replaceObservedGameplay(replaceScriptCollection(files.get('Edited_A.gil')!, automaticLocal.root),
+    nativeValues.edits.filter(edit => edit.original.kind === 'node-input')),
+  incomingEdited: replaceObservedGameplay(replaceScriptCollection(files.get('Edited_B.gil')!, automaticControlledIncoming.root),
+    nativeValues.edits.filter(edit => edit.original.kind !== 'node-input')),
+};
+const automaticControlledPlan = planControlledProjectMerge(automaticControlledInputs);
+assert.equal(automaticControlledPlan.status, 'ready', 'Separated constructed edits should be ready for source review.');
+assert.equal(automaticControlledPlan.luaSourceConflicts?.length ?? 0, 0);
+assert.equal(automaticControlledPlan.luaSourceEdits?.filter(edit => edit.combinedSource).length, eligible.length);
+assert.equal(automaticControlledPlan.gameplayValueEdits?.length, nativeValues.edits.length);
+assert.equal(automaticControlledPlan.changes.length, 1);
+for (const script of eligible) {
+  const edit: LuaSourceEdit = automaticControlledPlan.luaSourceEdits!.find(candidate => candidate.identity === script.identity.toString())!;
+  assert.equal(edit.source, 'both');
+  assert.ok(edit.combinedSource);
+  exact(encoder.encode(edit.combinedSource.text), automaticExpected.sources.get(script.ordinal)!);
+  assert.equal(edit.combinedSource.bytes, automaticExpected.sources.get(script.ordinal)!.byteLength);
+}
+const automaticControlledBytes = resolveControlledProjectMerge(automaticControlledPlan, {});
+exact(automaticControlledBytes, automaticExpectedBytes);
+const automaticReversedControlledPlan = planControlledProjectMerge({ ...automaticControlledInputs,
+  localControl: automaticControlledInputs.incomingControl, incomingControl: automaticControlledInputs.localControl,
+  localEdited: automaticControlledInputs.incomingEdited, incomingEdited: automaticControlledInputs.localEdited });
+assert.equal(automaticReversedControlledPlan.status, 'ready');
+exact(resolveControlledProjectMerge(automaticReversedControlledPlan, {}), automaticExpectedBytes);
+const automaticControlledRoots = parseWireMessage(readContainer(automaticControlledBytes).payload);
+assert.equal(automaticControlledRoots.length, roots.length);
+for (const [ordinal, field] of roots.entries()) {
+  if (field.fieldNumber !== 50) exact(automaticControlledRoots[ordinal]!.encoded, field.encoded);
+}
 for (const name of Object.keys(originals)) load(name as keyof typeof originals);
 console.log(JSON.stringify({ status: 'passed', inputFingerprintsVerified: files.size, inputsUnchanged: true,
   inspectedScripts: records.filter(record => record.fieldNumber === 1).length, eligibleSimpleScripts: eligible.length,
@@ -195,4 +281,11 @@ console.log(JSON.stringify({ status: 'passed', inputFingerprintsVerified: files.
   controlledPlannerUnresolvedSourcesRefuseExport: true, retainedNativeGameplayEdits: nativeValues.edits.length,
   retainedExistingObjectEdits: controlledPlan.changes.length,
   controlledOutputBytes: controlledOutput.byteLength, controlledOutputSha256: fingerprint(controlledOutput),
+  automaticallyCombinedScripts: automaticPlan.edits.length, automaticallyCombinedSourcesReviewedExactly: true,
+  automaticBothContributorOrdersExact: true, automaticFullControlledPlannerExercised: true,
+  automaticControlledBothContributorOrdersExact: true, automaticUnrelatedRootFieldsExact: true,
+  automaticPriorAcceptedSceneLuaGameplayBytesPreserved: true,
+  automaticOutputBytes: automaticBytes.byteLength, automaticOutputSha256: fingerprint(automaticBytes),
+  automaticControlledOutputBytes: automaticControlledBytes.byteLength,
+  automaticControlledOutputSha256: fingerprint(automaticControlledBytes),
   nativeImportOrGameplayValidated: false, generatedGilFilesWritten: 0 }, null, 2));

@@ -92,6 +92,7 @@ export function createValidationGates({ mode, nodeExecutable, npmEntryPath, corp
       nodeGate('lua-conflict-conquest-corpus', ['scripts/verify-lua-conflict-corpus.ts', corpusDirectory]),
       nodeGate('native-rewire-conquest-corpus', ['scripts/verify-native-rewire-corpus.ts', corpusDirectory]),
       nodeGate('prefab-variable-conquest-corpus', ['scripts/verify-prefab-variable-corpus.ts', corpusDirectory]),
+      nodeGate('ui-content-conquest-corpus', ['scripts/verify-ui-content-corpus.ts', corpusDirectory]),
     ] : []),
     { ...nodeGate('browser-acceptance', ['scripts/test-browser.ts']), ...(browserError ? { preflightError: browserError } : {}) },
   ];

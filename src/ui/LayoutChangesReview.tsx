@@ -1,6 +1,7 @@
 import type { GraphPresentationReview } from '../core/graph-presentation-plan';
 import type { GraphPresentationValue } from '../core/graph-presentation-edits';
 import type { UiPropertyReview } from '../core/ui-property-plan';
+import type { UiContentReview } from '../core/ui-content-plan';
 import type { UiPropertyKind, UiPropertyPlatform } from '../core/ui-property-edits';
 import type { MergeResolutions, MergeSource } from '../core/types';
 import { PropertyChangesReview } from './PropertyChangesReview';
@@ -52,4 +53,16 @@ export function InterfaceLayoutReview({ reviews, ...props }: LayoutReviewProps &
     description="Each edit keeps the complete property vector for one control and input platform."
     conflictDescription="Choose one complete vector for each control property with competing edits."
     renderValue={value => <TupleValueText values={value} />} />;
+}
+
+export function InterfaceContentReview({ reviews, ...props }: LayoutReviewProps & { reviews: readonly UiContentReview[] }) {
+  return <PropertyChangesReview {...props} items={reviews.map(review => ({ ...review,
+    title: review.nodeName.trim() || `Control ${review.nodeIdentity}`,
+    context: review.kind === 'text' ? 'Text content' : 'Font size',
+    identity: `Control ${review.nodeIdentity}`,
+  }))} heading="UI text and font changes" conflictHeading="Choose UI text and font sizes" conflictRegion="UI content conflicts"
+    description="Text and font sizes are kept as complete saved values for each existing control."
+    conflictDescription="Choose one complete text or font size for each control with competing edits."
+    renderValue={value => typeof value === 'number' ? <span>{value}</span>
+      : <div className="property-annotation">{value || '(Empty text)'}</div>} />;
 }

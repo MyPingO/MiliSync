@@ -27,6 +27,7 @@ function graph(nodes: Uint8Array[], extras: Uint8Array[] = [scalar(100, 5n)], ca
 }
 interface FixtureOptions {
   target?: bigint; witnessTarget?: bigint; type?: bigint; witnessType?: bigint;
+  connected?: boolean;
   literal?: Uint8Array; sourceExtras?: Uint8Array[]; outputExtras?: Uint8Array[];
   witnessExtras?: Uint8Array[]; nodeExtras?: Uint8Array[]; extraNodes?: Uint8Array[];
   sourceIndex?: bigint; targetIndex?: bigint; category?: bigint; metadata?: bigint;
@@ -35,7 +36,7 @@ function fixture(options: FixtureOptions = {}): Uint8Array {
   const type = options.type ?? 5n;
   return graph([
     node(1n, [port(4n, type)]), node(2n, [port(4n, type, undefined, undefined, options.outputExtras, options.targetIndex)]),
-    node(3n, [port(3n, type, connection(options.target ?? 1n), options.literal, options.sourceExtras, options.sourceIndex)], options.nodeExtras),
+    node(3n, [port(3n, type, options.connected === false ? undefined : connection(options.target ?? 1n), options.literal, options.sourceExtras, options.sourceIndex)], options.nodeExtras),
     node(4n, [port(3n, options.witnessType ?? type, connection(options.witnessTarget ?? 2n), undefined, options.witnessExtras)]),
     node(5n, [port(4n, type)]), node(6n, [], [message(10, [scalar(1, 99n)])]), ...(options.extraNodes ?? []),
   ], [scalar(100, options.metadata ?? 5n)], options.category);
@@ -117,13 +118,65 @@ test('independent retargets to a shared witnessed output retain distinct node co
   assert.deepEqual(inspect(make(1n, 1n), make(2n, 2n)), { nodes: 4, connections: 3, changedNodes: 1, changedConnections: 2 });
 });
 
-test('no-op, connection addition or removal and flow changes are outside the profile', () => {
+test('no-op, unwitnessed connection additions, removals without literals and flow changes stay outside the profile', () => {
   assert.equal(inspect(fixture(), fixture()), undefined);
   const make = (edge?: Uint8Array) => graph([node(1n, [port(4n, 5n)]), node(2n, [port(3n, 5n, edge)])]);
   assert.equal(inspect(make(), make(connection(1n))), undefined);
   assert.equal(inspect(make(connection(1n)), make()), undefined);
   const flow = (target: bigint) => graph([node(1n, [message(4, [signature(1, 2n), signature(2, 2n), connection(target, 1n)])]), node(2n, []), node(3n, [])]);
   assert.equal(inspect(flow(2n), flow(3n)), undefined);
+});
+
+test('an existing primitive input can connect to a separately witnessed explicit output', () => {
+  for (const type of [3n, 4n, 5n]) for (const literal of [undefined, value(type), value(type, true)]) {
+    const baseline = fixture({ type, literal, connected: false });
+    const edited = fixture({ type, literal, target: 2n });
+    assert.deepEqual(inspect(baseline, edited), { nodes: 6, connections: 1, nextConnections: 2, changedNodes: 1, changedConnections: 1 });
+  }
+  const baseline = fixture({ connected: false });
+  assert.equal(inspect(baseline, fixture({ target: 1n })), undefined);
+  assert.equal(inspect(baseline, fixture({ target: 5n })), undefined);
+  assert.equal(inspect(baseline, fixture({ target: 999n })), undefined);
+});
+
+test('connection deletion retains an explicit primitive fallback and cannot introduce a default or literal edit', () => {
+  for (const type of [3n, 4n, 5n]) for (const literal of [value(type), value(type, true)]) {
+    const baseline = fixture({ type, literal });
+    const edited = fixture({ type, literal, connected: false });
+    assert.deepEqual(inspect(baseline, edited), { nodes: 6, connections: 2, nextConnections: 1, changedNodes: 1, changedConnections: 1 });
+  }
+  assert.equal(inspect(fixture(), fixture({ connected: false })), undefined);
+  assert.equal(inspect(fixture(), fixture({ connected: false, literal: value(5n) })), undefined);
+  assert.equal(inspect(fixture({ literal: value(5n) }), fixture({ connected: false, literal: value(5n, false, 2n, 2) })), undefined);
+  assert.equal(inspect(fixture({ literal: value(3n) }), fixture({ connected: false, literal: value(3n) })), undefined);
+});
+
+test('connection creation and removal cannot conceal bindings, persistent pins or opaque changes', () => {
+  for (const options of [
+    { sourceExtras: [scalar(7, 9n)] }, { sourceExtras: [signature(6, 5n)] },
+    { sourceExtras: [scalar(90, 1n)] }, { outputExtras: [scalar(7, 9n)] },
+    { nodeExtras: [message(10, [scalar(1, 1n)])] }, { literal: value(5n, true, 99n) },
+  ]) {
+    assert.equal(inspect(fixture({ literal: value(5n), ...options, connected: false }),
+      fixture({ literal: value(5n), ...options, target: 2n })), undefined);
+    assert.equal(inspect(fixture({ literal: value(5n), ...options, target: 2n }),
+      fixture({ literal: value(5n), ...options, connected: false })), undefined);
+  }
+  assert.equal(inspect(fixture({ connected: false }), fixture({ target: 2n, metadata: 6n })), undefined);
+});
+
+test('new connections check self-reference and cycles in the complete final dependency graph', () => {
+  const create = (firstTarget?: bigint, secondTarget?: bigint) => graph([
+    node(1n, [port(4n, 5n)]), node(2n, [port(4n, 5n)]),
+    node(3n, [port(4n, 5n), port(3n, 5n, firstTarget === undefined ? undefined : connection(firstTarget))]),
+    node(4n, [port(4n, 5n), port(3n, 5n, secondTarget === undefined ? undefined : connection(secondTarget))]),
+    node(5n, [port(3n, 5n, connection(3n))]), node(6n, [port(3n, 5n, connection(4n))]),
+  ]);
+  const baseline = create();
+  assert.equal(inspect(baseline, create(4n))?.nextConnections, 3);
+  assert.equal(inspect(baseline, create(undefined, 3n))?.nextConnections, 3);
+  assert.equal(inspect(baseline, create(4n, 3n)), undefined);
+  assert.equal(inspect(baseline, create(3n)), undefined);
 });
 
 test('hard graph limits do not silently fall back to a partial successful profile', () => {

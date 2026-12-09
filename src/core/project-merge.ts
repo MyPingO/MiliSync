@@ -11,6 +11,7 @@ import type { GameplayValueReview } from './gameplay-value-plan.ts';
 import type { GraphStructureReview } from './graph-structure-plan.ts';
 import type { GraphPresentationReview } from './graph-presentation-plan.ts';
 import type { UiPropertyReview } from './ui-property-plan.ts';
+import type { UiContentReview } from './ui-content-plan.ts';
 import type { ProjectChangeReport } from './project-change-report.ts';
 import { locateStandaloneAdditionSource } from './standalone-addition-source.ts';
 import { planDesktopMerge, resolveDesktopMerge } from './unified-standalone.ts';
@@ -48,6 +49,7 @@ export interface ProjectMergePlan extends DesktopMergePlan {
   graphStructureEdits?: GraphStructureReview[];
   graphPresentationEdits?: GraphPresentationReview[];
   uiPropertyEdits?: UiPropertyReview[];
+  uiContentEdits?: UiContentReview[];
   projectChangeReports?: { label: string; report: ProjectChangeReport }[];
 }
 
@@ -65,7 +67,7 @@ interface ProjectState {
 }
 
 interface LuaProjectState {
-  projectedPlan: MergePlan;
+  projectedPlan: DesktopMergePlan;
   scripts: LuaSourceMerge;
 }
 
@@ -255,14 +257,15 @@ function scriptChanges(edits: readonly LuaSourceEdit[], source: EditedSource): G
   }));
 }
 
-function planIndependentLuaMerge(sources: Record<'base' | EditedSource, ParsedGil>, scripts: LuaSourceMerge): ProjectMergePlan {
+function planIndependentLuaMerge(sources: Record<'base' | EditedSource, ParsedGil>, scripts: LuaSourceMerge,
+  allowControlledSceneEdits: boolean): ProjectMergePlan {
   const local = replaceLuaRoot(sources.local, scripts.localRoot, scripts.baseRoot);
   const incoming = replaceLuaRoot(sources.incoming, scripts.incomingRoot, scripts.baseRoot);
   const projectedLocal = parseGil(local);
   const projectedIncoming = parseGil(incoming);
-  requireCondition(inspectOverlay(sources.base, projectedLocal).eligible && inspectOverlay(sources.base, projectedIncoming).eligible,
+  requireCondition(allowControlledSceneEdits || (inspectOverlay(sources.base, projectedLocal).eligible && inspectOverlay(sources.base, projectedIncoming).eligible),
     'Independent Lua merging cannot discard other changes: only verified existing-object transforms and ordinary save metadata may accompany source edits.');
-  const projectedPlan = planMerge(sources.base.bytes, local, incoming);
+  const projectedPlan = planDesktopMerge(sources.base.bytes, local, incoming);
   requireCondition(projectedPlan.blockers.length === 0,
     'The remaining scene edits cannot be combined safely with the Lua sources.');
   const plan: ProjectMergePlan = {
@@ -275,7 +278,8 @@ function planIndependentLuaMerge(sources: Record<'base' | EditedSource, ParsedGi
     ...(scripts.conflicts.length ? { luaSourceConflicts: structuredClone(scripts.conflicts), status: 'conflicts' as const } : {}),
     warnings: [...projectedPlan.warnings,
       'Existing Lua sources are selected independently by script identity. Other script records and metadata remain exact.',
-      ...(scripts.conflicts.length ? ['Competing Lua edits require a complete source choice for each script. Source lines are not automatically combined.'] : []),
+      ...(scripts.edits.some(edit => edit.combinedSource) ? ['Non-overlapping Lua line edits have been combined. Review the complete combined source; code is never executed during merging.'] : []),
+      ...(scripts.conflicts.length ? ['Overlapping or ambiguous Lua edits require a complete source choice for each script.'] : []),
       'Lua behavior and inter-script dependencies are not validated. Import and test the combined project in Miliastra.'],
   };
   luaProjectStates.set(plan, { projectedPlan, scripts });
@@ -284,7 +288,7 @@ function planIndependentLuaMerge(sources: Record<'base' | EditedSource, ParsedGi
 
 function resolveIndependentLuaMerge(state: LuaProjectState, resolutions: MergeResolutions): Uint8Array {
   const resolved = resolveLuaSourceChoices(state.scripts, resolutions);
-  const projected = parseGil(resolveMerge(state.projectedPlan, resolved.ordinary));
+  const projected = parseGil(resolveDesktopMerge(state.projectedPlan, resolved.ordinary));
   const output = replaceLuaRoot(projected, state.scripts.baseRoot, resolved.mergedRoot);
   const verified = parseGil(output);
   requireCondition(containerMetadataEqual(projected, verified) && verified.rootFields.length === projected.rootFields.length,
@@ -315,7 +319,7 @@ export function planProjectMerge(baseBytes: Uint8Array, localBytes: Uint8Array, 
     let luaBlocker = '';
     try {
       const scripts = mergeLuaSources(sources.base.rootFields, sources.local.rootFields, sources.incoming.rootFields, allowLuaSourceConflicts);
-      if (scripts) return planIndependentLuaMerge(sources, scripts);
+      if (scripts) return planIndependentLuaMerge(sources, scripts, allowLuaSourceConflicts);
     } catch (error) {
       luaBlocker = error instanceof Error ? error.message : 'Independent Lua source verification failed.';
     }

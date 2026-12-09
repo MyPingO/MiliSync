@@ -211,7 +211,7 @@ function rootSnapshot(bytes: Uint8Array) {
   requireCondition(matching.length <= 1 && matching.every(field => field.wireType === 2), 'Duplicate or unsupported UI root collection.');
   return { container, roots, root: matching[0], budget };
 }
-function inspectSnapshot(snapshot: ReturnType<typeof rootSnapshot>): UiPropertySite[] {
+function inspectSnapshot(snapshot: ReturnType<typeof rootSnapshot>, normalizedRootOutput?: (root: Uint8Array) => void, collectSites = true): UiPropertySite[] {
   const { root, budget } = snapshot;
   if (!root) return [];
   const section = parts({ field: root, path: [] }, budget);
@@ -229,6 +229,7 @@ function inspectSnapshot(snapshot: ReturnType<typeof rootSnapshot>): UiPropertyS
   }
   validateForest(nodes, declaredRoots);
   const pending: PendingSite[] = [];
+  let siteCount = 0;
   const nodeReplacements = new Map<LocatedField, Uint8Array>();
   for (const node of nodes) {
     const slots = node.parts.filter(location => location.field.fieldNumber === 505).map(location => ({ location, parts: parts(location, budget) }));
@@ -254,14 +255,16 @@ function inspectSnapshot(snapshot: ReturnType<typeof rootSnapshot>): UiPropertyS
     if (!layout) continue;
     try {
       const normalized = normalizeLayout(node, layout.location, layout.parts, nodeName, budget);
-      requireCondition(pending.length + normalized.sites.length <= uiPropertyLimits.sites, 'UI property inventory exceeds its site limit.');
-      pending.push(...normalized.sites);
+      siteCount += normalized.sites.length;
+      requireCondition(siteCount <= uiPropertyLimits.sites, 'UI property inventory exceeds its site limit.');
+      if (collectSites) pending.push(...normalized.sites);
       nodeReplacements.set(node.location, replaceLengthDelimitedPayload(node.location.field, concatenateBytes(node.parts.map(location => location === layout.location ? normalized.encoded : location.field.encoded))));
     } catch (error) {
       if (!(error instanceof UnsupportedLayout)) throw error;
     }
   }
   const normalizedRoot = replaceLengthDelimitedPayload(root, concatenateBytes(section.map(location => nodeReplacements.get(location) ?? location.field.encoded)));
+  normalizedRootOutput?.(normalizedRoot);
   const contextFingerprint = sha256Fingerprint(normalizedRoot);
   return pending.map(site => ({ ...site, contextFingerprint }));
 }
@@ -269,6 +272,12 @@ function inspectSnapshot(snapshot: ReturnType<typeof rootSnapshot>): UiPropertyS
 /** Inspect only the existing four-platform numeric layout profile; unknown payloads remain inert. */
 export function inspectUiProperties(bytes: Uint8Array): UiPropertySite[] {
   return inspectSnapshot(rootSnapshot(bytes));
+}
+/** Build read-only context with only the already admitted layout vectors replaced by placeholders. */
+export function normalizeUiPropertyRoot(bytes: Uint8Array): Uint8Array | undefined {
+  let normalizedRoot: Uint8Array | undefined;
+  inspectSnapshot(rootSnapshot(bytes), root => { normalizedRoot = root; }, false);
+  return normalizedRoot;
 }
 export function sameUiPropertyContext(first: UiPropertySite, second: UiPropertySite): boolean {
   return first.identity === second.identity && first.nodeIdentity === second.nodeIdentity && first.nodeName === second.nodeName

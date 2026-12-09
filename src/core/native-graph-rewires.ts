@@ -4,7 +4,7 @@ import { bytesEqual, concatenateBytes, encodeBytesField, encodeUnsignedField, pa
 import type { WireField } from './vendor/binary/wire.ts';
 
 export interface NativeRewireBudget { fields: number; nodes: number; connections: number; rewireWork?: number }
-export interface NativeRewireSummary { nodes: number; connections: number; changedNodes: number; changedConnections: number }
+export interface NativeRewireSummary { nodes: number; connections: number; nextConnections?: number; changedNodes: number; changedConnections: number }
 interface Signature { kind: bigint; index: bigint; bytes: Uint8Array }
 interface Port { field: WireField; parts: readonly WireField[]; shell?: Signature; kernel?: Signature; edges: Edge[] }
 interface Edge { field: WireField; target: bigint; shell: Signature; kernel: Signature }
@@ -15,6 +15,7 @@ interface Node {
 }
 interface Inventory { nodes: Map<bigint, Node>; adjacency: Map<bigint, Set<bigint>>; connections: number }
 interface InputConnection { edge: Edge; type: bigint }
+interface InputPortProfile { edge?: Edge; type: bigint; hasLiteral: boolean }
 interface Replacement { node: bigint; portOrdinal: number; original: WireField; edited: WireField }
 const maximumInteger = 2_147_483_647n;
 const primitiveTypes = new Set([3n, 4n, 5n]);
@@ -158,13 +159,17 @@ function explicitOutput(graph: Inventory, edge: Edge, type: bigint): boolean {
       encodeUnsignedField(1, edge.target), encodeBytesField(2, edge.shell.bytes), encodeBytesField(3, edge.kernel.bytes),
     ])));
 }
+function inputPortProfile(graph: Inventory, node: Node, port: Port, budget: NativeRewireBudget, valueBudget: GameplayValueReadBudget): InputPortProfile | undefined {
+  if (!unambiguousStaticPort(node, port, 3n) || port.edges.length > 1
+    || !['1:2,2:2,4:0', '1:2,2:2,3:2,4:0', '1:2,2:2,4:0,5:2', '1:2,2:2,3:2,4:0,5:2'].includes(shape(port.parts))) return undefined;
+  const type = integer(unique(port.parts, 4)), edge = port.edges[0], literal = unique(port.parts, 3);
+  if (type === undefined || !primitiveTypes.has(type) || (edge && !explicitOutput(graph, edge, type))
+    || !supportedValue(literal, type, budget, valueBudget)) return undefined;
+  return { ...(edge ? { edge } : {}), type, hasLiteral: literal !== undefined };
+}
 function inputConnection(graph: Inventory, node: Node, port: Port, budget: NativeRewireBudget, valueBudget: GameplayValueReadBudget): InputConnection | undefined {
-  if (!unambiguousStaticPort(node, port, 3n) || port.edges.length !== 1
-    || !['1:2,2:2,4:0,5:2', '1:2,2:2,3:2,4:0,5:2'].includes(shape(port.parts))) return undefined;
-  const type = integer(unique(port.parts, 4)), edge = port.edges[0]!;
-  if (type === undefined || !primitiveTypes.has(type) || !explicitOutput(graph, edge, type)
-    || !supportedValue(unique(port.parts, 3), type, budget, valueBudget)) return undefined;
-  return { edge, type };
+  const profile = inputPortProfile(graph, node, port, budget, valueBudget);
+  return profile?.edge ? { edge: profile.edge, type: profile.type } : undefined;
 }
 function connectionKey(connection: InputConnection): string {
   return connection.type + ':' + connection.edge.field.encoded.join(',');
@@ -190,10 +195,14 @@ function reaches(graph: Inventory, start: bigint, target: bigint, budget: Native
 }
 function changedPort(original: WireField, edited: WireField, budget: NativeRewireBudget): boolean {
   const first = parse(original, budget), second = parse(edited, budget);
-  requireProfile(first.length === second.length);
   const connection = unique(first, 5), next = unique(second, 5);
-  requireProfile(connection?.wireType === 2 && next?.wireType === 2 && !bytesEqual(connection.encoded, next.encoded));
-  const expected = replaceLengthDelimitedPayload(original, concatenateBytes(first.map(field => field === connection ? next.encoded : field.encoded)));
+  requireProfile(connection || next);
+  requireProfile((!connection || connection.wireType === 2) && (!next || next.wireType === 2));
+  requireProfile(!connection || !next || !bytesEqual(connection.encoded, next.encoded));
+  const retained = first.filter(field => field !== connection);
+  const expected = replaceLengthDelimitedPayload(original, concatenateBytes([
+    ...retained.map(field => field.encoded), ...(next ? [next.encoded] : []),
+  ]));
   return bytesEqual(expected, edited.encoded);
 }
 function locateReplacements(original: WireField, edited: WireField, budget: NativeRewireBudget): Replacement[] {
@@ -230,7 +239,7 @@ export function inspectNativeDataRewire(original: WireField, edited: WireField, 
   try {
     const replacements = locateReplacements(original, edited, budget);
     const before = inventory(parse(original, budget), budget), after = inventory(parse(edited, budget), budget);
-    requireProfile(before.nodes.size === after.nodes.size && before.connections === after.connections);
+    requireProfile(before.nodes.size === after.nodes.size);
     const valueBudget = createGameplayValueReadBudget();
     const witnesses = new Map<string, Set<bigint>>();
     for (const node of before.nodes.values()) for (const port of node.ports) {
@@ -246,14 +255,21 @@ export function inspectNativeDataRewire(original: WireField, edited: WireField, 
       const previousPort = previousNode.ports[replacement.portOrdinal], nextPort = nextNode.ports[replacement.portOrdinal];
       requireProfile(previousPort && nextPort && bytesEqual(previousPort.field.encoded, replacement.original.encoded)
         && bytesEqual(nextPort.field.encoded, replacement.edited.encoded));
-      const previous = inputConnection(before, previousNode, previousPort, budget, valueBudget);
-      const next = inputConnection(after, nextNode, nextPort, budget, valueBudget);
+      const previous = inputPortProfile(before, previousNode, previousPort, budget, valueBudget);
+      const next = inputPortProfile(after, nextNode, nextPort, budget, valueBudget);
       requireProfile(previous && next && previous.type === next.type);
-      requireProfile(previous.edge.target !== next.edge.target || !sameSignature(previous.edge.shell, next.edge.shell));
-      requireProfile([...witnesses.get(connectionKey(next)) ?? []].some(owner => owner !== replacement.node));
-      requireProfile(!reaches(after, next.edge.target, replacement.node, budget));
+      if (previous.edge && next.edge) {
+        requireProfile(previous.edge.target !== next.edge.target || !sameSignature(previous.edge.shell, next.edge.shell));
+      }
+      if (next.edge) {
+        requireProfile([...witnesses.get(connectionKey({ type: next.type, edge: next.edge })) ?? []].some(owner => owner !== replacement.node));
+        requireProfile(!reaches(after, next.edge.target, replacement.node, budget));
+      } else {
+        requireProfile(previous.edge && next.hasLiteral);
+      }
     }
     return { nodes: before.nodes.size, connections: before.connections,
+      ...(before.connections !== after.connections ? { nextConnections: after.connections } : {}),
       changedNodes: new Set(replacements.map(replacement => replacement.node)).size, changedConnections: replacements.length };
   } catch (error) {
     if (error instanceof UnsupportedRewire) return undefined;

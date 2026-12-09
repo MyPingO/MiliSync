@@ -4,6 +4,23 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## In progress — scene structure, Lua lines, UI content and graph connections
+
+The current implementation chunk connects four bounded expansions to Independent imports:
+
+- Verified static scene additions/deletions and collision choices normalize through each untouched import. All five complete original files and the final composed output are screened for affected object identities, including fresh collision allocations.
+- Non-overlapping edits to eligible existing Lua sources combine automatically, preserving exact UTF-8 bytes and line endings. Overlap or ambiguous repeated-line alignment retains the complete-source choice. Review exposes the complete combined source lazily.
+- Existing UI text and font sizes compose with layout vectors. Text, font, scene, Lua and whole-graph conflicts all remain independent export gates.
+- Existing native data connections can be created using an original witnessed output, or removed when an unchanged supported saved fallback exists. Other graph data stays exact, and final visible dependency cycles remain checked.
+
+The complete working core suite passed 585 tests with ten optional-fixture skips (595 total), and the production build passed. The first core run exposed an earlier duplicate-identity refusal in the scene adapter; its no-structure path now delegates to the previous projector, preserving existing refusal behavior. Full browser and clean consolidated validation remain to be completed. Two new browser workflows passed; the mixed-conflict test needed its locator aligned with the actual complete object label and is being rerun. The retained native Lua replay combines all thirteen sources with prior scene/gameplay edits; UI replay covers 712 values on 356 controls plus 32 layout changes. Both match independent reconstruction in both contributor orders. The native connection creation/removal replay is in progress. These are constructed source checks, not new native editor acceptance.
+
+The standard runner now includes UI content, for eleven source gates and sixteen Windows gates. Use the same eight-file corpus. The previous accepted native static outputs are replayed through constructed controls without changing archived native files; their actual edited histories contain unexplained post-control metadata and remain refused in Independent imports. Conquest has no static records eligible for this structural profile; its broader prefab/component operations remain blocked.
+
+Resume by completing the active verifiers, focused browser checks, updated documentation, clean consolidated validation and a final evidence checkpoint. Preserve the historical accepted source below until a new complete run is recorded.
+
+## Previous complete source validation
+
 **Current validated and published source: `79e4109d5264f31c48f42e576e258a76e2ff30bb`.** All ten consolidated source gates passed. The [completed receipt](../validation/project-preservation/combined-workflows-source-2026-12-09.json) retains the summary, logs, source-tree equivalence, eight original-file fingerprints and 23 synthetic screenshots. There were 526 passing core tests, 42 passing browser tests and 16 passing release/update-tooling tests, with zero failures and 15 optional checks skipped across those suites.
 
 The clean local validation commit was `07d014a71cd4c5fc1d60ba53cf9fa0ea9dfd408f`. Publication changed only commit metadata: the complete Git tree `c5f2a509749e4fe646d10474c9091aeb67c13f0f` matches the fetched GitHub source exactly. The tested source and eight original files remained unchanged throughout validation.

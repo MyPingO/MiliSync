@@ -2,6 +2,15 @@
 
 ## Current work — December 9, 2026
 
+### Scene structure, Lua lines, UI text and graph connections
+
+- [x] Integrate verified standalone static additions, deletions and collision handling into the five-file Independent-import path, with complete original/output reference screens.
+- [x] Add bounded non-overlapping Lua line merging and retain complete-source conflicts for overlapping or ambiguous edits.
+- [x] Add existing text-control content and font sizes, preserving all other UI context and composing with layout vectors.
+- [x] Extend witnessed native data connections to creation and removal with unchanged supported fallback values.
+- [ ] Complete combined browser review/export checks, native-record corpus replays and the clean eleven-gate source validation.
+- [ ] Publish the validated source and exact evidence checkpoint; retain native editor and Windows acceptance as separate gates.
+
 The current capability expansion is tracked in [the active progress note](progress.md), including recovery instructions and completed checkpoints. Direct structured gameplay values, independent existing-node graph positions/notes, and existing UI property vectors are implemented with exact reconstruction and mixed conflict tests. The completed previous Windows baseline is `b4c8741`: all eleven automated gates passed across the original run and targeted environment retries; see the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json). New native profile acceptance and signed delivery remain open.
 
 ### Complete Lua, native connections and linked prefab variables

@@ -8,10 +8,10 @@ const sourceLabels: Record<MergeSource, string> = {
   base: 'Shared starting version', local: 'My copy', incoming: 'Teammate copy',
 };
 
-function LuaSourceText({ text }: { text: string }) {
+export function LuaSourceText({ text, summary = 'View complete source' }: { text: string; summary?: string }) {
   const [expanded, setExpanded] = useState(false);
   return <details className="lua-source-preview" onToggle={event => setExpanded(event.currentTarget.open)}>
-    <summary>View complete source</summary>
+    <summary>{summary}</summary>
     {expanded && <pre>{text || '(Empty source)'}</pre>}
   </details>;
 }
@@ -24,7 +24,7 @@ export function LuaConflictReview({ conflicts, resolutions, disabled, onResolve 
 }) {
   return <section className="conflict-section lua-conflict-review" aria-label="Lua source conflicts">
     <div className="section-heading"><div><h2>Choose complete Lua sources</h2>
-      <p>Choose one saved source for each script. MiliSync does not combine or execute source lines.</p></div>
+      <p>These edits overlap or cannot be matched unambiguously. Choose one complete source for each script.</p></div>
       <span className="subtle-tag">{conflicts.filter(conflict => resolutions[conflict.id]).length} / {conflicts.length} decided</span>
     </div>
     {conflicts.map(conflict => <fieldset key={conflict.id} className={'conflict-card' + (resolutions[conflict.id] ? ' conflict-decided' : '')}

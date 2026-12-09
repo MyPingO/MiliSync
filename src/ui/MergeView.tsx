@@ -6,8 +6,8 @@ import type { GameplayValue } from '../core/gameplay-values';
 import { MergeAnalysisError, MergeSession } from '../merge-session';
 import type { MergeMode, ProjectChangeReviewEntry } from '../merge-session';
 import { GraphReview } from './GraphReview';
-import { LuaConflictReview } from './LuaConflictReview';
-import { GraphLayoutReview, InterfaceLayoutReview, TupleValueText } from './LayoutChangesReview';
+import { LuaConflictReview, LuaSourceText } from './LuaConflictReview';
+import { GraphLayoutReview, InterfaceLayoutReview, InterfaceContentReview, TupleValueText } from './LayoutChangesReview';
 import { ProjectChangeReview } from './ProjectChangeReview';
 import type { DesktopMergeConflict, DesktopMergePlan, WholeObjectConflict } from '../core/unified-standalone';
 import type { DecorationTransformTarget, GilChange, MergeResolutions, MergeSource, TransformTarget, Vector3 } from '../core/types';
@@ -86,7 +86,8 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     && (plan.gameplayValueEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id])
     && (plan.graphStructureEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id])
     && (plan.graphPresentationEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id])
-    && (plan.uiPropertyEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id]));
+    && (plan.uiPropertyEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id])
+    && (plan.uiContentEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id]));
 
   function changeRevision(role: RevisionRole, revisionId: string) {
     analysisSequence.current += 1;
@@ -322,7 +323,8 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
   const graphConflicts = graphs.filter(edit => edit.source === 'conflict');
   const graphPresentation = plan.graphPresentationEdits ?? [];
   const uiProperties = plan.uiPropertyEdits ?? [];
-  const propertyReviews = [...graphPresentation, ...uiProperties];
+  const uiContent = plan.uiContentEdits ?? [];
+  const propertyReviews = [...graphPresentation, ...uiProperties, ...uiContent];
   const luaConflicts = plan.luaSourceConflicts ?? [];
   const luaConflictIdentities = new Set(luaConflicts.map(conflict => conflict.identity));
   const ordinaryRemaining = plan.conflicts.filter(conflict => !resolutions[conflict.id]).length;
@@ -343,7 +345,7 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
       <p>The comparison uses verified edits projected onto the shared starting version. The original revisions are unchanged.</p>
       <ul className="control-verification-list">{(['local', 'incoming'] as const).map(source => {
         const summary = plan.controlledProject![source];
-        return <li key={source}><strong>{sourceLabels[source]}</strong><span>{summary.descriptorChanges} descriptor changes isolated · {summary.registryRecords} registry replacements · {summary.transformChanges} object vectors · {summary.scriptChanges} Lua sources · {summary.gameplayChanges ?? 0} gameplay values · {summary.graphChanges ?? 0} complete graphs · {summary.graphPresentationChanges ?? 0} graph layout properties · {summary.uiPropertyChanges ?? 0} UI layout properties</span></li>;
+        return <li key={source}><strong>{sourceLabels[source]}</strong><span>{summary.descriptorChanges} descriptor changes isolated · {summary.registryRecords} registry replacements · {summary.transformChanges} object vectors · {summary.structuralChanges ?? 0} object additions or deletions · {summary.scriptChanges} Lua sources · {summary.gameplayChanges ?? 0} gameplay values · {summary.graphChanges ?? 0} complete graphs · {summary.graphPresentationChanges ?? 0} graph layout properties · {summary.uiPropertyChanges ?? 0} UI layout properties · {summary.uiContentChanges ?? 0} UI text or font values</span></li>;
       })}</ul>
       <p className="help-text">Full reference closure has not been established. Import the result into Miliastra and test it before continuing.</p>
     </section>}
@@ -363,7 +365,10 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
 
     {plan.nativeDescriptorAudit && <section className="panel structural-review" aria-label="Native descriptor diagnostic"><div className="panel-heading"><h3>Possible native identifier rewrites</h3></div><ul>{(['local', 'incoming'] as const).map(source => <li key={source}><div><strong>{sourceLabels[source]} · {plan.nativeDescriptorAudit![source].matchedValueChanges} matching changes</strong><p>{plan.nativeDescriptorAudit![source].roots.filter(root => root.descriptorOnlyReconstruction).length} save sections can be reconstructed using only these descriptor changes.</p></div></li>)}</ul><p className="help-text">Diagnostic only. These changes have not been proven safe to discard or renumber. Export remains blocked.</p></section>}
 
-    {scripts.length > 0 && <section className="panel structural-review" aria-label="Lua source changes"><div className="panel-heading"><h3>Lua source changes</h3><span className="count-badge">{scripts.length}</span></div><ul>{scripts.map(script => <li key={script.identity}><div><strong>{script.name || script.filename}</strong><p>{script.filename} · {luaConflictIdentities.has(script.identity) ? 'Both copies · choose complete source below' : script.source === 'both' ? 'Both copies' : sourceLabels[script.source]}</p></div></li>)}</ul><p className="help-text">Existing script identities and metadata stay unchanged. Test the combined scripts in Miliastra.</p></section>}
+    {scripts.length > 0 && <section className="panel structural-review" aria-label="Lua source changes"><div className="panel-heading"><h3>Lua source changes</h3><span className="count-badge">{scripts.length}</span></div><ul>{scripts.map(script => <li key={script.identity}><div><strong>{script.name || script.filename}</strong><p>{script.filename} · {luaConflictIdentities.has(script.identity) ? 'Both copies · choose complete source below' : script.combinedSource ? 'Combined non-overlapping lines' : script.source === 'both' ? 'Both copies' : sourceLabels[script.source]}</p>
+      {script.combinedSource && <><p>{script.combinedSource.bytes.toLocaleString()} bytes · {script.combinedSource.localChangeCount} change regions from my copy · {script.combinedSource.incomingChangeCount} from teammate copy</p>
+        <LuaSourceText text={script.combinedSource.text} summary="View complete combined source" /></>}
+    </div></li>)}</ul><p className="help-text">Existing script identities and metadata stay unchanged. Test the combined scripts in Miliastra.</p></section>}
 
     {gameplay.length > 0 && <section className="panel structural-review" aria-label="Gameplay value changes">
       <div className="panel-heading"><h3>Gameplay value changes</h3><span className="count-badge">{gameplay.length}</span></div>
@@ -398,6 +403,8 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
     {graphPresentation.length > 0 && <GraphLayoutReview reviews={graphPresentation} resolutions={resolutions}
       disabled={disabled || plan.blockers.length > 0} onResolve={onResolve} />}
     {uiProperties.length > 0 && <InterfaceLayoutReview reviews={uiProperties} resolutions={resolutions}
+      disabled={disabled || plan.blockers.length > 0} onResolve={onResolve} />}
+    {uiContent.length > 0 && <InterfaceContentReview reviews={uiContent} resolutions={resolutions}
       disabled={disabled || plan.blockers.length > 0} onResolve={onResolve} />}
 
     {plan.warnings.length > 0 && <details className="merge-limitations"><summary><Icon name="info" size={16} /><span>Merge limitations</span><Icon name="chevron" size={13} /></summary><div>{[...new Set(plan.warnings)].map(warning => <p key={warning}>{warning}</p>)}{plan.conflicts.filter(conflict => conflict.kind === 'metadata').map(conflict => <div className="metadata-details" key={conflict.id}><p>Changed save sections: {conflict.rootFields.join(', ')}. All sections in this save-information choice are selected together.</p><dl><dt>Shared version</dt><dd>{conflict.base}</dd><dt>My copy</dt><dd>{conflict.local}</dd><dt>Teammate copy</dt><dd>{conflict.incoming}</dd></dl></div>)}</div></details>}

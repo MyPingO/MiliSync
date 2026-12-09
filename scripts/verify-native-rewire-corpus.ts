@@ -42,13 +42,14 @@ function graphRecords(bytes: Uint8Array) {
   return { container, roots, root, wrappers: parts(root) };
 }
 function graphOf(wrapper: WireField): WireField | undefined { return wrapper.fieldNumber === 1 ? single(parts(wrapper), 1) : undefined; }
-interface ObservedEdge { node: WireField; pin: WireField; edge: WireField; owner: bigint; target: bigint; type: bigint }
+interface ObservedInput { node: WireField; pin: WireField; owner: bigint; type: bigint; portOrdinal: number }
+interface ObservedEdge extends ObservedInput { edge: WireField; target: bigint }
 function observedEdges(graph: WireField): ObservedEdge[] {
   const fields = parts(graph), identity = parts(single(fields, 1));
   if (integer(identity[0]) !== 10000n || integer(identity[1]) !== 20000n || integer(identity[2]) !== 21001n) return [];
   const nodes = new Map(fields.filter(field => field.fieldNumber === 3).map(field => [integer(single(parts(field), 1)), field]));
   const result: ObservedEdge[] = [];
-  for (const [owner, node] of nodes) for (const pin of parts(node).filter(field => field.fieldNumber === 4)) {
+  for (const [owner, node] of nodes) for (const [portOrdinal, pin] of parts(node).filter(field => field.fieldNumber === 4).entries()) {
     const pinParts = parts(pin), source = parts(single(pinParts, 1)), type = integer(single(pinParts, 4));
     if (owner === undefined || type === undefined || ![3n, 4n, 5n].includes(type) || integer(source[0]) !== 3n) continue;
     if (!['1:2,2:2,4:0,5:2', '1:2,2:2,3:2,4:0,5:2'].includes(shape(pinParts))) continue;
@@ -59,7 +60,7 @@ function observedEdges(graph: WireField): ObservedEdge[] {
       return shell && kernel && bytesEqual(shell.value, targetParts[1]!.value) && bytesEqual(kernel.value, targetParts[2]!.value)
         && integer(parts(shell)[0]) === 4n && integer(single(outputParts, 4)) === type;
     });
-    if (output.length === 1) result.push({ node, pin, edge, owner, target, type });
+    if (output.length === 1) result.push({ node, pin, edge, owner, target, type, portOrdinal });
   }
   return result;
 }
@@ -75,6 +76,54 @@ function rewriteGraph(graph: WireField, choices: readonly { source: ObservedEdge
     });
     return replaceLengthDelimitedPayload(node, concatenateBytes(newParts));
   })));
+}
+
+interface ConnectionChange { kind: 'addition' | 'removal'; source: ObservedInput; edge?: WireField }
+function inputKey(source: Pick<ObservedInput, 'owner' | 'portOrdinal'>): string { return source.owner + ':' + source.portOrdinal; }
+function observedUnconnectedInputs(graph: WireField): ObservedInput[] {
+  const result: ObservedInput[] = [];
+  for (const node of parts(graph).filter(field => field.fieldNumber === 3)) {
+    const owner = integer(single(parts(node), 1));
+    if (owner === undefined) continue;
+    for (const [portOrdinal, pin] of parts(node).filter(field => field.fieldNumber === 4).entries()) {
+      const pinParts = parts(pin), type = integer(single(pinParts, 4));
+      if (type !== undefined && [3n, 4n, 5n].includes(type) && integer(parts(single(pinParts, 1))[0]) === 3n
+        && ['1:2,2:2,4:0', '1:2,2:2,3:2,4:0'].includes(shape(pinParts))) result.push({ node, pin, owner, type, portOrdinal });
+    }
+  }
+  return result;
+}
+function indexedPins(graph: WireField): Map<string, WireField> {
+  const pins = new Map<string, WireField>();
+  for (const node of parts(graph).filter(field => field.fieldNumber === 3)) {
+    const owner = integer(single(parts(node), 1));
+    if (owner === undefined) continue;
+    for (const [portOrdinal, pin] of parts(node).filter(field => field.fieldNumber === 4).entries()) pins.set(inputKey({ owner, portOrdinal }), pin);
+  }
+  return pins;
+}
+function rewriteConnectionChanges(graph: WireField, changes: readonly ConnectionChange[]): Uint8Array {
+  const replacements = new Map(changes.map(change => [inputKey(change.source), change]));
+  assert.equal(replacements.size, changes.length);
+  let applied = 0;
+  const graphFields = parts(graph).map(node => {
+    if (node.fieldNumber !== 3) return node.encoded;
+    const nodeFields = parts(node), owner = integer(single(nodeFields, 1));
+    let portOrdinal = -1;
+    const revised = nodeFields.map(pin => {
+      if (pin.fieldNumber !== 4) return pin.encoded;
+      portOrdinal += 1;
+      const change = owner === undefined ? undefined : replacements.get(inputKey({ owner, portOrdinal }));
+      if (!change) return pin.encoded;
+      applied += 1;
+      return replaceLengthDelimitedPayload(pin, concatenateBytes([
+        ...parts(pin).filter(field => field.fieldNumber !== 5).map(field => field.encoded), ...(change.edge ? [change.edge.encoded] : []),
+      ]));
+    });
+    return replaceLengthDelimitedPayload(node, concatenateBytes(revised));
+  });
+  assert.equal(applied, changes.length);
+  return replaceLengthDelimitedPayload(graph, concatenateBytes(graphFields));
 }
 const baseline = graphRecords(load('Conquest_Baseline.gil'));
 const localControl = graphRecords(load('Control_A.gil')), incomingControl = graphRecords(load('Control_B.gil'));
@@ -193,10 +242,129 @@ for (const source of ['base', 'local', 'incoming'] as const) {
   if (source === 'incoming') expectedGraphs.set(conflictOrdinal!, alternative);
   exact(resolveControlledProjectMerge(conflictPlan, { [conflicts[0]!.id]: source }), replaceSelectedGraphs(priorBytes, expectedGraphs), 'Native graph source choice ' + source);
 }
+
+const expandedConnections = new Map(selected);
+const expandedAlternatives = new Map<number, Uint8Array>();
+let additionAttempts = 0, removalAttempts = 0, acceptedAdditions = 0, acceptedRemovals = 0;
+let graphsWithAdditions = 0, graphsWithRemovals = 0;
+for (const [ordinal, wrapper] of baseline.wrappers.entries()) {
+  const graph = graphOf(wrapper);
+  if (!graph) continue;
+  const edges = observedEdges(graph);
+  if (!edges.length) continue;
+  const matching = [localControl, incomingControl, prior].map(source => graphOf(source.wrappers[ordinal]!));
+  if (!matching.every(record => record && bytesEqual(record.encoded, graph.encoded))) continue;
+  const previousBytes = selected.get(ordinal);
+  const startingGraph = previousBytes ? parseWireMessage(previousBytes)[0]! : graph;
+  const previousCount = previousBytes ? inspectNativeDataRewire(graph, startingGraph, budget())!.changedConnections : 0;
+  const startingPins = indexedPins(startingGraph);
+  const changes: ConnectionChange[] = [];
+  let added = 0, removed = 0, graphAdditionAttempts = 0;
+  const admitted = (change: ConnectionChange): boolean => {
+    const trial = [...changes, change];
+    const edited = parseWireMessage(rewriteConnectionChanges(startingGraph, trial))[0]!;
+    const summary = inspectNativeDataRewire(graph, edited, budget());
+    if (!summary) return false;
+    assert.equal(summary.changedConnections, previousCount + trial.length);
+    const countChange = trial.reduce((total, item) => total + (item.kind === 'addition' ? 1 : -1), 0);
+    assert.equal(summary.nextConnections ?? summary.connections, summary.connections + countChange);
+    changes.push(change);
+    return true;
+  };
+  for (const source of observedUnconnectedInputs(graph)) {
+    if (added >= 8 || graphAdditionAttempts >= 128 || additionAttempts >= 2048) break;
+    const destinations = new Set<string>();
+    for (const destination of edges) {
+      if (graphAdditionAttempts >= 128 || additionAttempts >= 2048) break;
+      if (destination.owner === source.owner || destination.type !== source.type || destination.target === source.owner) continue;
+      const encoded = destination.edge.encoded.join(',');
+      if (destinations.has(encoded)) continue;
+      destinations.add(encoded);
+      graphAdditionAttempts += 1;
+      additionAttempts += 1;
+      if (admitted({ kind: 'addition', source, edge: destination.edge })) { added += 1; break; }
+    }
+  }
+  for (const source of edges) {
+    if (removed >= 8 || removalAttempts >= 2048) break;
+    const retained = startingPins.get(inputKey(source));
+    if (!single(parts(source.pin), 3) || !retained || !bytesEqual(source.pin.encoded, retained.encoded)) continue;
+    removalAttempts += 1;
+    if (admitted({ kind: 'removal', source })) removed += 1;
+  }
+  if (!changes.length) continue;
+  acceptedAdditions += added;
+  acceptedRemovals += removed;
+  graphsWithAdditions += added > 0 ? 1 : 0;
+  graphsWithRemovals += removed > 0 ? 1 : 0;
+  expandedConnections.set(ordinal, rewriteConnectionChanges(startingGraph, changes));
+  if (previousCount + changes.length > 1) expandedAlternatives.set(ordinal, rewriteConnectionChanges(startingGraph, changes.slice(0, -1)));
+}
+assert.ok(acceptedAdditions > 0 && acceptedRemovals > 0, 'The retained native corpus must supply actual eligible additions and removals.');
+const expandedOutput = replaceSelectedGraphs(priorBytes, expandedConnections);
+const expandedRecords = graphRecords(expandedOutput);
+for (const [ordinal, root] of prior.roots.entries()) if (root !== prior.root) assert.ok(bytesEqual(root.encoded, expandedRecords.roots[ordinal]!.encoded));
+for (const [ordinal, wrapper] of expandedRecords.wrappers.entries()) {
+  const expected = expandedConnections.get(ordinal);
+  assert.ok(expected ? bytesEqual(graphOf(wrapper)!.encoded, expected) : bytesEqual(wrapper.encoded, prior.wrappers[ordinal]!.encoded));
+}
+const expandedEntries = [...expandedConnections.entries()];
+const localConnections = new Map(expandedEntries.filter((_, ordinal) => ordinal % 2 === 0));
+const incomingConnections = new Map(expandedEntries.filter((_, ordinal) => ordinal % 2 === 1));
+const expandedLocal = replaceSelectedGraphs(localOrdinary, localConnections);
+const expandedIncoming = replaceSelectedGraphs(incomingOrdinary, incomingConnections);
+for (const [control, ordinary, edited, selectedGraphs] of [
+  [localControlBytes, localOrdinary, expandedLocal, localConnections],
+  [incomingControlBytes, incomingOrdinary, expandedIncoming, incomingConnections],
+] as const) {
+  const extracted = stripControlledGraphEdits(baselineBytes, control, replaceSelectedGraphs(control, selectedGraphs));
+  assert.equal(extracted.edits.length, selectedGraphs.size);
+  exact(extracted.stripped, control, 'Expanded native graph reversal');
+  exact(applyControlledGraphEdits(ordinary, extracted.edits), edited, 'Expanded native graph reconstruction');
+}
+const expandedInputs = { ...inputs, localEdited: expandedLocal, incomingEdited: expandedIncoming };
+const expandedPlan = planControlledProjectMerge(expandedInputs);
+assert.equal(expandedPlan.status, 'ready', JSON.stringify(expandedPlan.blockers));
+assert.equal(expandedPlan.graphStructureEdits!.length, expandedConnections.size);
+assert.equal(expandedPlan.graphStructureEdits!.reduce((total, review) => total + review.localChanges.changedConnections + review.incomingChanges.changedConnections, 0),
+  acceptedRewires + acceptedAdditions + acceptedRemovals);
+assert.equal(expandedPlan.gameplayValueEdits!.length, 3);
+assert.equal(expandedPlan.changes.length, 1);
+assert.equal(expandedPlan.luaSourceEdits!.length, 1);
+exact(resolveControlledProjectMerge(expandedPlan, {}), expandedOutput, 'Expanded complete controlled planner');
+const expandedReversed = planControlledProjectMerge({ ...expandedInputs, localControl: incomingControlBytes, incomingControl: localControlBytes,
+  localEdited: expandedIncoming, incomingEdited: expandedLocal });
+assert.equal(expandedReversed.status, 'ready', JSON.stringify(expandedReversed.blockers));
+exact(resolveControlledProjectMerge(expandedReversed, {}), expandedOutput, 'Expanded reversed contributors');
+const expandedConflictOrdinal = [...localConnections.keys()].find(ordinal => expandedAlternatives.has(ordinal));
+assert.notEqual(expandedConflictOrdinal, undefined);
+const expandedAlternative = expandedAlternatives.get(expandedConflictOrdinal!)!;
+const expandedConflictingIncoming = new Map(incomingConnections);
+expandedConflictingIncoming.set(expandedConflictOrdinal!, expandedAlternative);
+const expandedConflictPlan = planControlledProjectMerge({ ...expandedInputs,
+  incomingEdited: replaceSelectedGraphs(incomingOrdinary, expandedConflictingIncoming) });
+assert.equal(expandedConflictPlan.status, 'conflicts');
+const expandedConflicts = expandedConflictPlan.graphStructureEdits!.filter(review => review.source === 'conflict');
+assert.equal(expandedConflicts.length, 1);
+assert.throws(() => resolveControlledProjectMerge(expandedConflictPlan, {}), /Resolve every graph conflict/);
+for (const source of ['base', 'local', 'incoming'] as const) {
+  const expectedGraphs = new Map(expandedConnections);
+  if (source === 'base') expectedGraphs.delete(expandedConflictOrdinal!);
+  if (source === 'incoming') expectedGraphs.set(expandedConflictOrdinal!, expandedAlternative);
+  exact(resolveControlledProjectMerge(expandedConflictPlan, { [expandedConflicts[0]!.id]: source }), replaceSelectedGraphs(priorBytes, expectedGraphs),
+    'Expanded native graph complete-source choice ' + source);
+}
 for (const name of names) load(name);
 console.log(JSON.stringify({ status: 'passed', inputFingerprintsVerified: names.length, inputsUnchanged: true, inspectedGraphs: baseline.wrappers.filter(wrapper => wrapper.fieldNumber === 1).length,
   observedExplicitPrimitiveEdges: observedExplicitEdges, candidateAttempts: attempts, eligibleGraphs, acceptedRewires,
   priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedGraphs: true, constructedOutputBytes: combined.length, constructedOutputSha256: fingerprint(combined),
   fullControlledPlannerExercised: true, graphAdapterReversalAndReconstructionExact: true, bothContributorOrdersExact: true,
   completeGraphConflictChoicesVerified: 3, retainedGameplayEdits: priorGameplay.edits.length, retainedSceneEdits: plan.changes.length,
-  retainedLuaEdits: plan.luaSourceEdits.length, nativeEditorAcceptance: false, generatedGilFilesWritten: 0 }, null, 2));
+  retainedLuaEdits: plan.luaSourceEdits.length,
+  expandedNativeConnections: { additionAttempts, removalAttempts, acceptedAdditions, acceptedRemovals, graphsWithAdditions, graphsWithRemovals,
+    totalModifiedGraphs: expandedConnections.size, retainedRetargets: acceptedRewires, totalConnectionChanges: acceptedRewires + acceptedAdditions + acceptedRemovals,
+    constructedOutputBytes: expandedOutput.length, constructedOutputSha256: fingerprint(expandedOutput),
+    onlyOriginalWitnessesAndUnconnectedInputsUsed: true, removalFallbacksPreservedExactly: true,
+    fullControlledPlannerExercised: true, graphAdapterReversalAndReconstructionExact: true, bothContributorOrdersExact: true,
+    completeGraphConflictChoicesVerified: 3, priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedGraphs: true },
+  nativeEditorAcceptance: false, generatedGilFilesWritten: 0 }, null, 2));

@@ -352,7 +352,7 @@ function compareGraphs(original: GraphRecord, edited: GraphRecord, budget: Inspe
     const summary = { nodes: nativeRewire.nodes, connections: nativeRewire.connections };
     return {
       identity: original.identity, name: original.name, original: Uint8Array.from(original.field.encoded), edited: Uint8Array.from(edited.field.encoded),
-      base: { ...summary }, next: { ...summary },
+      base: { ...summary }, next: { ...summary, connections: nativeRewire.nextConnections ?? nativeRewire.connections },
       changes: { addedNodes: 0, removedNodes: 0, changedNodes: nativeRewire.changedNodes, changedConnections: nativeRewire.changedConnections,
         changedVariables: 0, changedAnnotations: 0 },
     };
