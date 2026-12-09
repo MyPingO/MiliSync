@@ -77,6 +77,7 @@ for (const edit of sample.edits) assert.ok(returned.has(edit.edited.identity) &&
 console.log('PASS: full five-edit planner reproduces the corrected native-accepted candidate in both contributor orders.');
 
 function valueEncoding(member: GameplayValueMember, value: GameplayValue): Uint8Array {
+  assert.ok(typeof value !== 'object', 'The retained primitive encoder requires a scalar value.');
   const field = parseWireMessage(member.encoded)[0]!;
   const parts = parseWireMessage(field.value);
   const payload = parts.at(-1)!;
@@ -115,7 +116,7 @@ function mutate(bytes: Uint8Array, replacements: readonly Replacement[]): Uint8A
   return writeContainer(container, rewrite(container.payload, tree));
 }
 function change(site: GameplayValueSite): GameplayValue {
-  assert.notEqual(typeof site.value, 'object', 'The retained primitive stress case must only include scalar values.');
+  assert.ok(typeof site.value !== 'object', 'The retained primitive stress case must only include scalar values.');
   if (typeof site.value === 'boolean') return !site.value;
   if (typeof site.value === 'string') return site.value + ' [test 1]';
   if (site.value === 0) return 1;

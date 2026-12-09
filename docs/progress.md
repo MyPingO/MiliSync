@@ -36,6 +36,8 @@ An additional retained verifier exercises all 3,568 existing node positions and 
 
 Next, run the seven-gate `validate:gameplay` command on the clean published source, run the full-presentation verifier, and publish the exact source/evidence receipt. The current Windows command has twelve gates because it includes the new combined corpus case. Keep the historical eleven-gate Windows acceptance tied to `b4c8741`.
 
+The integrated application was published at `862432b476980c3a3d9af234218f94b7cb36028f`. A subsequent strict check of all four corpus verifiers found that the retained scalar-only helper needed explicit scalar assertions after `GameplayValue` expanded. Those assertions are corrected and all four verifiers pass strict TypeScript checking. The initial consolidated run was interrupted before completion; restart it from the corrected published checkpoint and use the completed receipt, not its partial summary. Application source and dependencies are unchanged by this helper correction.
+
 ## Recovery and private evidence
 
 The previous temporary workspace was pruned. The published branch was restored from GitHub at `de94ff6`; no source reconstruction or reuse of unpushed code was needed. The same expanded Conquest archive was recovered and every original checked against its retained length and SHA-256.
