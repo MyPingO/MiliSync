@@ -10,6 +10,17 @@ The completed Windows baseline is source `b4c874111bf7e4acf18c6bbf3e2c7977e3b69a
 
 The missing offline verifier dependency was fetched into the owner's Cargo cache. The remaining linker failure disappeared when the verifier tests used a short independent temporary target directory. These were environment repairs; the accepted application source did not change. Do not ask the owner to repeat the completed automated gates for that exact source.
 
+## Next batch — Lua source choices
+
+Owner confirmed the expanded 0.4.0 Windows development application launched and displayed the Independent imports merge view. See the [launch observation](../validation/project-preservation/expanded-layout-windows-launch-2026-12-08.json); it is not a signed installation or native merge check.
+
+- [x] Implement opt-in complete-script conflict decisions, preserving exact existing simple Lua source records and withholding choices for unsupported source metadata.
+- [x] Execute eleven isolated actual-source tests and strict core type checking. Constructed root-level replay covers all thirteen eligible Conquest scripts, including the largest 397,967-byte source, in both contributor orders. All eight originals unchanged.
+- [ ] Integrate the choices into the Independent imports planner, review/export and mixed conflict tests. Keep default noncontrolled Lua behavior unchanged.
+- [ ] Run the locked application suite, browser workflow and full controlled-planner corpus; this session's shell cannot clone GitHub or install the locked dependencies. Do not treat isolated root-level evidence as full application acceptance.
+
+Continue saving checkpoints to the existing feature branch. Native graph structure, UI hierarchy/style/bindings, prefab/component changes and complex Lua metadata remain open.
+
 ## Current expansion batch
 
 The current source integrates three independently bounded profiles:

@@ -9,12 +9,38 @@ export interface LuaSourceEdit {
   source: 'local' | 'incoming' | 'both';
 }
 
+export type LuaConflictSource = 'base' | 'local' | 'incoming';
+
+export interface LuaSourceConflict {
+  id: string;
+  identity: string;
+  name: string;
+  filename: string;
+  sources: Record<LuaConflictSource, { text: string; bytes: number }>;
+}
+
+interface LuaRecordDecision {
+  id: string;
+  ordinal: number;
+  records: Record<LuaConflictSource, Uint8Array>;
+}
+
+interface LuaMergeState {
+  baseRoot: Uint8Array;
+  mergedRecords: Uint8Array[];
+  decisions: LuaRecordDecision[];
+}
+
+const luaMergeStates = new WeakMap<LuaSourceMerge, LuaMergeState>();
+export const luaConflictLimits = Object.freeze({ sourceBytes: 512 * 1024, reviewBytes: 4 * 1024 * 1024 });
+
 export interface LuaSourceMerge {
   baseRoot: Uint8Array;
   localRoot: Uint8Array;
   incomingRoot: Uint8Array;
   mergedRoot: Uint8Array;
   edits: LuaSourceEdit[];
+  conflicts: LuaSourceConflict[];
 }
 
 interface ScriptRecord {
@@ -65,7 +91,7 @@ function sourceOnlyChange(original: WireField, changed: WireField, script: Scrip
 
 /** Three-way merge of existing, source-only script records. Unknown bytes are never normalized. */
 export function mergeLuaSources(baseFields: readonly WireField[], localFields: readonly WireField[],
-  incomingFields: readonly WireField[]): LuaSourceMerge | undefined {
+  incomingFields: readonly WireField[], allowConflicts = false): LuaSourceMerge | undefined {
   const roots = [baseFields, localFields, incomingFields].map(fields => fields.filter(field => field.fieldNumber === 50));
   const originals = roots[0]!;
   if (roots.slice(1).every(group => group.length === originals.length && group.every((field, ordinal) =>
@@ -83,6 +109,9 @@ export function mergeLuaSources(baseFields: readonly WireField[], localFields: r
   const identities = new Set<string>();
   const edits: LuaSourceEdit[] = [];
   const mergedRecords: Uint8Array[] = [];
+  const conflicts: LuaSourceConflict[] = [];
+  const decisions: LuaRecordDecision[] = [];
+  let reviewBytes = 0;
   for (const [ordinal, original] of baseRecords.entries()) {
     const local = localRecords[ordinal]!;
     const incoming = incomingRecords[ordinal]!;
@@ -100,9 +129,25 @@ export function mergeLuaSources(baseFields: readonly WireField[], localFields: r
     identities.add(script.identity);
     const changedLocal = sourceOnlyChange(original, local, script);
     const changedIncoming = sourceOnlyChange(original, incoming, script);
-    requireCondition(!changedLocal || !changedIncoming || bytesEqual(local.encoded, incoming.encoded),
-      'Both copies changed Lua script "' + script.name + '" differently. Resolve its source manually before merging.');
-    mergedRecords.push((changedLocal ? local : changedIncoming ? incoming : original).encoded);
+    const competing = changedLocal && changedIncoming && !bytesEqual(local.encoded, incoming.encoded);
+    if (competing) {
+      requireCondition(allowConflicts === true,
+        'Both copies changed Lua script "' + script.name + '" differently. Resolve its source manually before merging.');
+      const id = 'lua-conflict:' + script.identity;
+      const sources = {} as LuaSourceConflict['sources'];
+      const records = {} as LuaRecordDecision['records'];
+      for (const [source, record] of [['base', original], ['local', local], ['incoming', incoming]] as const) {
+        const value = readScript(record).source.value;
+        reviewBytes += value.byteLength;
+        requireCondition(value.byteLength <= luaConflictLimits.sourceBytes && reviewBytes <= luaConflictLimits.reviewBytes,
+          'Competing Lua sources exceed the complete-source review limit. Resolve the script in Miliastra before comparing again.');
+        sources[source] = { text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(value), bytes: value.byteLength };
+        records[source] = Uint8Array.from(record.encoded);
+      }
+      conflicts.push({ id, identity: script.identity, name: script.name, filename: script.filename, sources });
+      decisions.push({ id, ordinal, records });
+    }
+    mergedRecords.push((competing ? original : changedLocal ? local : changedIncoming ? incoming : original).encoded);
     if (changedLocal || changedIncoming) edits.push({
       identity: script.identity, name: script.name, filename: script.filename,
       source: changedLocal && changedIncoming ? 'both' : changedLocal ? 'local' : 'incoming',
@@ -113,8 +158,48 @@ export function mergeLuaSources(baseFields: readonly WireField[], localFields: r
       'Lua collection framing changed beyond verified source edits.');
   }
   requireCondition(edits.length > 0, 'No independently mergeable Lua source changes were found.');
-  return {
-    baseRoot: baseRoot.encoded.slice(), localRoot: localRoot.encoded.slice(), incomingRoot: incomingRoot.encoded.slice(),
-    mergedRoot: replaceLengthDelimitedPayload(baseRoot, concatenateBytes(mergedRecords)), edits,
+  const plan: LuaSourceMerge = {
+    baseRoot: Uint8Array.from(baseRoot.encoded), localRoot: Uint8Array.from(localRoot.encoded), incomingRoot: Uint8Array.from(incomingRoot.encoded),
+    mergedRoot: replaceLengthDelimitedPayload(baseRoot, concatenateBytes(mergedRecords)), edits, conflicts,
   };
+  luaMergeStates.set(plan, {
+    baseRoot: Uint8Array.from(baseRoot.encoded), mergedRecords: mergedRecords.map(record => Uint8Array.from(record)), decisions,
+  });
+  return plan;
+}
+
+/** Select complete verified script records without combining source lines or running Lua. */
+export function resolveLuaSourceChoices(plan: LuaSourceMerge, resolutions: Record<string, LuaConflictSource>): {
+  ordinary: Record<string, LuaConflictSource>; mergedRoot: Uint8Array;
+} {
+  const state = luaMergeStates.get(plan);
+  requireCondition(state, 'This Lua source plan is no longer available. Compare the copies again.');
+  requireCondition(resolutions && typeof resolutions === 'object' && !Array.isArray(resolutions)
+    && [Object.prototype, null].includes(Object.getPrototypeOf(resolutions)), 'Choose an explicit source for each conflict.');
+  const ordinary: Record<string, LuaConflictSource> = Object.create(null);
+  const decisions = new Map(state.decisions.map(decision => [decision.id, decision]));
+  const chosen = new Map<string, LuaConflictSource>();
+  for (const key of Reflect.ownKeys(resolutions)) {
+    requireCondition(typeof key === 'string', 'Unknown merge choice.');
+    const descriptor = Object.getOwnPropertyDescriptor(resolutions, key);
+    requireCondition(descriptor && Object.hasOwn(descriptor, 'value') && ['base', 'local', 'incoming'].includes(descriptor.value),
+      'Choose an explicit source for each conflict.');
+    if (decisions.has(key)) chosen.set(key, descriptor.value as LuaConflictSource);
+    else {
+      requireCondition(!key.startsWith('lua-conflict:'), 'Unknown Lua source choice.');
+      ordinary[key] = descriptor.value as LuaConflictSource;
+    }
+  }
+  const selectedRecords = [...state.mergedRecords];
+  for (const decision of state.decisions) {
+    const source = chosen.get(decision.id);
+    requireCondition(source, 'Resolve every Lua source conflict before exporting.');
+    selectedRecords[decision.ordinal] = decision.records[source];
+  }
+  const baseRoot = parseWireMessage(state.baseRoot)[0]!;
+  const mergedRoot = replaceLengthDelimitedPayload(baseRoot, concatenateBytes(selectedRecords));
+  const verifiedRecords = parseWireMessage(parseWireMessage(mergedRoot)[0]!.value);
+  requireCondition(verifiedRecords.length === selectedRecords.length && verifiedRecords.every((record, ordinal) =>
+    bytesEqual(record.encoded, selectedRecords[ordinal]!)), 'Lua source selection failed exact record verification.');
+  return { ordinary, mergedRoot };
 }
