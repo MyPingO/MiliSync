@@ -1,5 +1,13 @@
 # Validation checkpoint
 
+## Owner Windows acceptance completed — December 8, 2026
+
+All eleven automated Windows gates for `b4c874111bf7e4acf18c6bbf3e2c7977e3b69a90` passed across the original validation and targeted retries. The [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json) records 434 core, 32 browser, 35 storage, nine signature-verifier, seven update-tooling and eight release-readiness tests passed: 525 total, zero outstanding failures, and 21 optional/platform-specific skips. All three Conquest corpus checks and Windows desktop compilation checking passed. The original source and eight corpus files were unchanged.
+
+The original two release-related failures are retained as history. Fetching the locked verifier dependencies enabled the offline cryptographic fixture. A short independent temporary Cargo target directory allowed all nine verifier tests to link and pass. The final verifier evidence is the owner's pasted PowerShell output. No rerun of the already passed gates is required for that source revision.
+
+This establishes the automated Windows baseline, not installer creation, installed runtime acceptance, new native graph gameplay or a signed in-place upgrade. Subsequent implementation is tracked in [the active progress note](progress.md) and needs its own scoped validation. Earlier sections retain their original checkpoint results.
+
 ## Consolidated Windows validation runner — December 8, 2026
 
 The exact GitHub source commit [`1cd556ca4f02d221939b1cc88b6fc59026cacd5d`](https://github.com/MyPingO/MiliSync/commit/1cd556ca4f02d221939b1cc88b6fc59026cacd5d) passed all six cross-platform source gates on a clean Linux checkout using the locked dependencies and the same eight pinned Conquest files. The [fresh receipt](../validation/project-preservation/windows-validation-runner-2026-12-08.json) records all results, source and log fingerprints, and the unchanged native/application trees. **The eleven-gate Windows command has not yet run on Windows.**
