@@ -26,7 +26,7 @@ export type { ProjectContentSummary, ProjectContentDomain, ProjectContentDomainK
 export { planProjectMerge, resolveProjectMerge, projectMergeLimits } from './project-merge.ts';
 export type { ProjectMergePlan, ProjectPreservation } from './project-merge.ts';
 
-export type { LuaSourceEdit } from './lua-source-merge.ts';
+export type { LuaSourceEdit, LuaSourceConflict, LuaConflictSource } from './lua-source-merge.ts';
 
 export { auditNativeDescriptorChanges } from './native-descriptor-audit.ts';
 export type { NativeDescriptorAudit, NativeDescriptorRootAudit } from './native-descriptor-audit.ts';

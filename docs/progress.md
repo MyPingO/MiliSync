@@ -16,7 +16,7 @@ Owner confirmed the expanded 0.4.0 Windows development application launched and 
 
 - [x] Implement opt-in complete-script conflict decisions, preserving exact existing simple Lua source records and withholding choices for unsupported source metadata.
 - [x] Execute eleven isolated actual-source tests and strict core type checking. Constructed root-level replay covers all thirteen eligible Conquest scripts, including the largest 397,967-byte source, in both contributor orders. All eight originals unchanged.
-- [ ] Integrate the choices into the Independent imports planner, review/export and mixed conflict tests. Keep default noncontrolled Lua behavior unchanged.
+- [x] Integrate the choices into the Independent imports planner, review/export and mixed conflict tests in source. Keep default noncontrolled Lua behavior unchanged. Added a lazy complete-source text review, export gating, an 81-combination mixed regression and browser workflow. The integration tests are authored but have not run on the locked application environment.
 - [ ] Run the locked application suite, browser workflow and full controlled-planner corpus; this session's shell cannot clone GitHub or install the locked dependencies. Do not treat isolated root-level evidence as full application acceptance.
 
 Continue saving checkpoints to the existing feature branch. Native graph structure, UI hierarchy/style/bindings, prefab/component changes and complex Lua metadata remain open.

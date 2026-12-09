@@ -6,6 +6,7 @@ import type { GameplayValue } from '../core/gameplay-values';
 import { MergeAnalysisError, MergeSession } from '../merge-session';
 import type { MergeMode, ProjectChangeReviewEntry } from '../merge-session';
 import { GraphReview } from './GraphReview';
+import { LuaConflictReview } from './LuaConflictReview';
 import { GraphLayoutReview, InterfaceLayoutReview, TupleValueText } from './LayoutChangesReview';
 import { ProjectChangeReview } from './ProjectChangeReview';
 import type { DesktopMergeConflict, DesktopMergePlan, WholeObjectConflict } from '../core/unified-standalone';
@@ -81,6 +82,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   const startingVersionReady = mergeMode === 'controlled' ? controlsConfirmed && controlSelectionsReady
     : matchedStartingVersion || originConfirmed;
   const readyToExport = Boolean(plan && plan.blockers.length === 0 && plan.conflicts.every(conflict => resolutions[conflict.id])
+    && (plan.luaSourceConflicts ?? []).every(conflict => resolutions[conflict.id])
     && (plan.gameplayValueEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id])
     && (plan.graphStructureEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id])
     && (plan.graphPresentationEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id])
@@ -321,14 +323,16 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
   const graphPresentation = plan.graphPresentationEdits ?? [];
   const uiProperties = plan.uiPropertyEdits ?? [];
   const propertyReviews = [...graphPresentation, ...uiProperties];
+  const luaConflicts = plan.luaSourceConflicts ?? [];
+  const luaConflictIdentities = new Set(luaConflicts.map(conflict => conflict.identity));
   const ordinaryRemaining = plan.conflicts.filter(conflict => !resolutions[conflict.id]).length;
-  const remainingConflicts = ordinaryRemaining + gameplayConflicts.filter(edit => !resolutions[edit.id]).length
+  const remainingConflicts = ordinaryRemaining + luaConflicts.filter(conflict => !resolutions[conflict.id]).length + gameplayConflicts.filter(edit => !resolutions[edit.id]).length
     + graphConflicts.filter(edit => !resolutions[edit.id]).length
     + propertyReviews.filter(edit => edit.source === 'conflict' && !resolutions[edit.id]).length;
   const readyToExport = plan.blockers.length === 0 && remainingConflicts === 0;
   const structural = plan.structuralOperations ?? [];
   const scripts = plan.luaSourceEdits ?? [];
-  const automaticEdits = plan.changes.filter(change => change.source !== 'conflict').length + structural.filter(change => change.source !== 'conflict').length + scripts.length + gameplay.filter(edit => edit.source !== 'conflict').length + graphs.filter(edit => edit.source !== 'conflict').length + propertyReviews.filter(edit => edit.source !== 'conflict').length;
+  const automaticEdits = plan.changes.filter(change => change.source !== 'conflict').length + structural.filter(change => change.source !== 'conflict').length + scripts.length - luaConflicts.length + gameplay.filter(edit => edit.source !== 'conflict').length + graphs.filter(edit => edit.source !== 'conflict').length + propertyReviews.filter(edit => edit.source !== 'conflict').length;
   const reviewedEdits = plan.changes.length + structural.length + scripts.length + gameplay.length + graphs.length + propertyReviews.length;
   const preservation = plan.projectPreservation;
   return <div className="merge-results">
@@ -359,7 +363,7 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
 
     {plan.nativeDescriptorAudit && <section className="panel structural-review" aria-label="Native descriptor diagnostic"><div className="panel-heading"><h3>Possible native identifier rewrites</h3></div><ul>{(['local', 'incoming'] as const).map(source => <li key={source}><div><strong>{sourceLabels[source]} · {plan.nativeDescriptorAudit![source].matchedValueChanges} matching changes</strong><p>{plan.nativeDescriptorAudit![source].roots.filter(root => root.descriptorOnlyReconstruction).length} save sections can be reconstructed using only these descriptor changes.</p></div></li>)}</ul><p className="help-text">Diagnostic only. These changes have not been proven safe to discard or renumber. Export remains blocked.</p></section>}
 
-    {scripts.length > 0 && <section className="panel structural-review" aria-label="Lua source changes"><div className="panel-heading"><h3>Lua source changes</h3><span className="count-badge">{scripts.length}</span></div><ul>{scripts.map(script => <li key={script.identity}><div><strong>{script.name || script.filename}</strong><p>{script.filename} · {script.source === 'both' ? 'Both copies' : sourceLabels[script.source]}</p></div></li>)}</ul><p className="help-text">Existing script identities and metadata stay unchanged. Test the combined scripts in Miliastra.</p></section>}
+    {scripts.length > 0 && <section className="panel structural-review" aria-label="Lua source changes"><div className="panel-heading"><h3>Lua source changes</h3><span className="count-badge">{scripts.length}</span></div><ul>{scripts.map(script => <li key={script.identity}><div><strong>{script.name || script.filename}</strong><p>{script.filename} · {luaConflictIdentities.has(script.identity) ? 'Both copies · choose complete source below' : script.source === 'both' ? 'Both copies' : sourceLabels[script.source]}</p></div></li>)}</ul><p className="help-text">Existing script identities and metadata stay unchanged. Test the combined scripts in Miliastra.</p></section>}
 
     {gameplay.length > 0 && <section className="panel structural-review" aria-label="Gameplay value changes">
       <div className="panel-heading"><h3>Gameplay value changes</h3><span className="count-badge">{gameplay.length}</span></div>
@@ -377,6 +381,9 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
     <div className="branch-changes-grid"><ChangeList title="Changes in my copy" changes={plan.localChanges} tone="local" labels={labels} preservingProject={Boolean(preservation)} /><ChangeList title="Changes in teammate copy" changes={plan.incomingChanges} tone="incoming" labels={labels} preservingProject={Boolean(preservation)} /></div>
 
     {plan.conflicts.length > 0 && <section className="conflict-section"><div className="section-heading"><div><h2>Choose what to keep</h2><p>Each choice keeps one complete vector, object record or set of save information.</p></div><span className="subtle-tag">{plan.conflicts.length - ordinaryRemaining} / {plan.conflicts.length} decided</span></div>{plan.conflicts.map(conflict => <ConflictCard key={conflict.id} conflict={conflict} labels={labels} selectedSource={resolutions[conflict.id]} disabled={disabled || plan.blockers.length > 0} onSelect={source => onResolve(conflict.id, source)} />)}</section>}
+
+    {luaConflicts.length > 0 && <LuaConflictReview conflicts={luaConflicts} resolutions={resolutions}
+      disabled={disabled || plan.blockers.length > 0} onResolve={onResolve} />}
 
     {gameplayConflicts.length > 0 && <section className="conflict-section" aria-label="Gameplay value conflicts">
       <div className="section-heading"><div><h2>Choose gameplay values</h2><p>Each choice keeps the complete value encoding and every linked record together.</p></div>

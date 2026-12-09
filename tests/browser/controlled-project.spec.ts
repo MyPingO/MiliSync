@@ -166,3 +166,32 @@ test('a blocked comparison shows changed resources and clears its report when in
   await expect(report).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
+
+test('competing Lua and linked gameplay values require both choices and preserve selected script bytes', async ({ page }) => {
+  const inputs = gameplayFixtureInputs();
+  await prepareControlledMode(page, { ...inputs,
+    localEdited: gameplayFixture({ projectIdentity: 101n, firstSource: 'return 11\n', maximum: 101, position: 8 }),
+    incomingEdited: gameplayFixture({ projectIdentity: 102n, firstSource: 'return "<script>"\n', maximum: 102, secondSource: 'return 22\n' }),
+  });
+  await page.getByLabel(confirmationLabel).check();
+  await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
+  const scripts = page.getByRole('region', { name: 'Lua source conflicts', exact: true });
+  const values = page.getByRole('region', { name: 'Gameplay value conflicts', exact: true });
+  const exportButton = page.getByRole('button', { name: 'Export merged GIL', exact: true });
+  await expect(scripts).toContainText('FirstScript');
+  await expect(exportButton).toBeDisabled();
+  await scripts.getByRole('radio', { name: /Teammate copy/ }).check();
+  await scripts.getByText('View complete source', { exact: true }).nth(2).click();
+  await expect(scripts.locator('pre')).toContainText('return "<script>"');
+  await expect(scripts.locator('pre script')).toHaveCount(0);
+  await expect(exportButton).toBeDisabled();
+  await values.getByRole('radio', { name: /My copy/ }).check();
+  await expect(exportButton).toBeEnabled();
+  const download = page.waitForEvent('download');
+  await exportButton.click();
+  const outputPath = await (await download).path();
+  expect(outputPath).toBeTruthy();
+  expect(new Uint8Array(await readFile(outputPath!))).toEqual(gameplayFixture({
+    firstSource: 'return "<script>"\n', secondSource: 'return 22\n', maximum: 101, position: 8,
+  }));
+});

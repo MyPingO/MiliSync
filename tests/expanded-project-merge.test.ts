@@ -139,3 +139,35 @@ test('owned mixed decisions survive caller mutations and reject forged, inherite
   const automatic = planControlledProjectMerge(expandedProjectInputs({ uiNodes: panelPosition(30) }));
   assert.throws(() => resolveControlledProjectMerge(automatic, { [automatic.uiPropertyEdits![0]!.id]: 'base' }), /Unknown/);
 });
+
+test('script, structured value, graph position and UI choices compose in all 81 combinations', () => {
+  const local: ExpandedProjectFixtureOptions = { firstSource: 'return 11\n', position: 8, vector: [2, 0, 3],
+    graphPosition: [30, 20], uiNodes: panelPosition(11) };
+  const incoming: ExpandedProjectFixtureOptions = { firstSource: 'return 99\n', secondSource: 'return 22\n', vector: [3, 0, 3],
+    graphPosition: [40, 20], uiNodes: panelPosition(12) };
+  const inputs = expandedProjectInputs(local, incoming);
+  const plan = planControlledProjectMerge(inputs);
+  assert.equal(plan.status, 'conflicts', JSON.stringify(plan.blockers));
+  assert.equal(plan.luaSourceConflicts?.length, 1);
+  const scriptIdentity = plan.luaSourceConflicts![0]!.id;
+  const valueIdentity = plan.gameplayValueEdits![0]!.id;
+  const graphIdentity = plan.graphPresentationEdits![0]!.id;
+  const uiIdentity = plan.uiPropertyEdits![0]!.id;
+  assert.throws(() => resolveControlledProjectMerge(plan, { [valueIdentity]: 'local', [graphIdentity]: 'local', [uiIdentity]: 'local' }), /Resolve every Lua source/);
+  const options: Record<'base' | 'local' | 'incoming', ExpandedProjectFixtureOptions> = { base: {}, local, incoming };
+  const sources = ['base', 'local', 'incoming'] as const;
+  for (const scriptSource of sources) for (const valueSource of sources) for (const graphSource of sources) for (const uiSource of sources) {
+    const expected = expandedProjectFixture({ position: 8, secondSource: 'return 22\n',
+      firstSource: options[scriptSource].firstSource, vector: options[valueSource].vector,
+      graphPosition: options[graphSource].graphPosition, uiNodes: options[uiSource].uiNodes });
+    assert.deepEqual(resolveControlledProjectMerge(plan, {
+      [scriptIdentity]: scriptSource, [valueIdentity]: valueSource, [graphIdentity]: graphSource, [uiIdentity]: uiSource,
+    }), expected);
+  }
+  plan.luaSourceConflicts![0]!.sources.incoming.text = 'forged';
+  plan.luaSourceConflicts!.length = 0;
+  assert.throws(() => resolveControlledProjectMerge(plan, { [valueIdentity]: 'local', [graphIdentity]: 'local', [uiIdentity]: 'local' }), /Resolve every Lua source/);
+  assert.deepEqual(resolveControlledProjectMerge(plan, {
+    [scriptIdentity]: 'incoming', [valueIdentity]: 'local', [graphIdentity]: 'local', [uiIdentity]: 'local',
+  }), expandedProjectFixture({ ...local, firstSource: incoming.firstSource, secondSource: incoming.secondSource }));
+});

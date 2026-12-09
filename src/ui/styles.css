@@ -535,3 +535,11 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .project-change-sections summary, .project-change-diagnostics summary { cursor: pointer; }
 .project-change-sections ul, .project-change-diagnostics ul { padding-left: 20px; margin: 8px 0; }
 @media (max-width: 700px) { .graph-review .conflict-choices, .property-review .conflict-choices { grid-template-columns: minmax(0, 1fr); } }
+
+.lua-conflict-review, .lua-conflict-review .conflict-card, .lua-source-choice { min-width: 0; }
+.lua-source-choice .conflict-choice { display: block; }
+.lua-source-choice .conflict-choice > span { font-size: 11px; color: #a7bec9; }
+.lua-source-preview { margin-top: 8px; min-width: 0; color: #adc5d0; font-size: 11px; }
+.lua-source-preview summary { cursor: pointer; padding: 7px 4px; }
+.lua-source-preview pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 0; padding: 10px; border: 1px solid #344a56; border-radius: 6px; background: #10202a; color: #cedfe4; font-family: ui-monospace, monospace; line-height: 1.5; }
+@media (max-width: 700px) { .lua-conflict-review .conflict-choices { grid-template-columns: minmax(0, 1fr); } }

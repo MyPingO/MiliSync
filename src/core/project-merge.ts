@@ -2,8 +2,8 @@ import { containerMetadataEqual, verifyPreservedFields } from './decoration-merg
 import { entityStructure, maximumGilBytes, parseGil, transformProperties } from './gil.ts';
 import type { ParsedGil } from './gil.ts';
 import { planMerge, resolveMerge } from './merge.ts';
-import { mergeLuaSources } from './lua-source-merge.ts';
-import type { LuaSourceEdit, LuaSourceMerge } from './lua-source-merge.ts';
+import { mergeLuaSources, resolveLuaSourceChoices } from './lua-source-merge.ts';
+import type { LuaSourceEdit, LuaSourceMerge, LuaSourceConflict } from './lua-source-merge.ts';
 import { auditNativeDescriptorChanges } from './native-descriptor-audit.ts';
 import type { NativeDescriptorAudit } from './native-descriptor-audit.ts';
 import type { ControlledProjectSummary } from './controlled-project-inputs.ts';
@@ -41,6 +41,7 @@ export interface ProjectPreservation {
 export interface ProjectMergePlan extends DesktopMergePlan {
   projectPreservation?: ProjectPreservation;
   luaSourceEdits?: LuaSourceEdit[];
+  luaSourceConflicts?: LuaSourceConflict[];
   nativeDescriptorAudit?: Record<EditedSource, NativeDescriptorAudit>;
   controlledProject?: ControlledProjectSummary;
   gameplayValueEdits?: GameplayValueReview[];
@@ -65,8 +66,7 @@ interface ProjectState {
 
 interface LuaProjectState {
   projectedPlan: MergePlan;
-  baseRoot: Uint8Array;
-  mergedRoot: Uint8Array;
+  scripts: LuaSourceMerge;
 }
 
 const luaProjectStates = new WeakMap<ProjectMergePlan, LuaProjectState>();
@@ -272,28 +272,32 @@ function planIndependentLuaMerge(sources: Record<'base' | EditedSource, ParsedGi
     localChanges: [...structuredClone(projectedPlan.localChanges), ...scriptChanges(scripts.edits, 'local')],
     incomingChanges: [...structuredClone(projectedPlan.incomingChanges), ...scriptChanges(scripts.edits, 'incoming')],
     luaSourceEdits: structuredClone(scripts.edits),
+    ...(scripts.conflicts.length ? { luaSourceConflicts: structuredClone(scripts.conflicts), status: 'conflicts' as const } : {}),
     warnings: [...projectedPlan.warnings,
       'Existing Lua sources are selected independently by script identity. Other script records and metadata remain exact.',
+      ...(scripts.conflicts.length ? ['Competing Lua edits require a complete source choice for each script. Source lines are not automatically combined.'] : []),
       'Lua behavior and inter-script dependencies are not validated. Import and test the combined project in Miliastra.'],
   };
-  luaProjectStates.set(plan, { projectedPlan, baseRoot: scripts.baseRoot, mergedRoot: scripts.mergedRoot });
+  luaProjectStates.set(plan, { projectedPlan, scripts });
   return plan;
 }
 
 function resolveIndependentLuaMerge(state: LuaProjectState, resolutions: MergeResolutions): Uint8Array {
-  const projected = parseGil(resolveMerge(state.projectedPlan, resolutions));
-  const output = replaceLuaRoot(projected, state.baseRoot, state.mergedRoot);
+  const resolved = resolveLuaSourceChoices(state.scripts, resolutions);
+  const projected = parseGil(resolveMerge(state.projectedPlan, resolved.ordinary));
+  const output = replaceLuaRoot(projected, state.scripts.baseRoot, resolved.mergedRoot);
   const verified = parseGil(output);
   requireCondition(containerMetadataEqual(projected, verified) && verified.rootFields.length === projected.rootFields.length,
     'Lua merge verification failed: save framing changed.');
   requireCondition(projected.rootFields.every((field, ordinal) =>
-    bytesEqual(verified.rootFields[ordinal]!.encoded, field.fieldNumber === 50 ? state.mergedRoot : field.encoded)),
+    bytesEqual(verified.rootFields[ordinal]!.encoded, field.fieldNumber === 50 ? resolved.mergedRoot : field.encoded)),
     'Lua merge verification failed: unrelated save sections changed.');
   return output;
 }
 
 /** Independently merges verified Lua sources or preserves one complete project with compatible object transforms. */
-export function planProjectMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomingBytes: Uint8Array): ProjectMergePlan {
+export function planProjectMerge(baseBytes: Uint8Array, localBytes: Uint8Array, incomingBytes: Uint8Array,
+  allowLuaSourceConflicts = false): ProjectMergePlan {
   const strict = planDesktopMerge(baseBytes, localBytes, incomingBytes);
   const containerMetadataUnchanged = [localBytes, incomingBytes].every(bytes =>
     bytesEqual(baseBytes.subarray(4, 16), bytes.subarray(4, 16)) && bytesEqual(baseBytes.subarray(-4), bytes.subarray(-4)));
@@ -310,7 +314,7 @@ export function planProjectMerge(baseBytes: Uint8Array, localBytes: Uint8Array, 
     auditSources = sources;
     let luaBlocker = '';
     try {
-      const scripts = mergeLuaSources(sources.base.rootFields, sources.local.rootFields, sources.incoming.rootFields);
+      const scripts = mergeLuaSources(sources.base.rootFields, sources.local.rootFields, sources.incoming.rootFields, allowLuaSourceConflicts);
       if (scripts) return planIndependentLuaMerge(sources, scripts);
     } catch (error) {
       luaBlocker = error instanceof Error ? error.message : 'Independent Lua source verification failed.';

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "status": "isolated-core-validated-integration-authored-not-run",
+  "coreCheckpoint": "aa1e2153c9caee5658a41d368aeceee2f36fe3a2",
+  "coreBlob": "b87719f9ef0b4e7b72e7b3e0d3c5abc85b644155",
+  "testBlob": "84b940357d0f20549cc78be50458ffbf70a673e3",
+  "corpusVerifierBlob": "de35e453cd410e60ab73723eb8a8c47ae9443d1d",
+  "dependencies": {
+    "wire": "b043731cba618a06c882f6f4fb1053c816b45d29",
+    "container": "f71d47b821f2ec2ec876f200337c800dc20f9c4c",
+    "sceneTypes": "72bcaaf75d8fd80af231926eaccf507f259f6c68"
+  },
+  "runtime": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "platform": "linux",
+    "mode": "isolated actual-source type stripping"
+  },
+  "focusedTests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "strictCoreTypecheck": "passed",
+  "corpus": {
+    "inputFingerprintsVerified": 8,
+    "inputsUnchanged": true,
+    "inspectedScripts": 16,
+    "eligibleSimpleScripts": 13,
+    "constructedConflicts": 13,
+    "largestEligibleSourceBytes": 397967,
+    "bothContributorOrdersExact": true,
+    "completeSourceChoicesVerified": 3,
+    "mixedPerScriptChoicesExact": true,
+    "allUnrelatedRootFieldsExact": true,
+    "constructedOutputBytes": 21833814,
+    "constructedOutputSha256": "3cc7cd0380b1547bfd2b9a2b8edba1451ea741d158902cad714b7a1669df8f7b",
+    "fullControlledPlannerExercised": false,
+    "nativeImportOrGameplayValidated": false,
+    "generatedGilFilesWritten": 0
+  },
+  "preparedIntegrationTests": {
+    "controlledConflictChoices": 3,
+    "mixedConflictCombinations": 81,
+    "newBrowserWorkflows": 1,
+    "executed": false
+  },
+  "limitations": [
+    "Direct GitHub clone failed with DNS error and the locked Node 24 dependency environment is unavailable. The exact new core and isolated tests were published and read back by matching Git blob SHA.",
+    "Integration source has been reviewed but not built or executed in this session. The previous seven-gate receipt and Windows launch apply to their earlier source, not this candidate.",
+    "New native graph structure, interface hierarchy and style, complex Lua metadata, prefab/component admission and signed delivery remain open."
+  ]
+}

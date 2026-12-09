@@ -27,7 +27,7 @@ const controlledStates = new WeakMap<ProjectMergePlan, ControlledProjectState>()
 
 export function planControlledProjectMerge(inputs: ControlledProjectInputs): ProjectMergePlan {
   const prepared = prepareControlledProjectInputs(inputs);
-  const plan = planProjectMerge(prepared.baseline, prepared.local, prepared.incoming);
+  const plan = planProjectMerge(prepared.baseline, prepared.local, prepared.incoming, true);
   if (plan.status !== 'blocked') {
     // The controlled mode must not fall back to broader project-copy retention.
     if (plan.projectPreservation || (plan.structuralOperations?.length ?? 0) !== 0
@@ -64,7 +64,7 @@ export function planControlledProjectMerge(inputs: ControlledProjectInputs): Pro
     graphStructureEdits: structuredClone(graphPlan.reviews),
     graphPresentationEdits: structuredClone(presentationPlan.reviews),
     uiPropertyEdits: structuredClone(uiPropertyPlan.reviews),
-    status: plan.conflicts.length || gameplayPlan.reviews.some(review => review.source === 'conflict')
+    status: plan.status === 'conflicts' || gameplayPlan.reviews.some(review => review.source === 'conflict')
       || graphPlan.reviews.some(review => review.source === 'conflict')
       || presentationPlan.reviews.some(review => review.source === 'conflict')
       || uiPropertyPlan.reviews.some(review => review.source === 'conflict') ? 'conflicts' : 'ready' };

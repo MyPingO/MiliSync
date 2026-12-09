@@ -53,13 +53,19 @@ test('competing existing-object transforms retain normal explicit conflict choic
     controlledFixture({ position: 9, firstSource: 'return 11\n', secondSource: 'return 22\n' }));
 });
 
-test('competing source edits of the same script remain blocked', () => {
+test('competing source edits of the same simple script require an explicit complete source choice', () => {
   const inputs = controlledFixtureInputs();
   const plan = planControlledProjectMerge({
     ...inputs, incomingEdited: controlledFixture({ projectIdentity: 102n, descriptorValue: 202n, firstSource: 'return 99\n' }),
   });
-  assert.equal(plan.status, 'blocked');
-  assert.throws(() => resolveProjectMerge(plan, {}), /unsupported/);
+  assert.equal(plan.status, 'conflicts', JSON.stringify(plan.blockers));
+  assert.equal(plan.luaSourceConflicts?.length, 1);
+  const conflict = plan.luaSourceConflicts![0]!;
+  assert.equal(conflict.sources.local.text, 'return 11\n');
+  assert.throws(() => resolveProjectMerge(plan, {}), /Resolve every Lua source/);
+  for (const [source, firstSource] of [['base', 'return 1\n'], ['local', 'return 11\n'], ['incoming', 'return 99\n']] as const) {
+    assert.deepEqual(resolveProjectMerge(plan, { [conflict.id]: source }), controlledFixture({ position: 8, firstSource }));
+  }
 });
 
 test('unchanged contributors project back to the shared original', () => {
