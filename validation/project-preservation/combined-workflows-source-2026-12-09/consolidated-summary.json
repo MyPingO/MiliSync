@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "commit": "07d014a71cd4c5fc1d60ba53cf9fa0ea9dfd408f",
+  "nodeVersion": "v24.22.3",
+  "platform": "linux",
+  "gameplay": true,
+  "windows": false,
+  "windowsTarget": null,
+  "browser": null,
+  "nativeDesktopChecked": false,
+  "startedAt": "2026-12-09T08:36:14.730Z",
+  "status": "passed",
+  "corpus": {
+    "Conquest_Baseline.gil": {
+      "bytes": 21833440,
+      "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+    },
+    "Control_A.gil": {
+      "bytes": 21833395,
+      "sha256": "8bf48f497d4a2575aad2854256105053edcf8bc76eff8883e4ded3476a466a73"
+    },
+    "Edited_A.gil": {
+      "bytes": 21833395,
+      "sha256": "6ab90bc1b097727ffc21d3e9bafd584d1d2d39ce405f8377714b6c47725e370f"
+    },
+    "Control_B.gil": {
+      "bytes": 21833395,
+      "sha256": "a75958911ee1f8e550f0dad2f15a744affcdf05451ee647264ee824eb5f9024d"
+    },
+    "Edited_B.gil": {
+      "bytes": 21833421,
+      "sha256": "675bb94e5522eafd873a02f18269e51416d1b2b07721ce5bb6314c1629f4f278"
+    },
+    "Conquest_Control_Assisted_Merged.gil": {
+      "bytes": 21833466,
+      "sha256": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d"
+    },
+    "Conquest_Gameplay_Scalar_Corrected.gil": {
+      "bytes": 21833466,
+      "sha256": "51a22032ef5a8a03e6f057caaab070aa98e71115defb6b54f2354cef58768bfe"
+    },
+    "Conquest_Gameplay_Scalar_Corrected Re-Export.gil": {
+      "bytes": 21833466,
+      "sha256": "47ea9297434bcf25640bf345cd22e9830bd6f95d4dba8a86eb6327d091931536"
+    }
+  },
+  "gates": [
+    {
+      "name": "core-regression",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 9953,
+      "log": "core-regression.log"
+    },
+    {
+      "name": "production-build",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 5875,
+      "log": "production-build.log"
+    },
+    {
+      "name": "controlled-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 20681,
+      "log": "controlled-conquest-corpus.log"
+    },
+    {
+      "name": "gameplay-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 45362,
+      "log": "gameplay-conquest-corpus.log"
+    },
+    {
+      "name": "graph-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 70647,
+      "log": "graph-conquest-corpus.log"
+    },
+    {
+      "name": "expanded-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 68957,
+      "log": "expanded-conquest-corpus.log"
+    },
+    {
+      "name": "lua-conflict-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 26436,
+      "log": "lua-conflict-conquest-corpus.log"
+    },
+    {
+      "name": "native-rewire-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 40965,
+      "log": "native-rewire-conquest-corpus.log"
+    },
+    {
+      "name": "prefab-variable-conquest-corpus",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 38102,
+      "log": "prefab-variable-conquest-corpus.log"
+    },
+    {
+      "name": "browser-acceptance",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "error": null,
+      "durationMs": 39251,
+      "log": "browser-acceptance.log"
+    }
+  ],
+  "sourceUnchanged": true,
+  "corpusUnchanged": true,
+  "nativeInstallerBuilt": false,
+  "releasePublished": false,
+  "error": null,
+  "finishedAt": "2026-12-09T08:42:21.797Z"
+}

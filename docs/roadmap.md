@@ -1,8 +1,16 @@
 # Desktop-first roadmap
 
-## Current work — December 8, 2026
+## Current work — December 9, 2026
 
 The current capability expansion is tracked in [the active progress note](progress.md), including recovery instructions and completed checkpoints. Direct structured gameplay values, independent existing-node graph positions/notes, and existing UI property vectors are implemented with exact reconstruction and mixed conflict tests. The completed previous Windows baseline is `b4c8741`: all eleven automated gates passed across the original run and targeted environment retries; see the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json). New native profile acceptance and signed delivery remain open.
+
+### Complete Lua, native connections and linked prefab variables
+
+- [x] Finish full controlled-planner and browser integration checks for complete Lua source choices, including all thirteen eligible retained scripts and 81 mixed source/property decisions.
+- [x] Validate witnessed native data-connection retargets through extraction, application, complete-graph choices and exact browser exports; retain the 92-retarget, 17-graph corpus output.
+- [x] Add bounded multi-instance prefab variables with matching ownership/model context, complete payload equality, atomic choices and partial-group refusal.
+- [x] Add three corpus gates to the existing validator, keeping the prior pinned outputs and all eight originals unchanged.
+- [x] Publish source `79e4109` and retain the [complete ten-gate receipt](../validation/project-preservation/combined-workflows-source-2026-12-09.json): 526 core and 42 browser tests passed, plus 16 release/update-tooling tests and the complete graph-presentation replay.
 
 ### Structured gameplay, graph properties and UI layout batch
 
@@ -34,7 +42,7 @@ The active source branch is `feature/independent-lua-source-merge`, based on the
 - Validate the new graph profile in the official editor. Constructed layout and structural regression inputs establish source behavior only; they do not establish native gameplay acceptance. Do not repeat native checks for previously accepted exact scene or primitive-gameplay outputs.
 - Run Windows desktop and signed-upgrade acceptance for the new source before advertising an installable update. Keep private signing material on the owner's machine.
 - Deliver application changes through the existing signed updater after those gates. Existing private Conquest inputs should be reused; a corpus archive is not an application update.
-- Continue adapter research for unsupported interface structure/style/bindings, graph dependencies, prefab and broader resource changes. Preserve unrecognized bytes and explicit blockers; read-only inventory coverage is not complete dependency closure or write permission.
+- Continue adapter research for unsupported interface structure/style/bindings, graph dependencies, general prefab/component operations and broader resource changes beyond the verified linked-variable profile. Preserve unrecognized bytes and explicit blockers; read-only inventory coverage is not complete dependency closure or write permission.
 - Verify the remaining installed-desktop persistence/sharing checks recorded in the historical receipts where they are still applicable.
 
 The entries below preserve the historical milestones and evidence. Their “next” and “pending” statements describe those checkpoints; use this current work section and the latest validation receipt for the active branch.

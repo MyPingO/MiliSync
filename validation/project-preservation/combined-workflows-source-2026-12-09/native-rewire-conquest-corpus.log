@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "inputFingerprintsVerified": 8,
+  "inputsUnchanged": true,
+  "inspectedGraphs": 167,
+  "observedExplicitPrimitiveEdges": 168,
+  "candidateAttempts": 101,
+  "eligibleGraphs": 17,
+  "acceptedRewires": 92,
+  "priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedGraphs": true,
+  "constructedOutputBytes": 21833454,
+  "constructedOutputSha256": "067e2c94326928246f998a45f288df8190c15096c7ec25b2492f9b244bdddf3e",
+  "fullControlledPlannerExercised": true,
+  "graphAdapterReversalAndReconstructionExact": true,
+  "bothContributorOrdersExact": true,
+  "completeGraphConflictChoicesVerified": 3,
+  "retainedGameplayEdits": 3,
+  "retainedSceneEdits": 1,
+  "retainedLuaEdits": 1,
+  "nativeEditorAcceptance": false,
+  "generatedGilFilesWritten": 0
+}

@@ -1,5 +1,27 @@
 # Validation checkpoint
 
+## Complete Lua, native connections and linked prefab variables — December 9, 2026
+
+Published source [`79e4109d5264f31c48f42e576e258a76e2ff30bb`](https://github.com/MyPingO/MiliSync/commit/79e4109d5264f31c48f42e576e258a76e2ff30bb) passed all ten consolidated source gates. The exact locally tested commit was `07d014a71cd4c5fc1d60ba53cf9fa0ea9dfd408f`; both commits have complete tree `c5f2a509749e4fe646d10474c9091aeb67c13f0f`, verified after fetching the publication. The [receipt](../validation/project-preservation/combined-workflows-source-2026-12-09.json) retains the original summary and 39 artifacts, including all gate logs and 23 synthetic screenshots. Source and all eight original files stayed unchanged during the run.
+
+| Check | Result |
+| --- | --- |
+| Core regression | 526 passed, 12 optional native-fixture skips, zero failures |
+| TypeScript and production build | Passed |
+| Browser acceptance | 42 passed, two optional native-fixture skips, zero failures |
+| Seven Conquest corpus gates | All passed through the complete applicable pipelines |
+| Release/update tooling | 16 passed, one optional offline cryptographic fixture skipped, zero failures |
+| Strict corpus script checking | All seven consolidated corpus scripts passed |
+| Complete graph-presentation replay | 3,568 positions and 226 notes across 167 graphs; previous pinned output unchanged |
+
+The new prefab profile adds nine eligible variables across 115 physical records, including one group with 33 instances and 35 total records. Complete groups merge atomically, competing values require choices, and partial overrides or changed membership remain blocked. Its direct independently constructed output is 21,835,900 bytes with SHA-256 `290dc5aae5eb6e17e530766342603c733238e62553ca4cbfec85ccd17d15345b`.
+
+The previously isolated Lua work now passes the complete planner for all thirteen eligible scripts, including both contributor orders and all complete-source choices. Its full-pipeline output is `e0fe21259ff56e9ae137978b154a3a8f63edbc8b1337eb7535d9dc2339d13278`. The native connection profile passes extraction, application, both contributor orders and complete-graph choices for 92 retargets across 17 graphs, retaining output `067e2c94326928246f998a45f288df8190c15096c7ec25b2492f9b244bdddf3e`. Both cases retain the accepted scene and gameplay edits. All earlier controlled, scalar, 149-node and expanded-layout hashes remain unchanged.
+
+The run used Linux, Node 24.22.3, TypeScript 5.9.3 and Chrome Headless Shell 159.0.8154.6, with the existing locked dependencies. Thirty-one installed package metadata entries matched the lock and installed manifests. The previous browser installation had been pruned; the exact locked browser was restored before this final run, which required no retry. Desktop and compact Lua/prefab review screenshots are readable, and browser assertions verify export gating, exact downloads, incomplete-group refusal and review invalidation.
+
+The Windows command now has fifteen gates and reuses the same eight files. The current Windows desktop run, new native editor/gameplay acceptance and signed in-place delivery remain open. Rust/native source and dependency locks remain unchanged from the accepted Windows baseline `b4c8741`; that historical result and the later development-launch observation retain their original scope. No installer was built, signed, published or installed. The completed exact native scene and numeric-gameplay trials do not need repetition.
+
 ## Structured gameplay, graph properties and UI layout — December 8, 2026
 
 Exact published source [`37dd1d331c0c3959e741ecfa8e4cb7af9ff0b30b`](https://github.com/MyPingO/MiliSync/commit/37dd1d331c0c3959e741ecfa8e4cb7af9ff0b30b), tree `dbd7bc4c9a2ace7e0a832a14ca09a6b37b7cd0b2`, passed all seven consolidated cross-platform gates on its clean checkout with the locked dependencies. The [receipt](../validation/project-preservation/expanded-layout-source-2026-12-08.json) retains the complete summary, logs, artifact fingerprints and synthetic screenshots. All eight original Conquest files and the source checkout remained unchanged throughout validation.

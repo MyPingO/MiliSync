@@ -1,0 +1,23 @@
+{
+  "result": "passed",
+  "inputFingerprintsVerified": 8,
+  "inputsUnchanged": true,
+  "newlyEligibleVariables": 9,
+  "physicalValueWrites": 115,
+  "maximumLinkedRecords": 35,
+  "retainedSingleInstanceVariables": 25,
+  "retainedNativeGameplayEdits": 3,
+  "retainedSceneEdits": 1,
+  "retainedLuaEdits": 1,
+  "fullPlannerBothOrdersExact": true,
+  "allConflictChoicesExact": true,
+  "incompleteGroupRejected": true,
+  "unrelatedRootsExact": true,
+  "constructedOutput": {
+    "bytes": 21835900,
+    "sha256": "290dc5aae5eb6e17e530766342603c733238e62553ca4cbfec85ccd17d15345b"
+  },
+  "inputsAreConstructed": true,
+  "nativeAcceptance": false,
+  "gilFilesWritten": false
+}

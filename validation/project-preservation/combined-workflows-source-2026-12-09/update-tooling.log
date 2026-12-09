@@ -1,0 +1,20 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> milisync@0.4.0 test:updates
+> node --test scripts/update-manifest.test.mjs scripts/release-source.test.mjs
+
+✔ release preflight requires consistent application and locked updater versions (2.550352ms)
+✔ release preflight catches independent npm root and lock version mismatches (0.257479ms)
+✔ release preflight prevents changing the destination of an installed application (0.380063ms)
+✔ release preflight does not use another package version in place of the application (0.239061ms)
+✔ generates the exact Windows release destination (1.553583ms)
+✔ rejects an old or missing signed version (0.575839ms)
+✔ rejects invalid versions, installer names, signature encodings and dates (0.196316ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.775686
