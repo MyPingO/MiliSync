@@ -86,7 +86,7 @@ export function planControlledProjectMerge(inputs: ControlledProjectInputs): Pro
   if (gameplayPlan.reviews.length) extended.warnings.push('Gameplay changes retain their complete source values and exact saved encodings. Linked custom-variable changes apply to every verified record together. Structured values and primitive profiles beyond the native numeric trial are experimental.');
   if (graphPlan.reviews.length) extended.warnings.push('Each selected graph is kept as one complete record. New graph operations are experimental and still require native import and gameplay acceptance.');
   if (presentationPlan.reviews.length) extended.warnings.push('Graph positions and attached notes are reviewed separately for each existing node. This experimental profile retains all other graph data.');
-  if (uiPropertyPlan.reviews.length) extended.warnings.push('UI layout changes keep complete vectors for each control and input platform. This experimental profile retains control identities, hierarchy, scripts, style and bindings.');
+  if (uiPropertyPlan.reviews.length) extended.warnings.push('UI layout changes keep complete vectors for each control and input platform. Control identities, hierarchy, scripts and bindings remain exact.');
   if (uiContentPlan.reviews.length) extended.warnings.push('Existing UI text and font sizes are selected independently. Control identities, hierarchy, other style fields and bindings remain exact.');
   controlledStates.set(extended, { ordinaryPlan: plan, gameplayPlan, graphPlan, presentationPlan, uiPropertyPlan, uiContentPlan });
   const sceneIdentities = controlledSceneIdentities.get(plan);

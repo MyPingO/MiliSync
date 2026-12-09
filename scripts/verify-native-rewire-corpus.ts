@@ -300,8 +300,14 @@ for (const [ordinal, wrapper] of baseline.wrappers.entries()) {
   expandedConnections.set(ordinal, rewriteConnectionChanges(startingGraph, changes));
   if (previousCount + changes.length > 1) expandedAlternatives.set(ordinal, rewriteConnectionChanges(startingGraph, changes.slice(0, -1)));
 }
-assert.ok(acceptedAdditions > 0 && acceptedRemovals > 0, 'The retained native corpus must supply actual eligible additions and removals.');
+assert.equal(acceptedAdditions, 129);
+assert.equal(acceptedRemovals, 38);
+assert.equal(graphsWithAdditions, 25);
+assert.equal(graphsWithRemovals, 15);
+assert.equal(expandedConnections.size, 29);
 const expandedOutput = replaceSelectedGraphs(priorBytes, expandedConnections);
+assert.equal(expandedOutput.length, 21_834_524);
+assert.equal(fingerprint(expandedOutput), '09bdf77920de08091e0ec2ef200afaf34a4092c6b8f9e7ec8044283af3f75e9d');
 const expandedRecords = graphRecords(expandedOutput);
 for (const [ordinal, root] of prior.roots.entries()) if (root !== prior.root) assert.ok(bytesEqual(root.encoded, expandedRecords.roots[ordinal]!.encoded));
 for (const [ordinal, wrapper] of expandedRecords.wrappers.entries()) {

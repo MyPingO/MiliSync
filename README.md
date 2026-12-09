@@ -2,7 +2,7 @@
 
 A Windows-first desktop companion for Miliastra Wonderland saves. Keep local versions, compare independently edited copies, and export reviewed merges.
 
-**Status: 0.4.0 controlled collaboration candidate.** Local history, sharing, reversible archiving and reviewed scene merging are retained. Independent imports can combine supported scene transforms, simple existing Lua sources, scalar and structured gameplay values, linked custom-variable groups, existing-node graph positions and notes, and existing UI layout properties. Structural graph changes retain the bounded whole-graph workflow. Competing property or graph edits require an explicit source choice. Blocked comparisons can show read-only changed-resource details. The game-copy mode still preserves broader data from one creator while transferring compatible object transforms. New profiles remain experimental until native acceptance and applicable Windows and signed-update checks. Online projects, invitations and live synchronization inside the native editor are not implemented. See [active progress](docs/progress.md), [current validation](docs/validation.md), and [game-copy preservation](docs/project-preservation.md).
+**Status: 0.4.0 controlled collaboration candidate.** Local history, sharing, reversible archiving and reviewed scene merging are retained. Independent imports can combine verified static scene operations, non-overlapping edits to existing Lua sources, scalar and structured gameplay values, linked custom-variable groups, existing-node graph positions and notes, and existing UI layout, text and font-size values. Supported data connections can be added, removed or retargeted within the bounded whole-graph workflow. Competing property, source or graph edits require an explicit source choice. Blocked comparisons can show read-only changed-resource details. The game-copy mode still preserves broader data from one creator while transferring compatible object transforms. New profiles remain experimental until native acceptance and applicable Windows and signed-update checks. Online projects, invitations and live synchronization inside the native editor are not implemented. See [active progress](docs/progress.md), [current validation](docs/validation.md), and [game-copy preservation](docs/project-preservation.md).
 
 ## Current workflow
 
@@ -32,6 +32,7 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Both change the same position, rotation, or scale differently | Ask which complete vector to keep |
 | Native save-envelope fields 40 or 46 differ | Require one explicit source for the complete opaque envelope |
 | Verified standalone static objects added or deleted | Combine supported changes after exact branch reconstruction and registry/reference checks |
+| Verified static changes accompany separately imported projects | Normalize against each untouched control, screen all five complete files and recheck the final composed output |
 | Both copies introduce different supported static objects under the same entity ID | Keep both, remapping the incoming object and its verified membership |
 | One copy deletes a supported object and the other modifies its transform | Choose one complete record or the deletion |
 | Extended native save-envelope changes with the observed 1/2/40/46 pattern, alongside supported structural edits | Require one explicit complete metadata source; refuse other patterns |
@@ -39,7 +40,8 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Decoration definitions, inherited metadata, unsupported owners or structural decoration edits | Preserve unchanged bytes; block edits |
 | One copy changes gameplay/UI/Lua while the other contains compatible existing-object transforms | Preview mode keeps the complete broader copy and transfers checked vectors |
 | Different simple existing Lua sources change | Combine eligible sources with their identities and declarations unchanged |
-| Both creators edit the same eligible Lua source in Independent imports | Review the complete source text and choose the shared, local or incoming record |
+| Both creators edit separate unambiguous lines of an eligible Lua source in Independent imports | Combine exact line edits and show the complete combined source for review |
+| Lua line edits overlap or cannot be matched unambiguously | Choose one complete shared, local or incoming source |
 | Supported primitive gameplay values or complete linked custom-variable groups change | Combine independent values in Independent imports; require explicit choices for conflicting values |
 | A supported prefab variable changes across all its linked instances | Update the complete verified group together; retain membership and model fields |
 | Supported vectors or homogeneous lists change on existing graph defaults or eligible inputs | Keep each complete vector/list as one value; retain its declarations and exact source encoding |
@@ -47,8 +49,10 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Both creators change the same node position or attached note differently | Choose one complete position or attached note |
 | Creators change eligible scale, anchors, position offset, size or pivot on existing UI controls | Combine complete property vectors per control and input platform; preserve hierarchy, scripts, bindings and other data |
 | Both creators change the same UI property differently | Choose one complete vector |
+| Existing supported text controls change their content or font size | Combine separate properties; choose one complete saved value for a competing edit |
 | Supported structural edits affect different existing graphs | Combine complete graph records in Independent imports |
 | An existing ordinary-server data input changes to a previously witnessed matching explicit output | Review the supported retarget as a complete graph edit, retaining all other saved graph bytes |
+| An existing unconnected data input gains a witnessed matching explicit output, or a connection is removed while its saved fallback remains | Review the supported connection addition or removal as a complete graph edit |
 | Structural changes compete with other edits in the same existing graph | Require one complete shared/local/incoming graph choice; unsupported whole-graph profiles remain blocked |
 | Both copies contain incompatible broader gameplay/UI/resource changes | Block export and show bounded read-only changed-resource details |
 | Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs in ordinary scene mode | Preserve in snapshots; block an unsupported merge |
