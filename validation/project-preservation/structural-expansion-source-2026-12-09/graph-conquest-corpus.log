@@ -1,0 +1,26 @@
+{"phase":"profile-probes","graphCount":167,"acceptedGraphs":149,"addedNodes":0,"layoutChanges":149,"rejectedDuplications":167,"rejectedLayouts":17,"missingCoordinates":1}
+{"phase":"independent-expected-output","sha256":"d7bd212f91dab5d97684a44400893c99ed1985e26f6d58de02d09a2f9a78a654"}
+{
+  "result": "passed",
+  "inputFingerprintsVerified": 8,
+  "inputsUnchanged": true,
+  "graphEdits": 149,
+  "graphPresentationReviews": 149,
+  "completeGraphReviews": 0,
+  "localGraphMutations": 75,
+  "incomingGraphMutations": 74,
+  "standaloneGameplayValueReviews": 3,
+  "duplicatedNodes": 0,
+  "movedNodes": 149,
+  "retainedNativeGameplayEdits": 3,
+  "retainedLinkedValueWrites": 3,
+  "retainedSceneEdits": 1,
+  "retainedLuaEdits": 1,
+  "forwardAndReverseExact": true,
+  "explicitNodePositionChoicesVerified": 3,
+  "expectedBytesConstructedByDirectWireReplacement": true,
+  "stressOutputFingerprint": "d7bd212f91dab5d97684a44400893c99ed1985e26f6d58de02d09a2f9a78a654",
+  "allGraphInputsConstructedInMemory": true,
+  "generatedGilFilesWritten": 0,
+  "nativeGraphImportOrGameplayValidated": false
+}

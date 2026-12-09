@@ -8,10 +8,10 @@
 - [x] Add bounded non-overlapping Lua line merging and retain complete-source conflicts for overlapping or ambiguous edits.
 - [x] Add existing text-control content and font sizes, preserving all other UI context and composing with layout vectors.
 - [x] Extend witnessed native data connections to creation and removal with unchanged supported fallback values.
-- [ ] Complete combined browser review/export checks, native-record corpus replays and the clean eleven-gate source validation.
-- [ ] Publish the validated source and exact evidence checkpoint; retain native editor and Windows acceptance as separate gates.
+- [x] Complete combined browser review/export checks, native-record corpus replays and the clean eleven-gate source validation: 585 core, 47 browser and 16 release/update-tooling tests passed, with zero failures and eleven optional skips.
+- [x] Publish validated source `969090fd0e3284972d7605e05720b7280ef9875a` and retain the [exact evidence checkpoint](../validation/project-preservation/structural-expansion-source-2026-12-09.json), including 31 synthetic screenshots. Native editor and Windows acceptance remain separate gates.
 
-The current capability expansion is tracked in [the active progress note](progress.md), including recovery instructions and completed checkpoints. Direct structured gameplay values, independent existing-node graph positions/notes, and existing UI property vectors are implemented with exact reconstruction and mixed conflict tests. The completed previous Windows baseline is `b4c8741`: all eleven automated gates passed across the original run and targeted environment retries; see the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json). New native profile acceptance and signed delivery remain open.
+The current capability expansion is tracked in [the active progress note](progress.md), including recovery instructions and completed checkpoints. Earlier batches added direct structured gameplay values, independent existing-node graph positions/notes, and existing UI property vectors with exact reconstruction and mixed conflict tests. The completed previous Windows baseline is `b4c8741`: all eleven automated gates passed across the original run and targeted environment retries; see the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json). The current Windows runner has sixteen gates. New native profile acceptance and signed delivery remain open.
 
 ### Complete Lua, native connections and linked prefab variables
 

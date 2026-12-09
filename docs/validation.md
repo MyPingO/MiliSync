@@ -1,6 +1,36 @@
 # Validation checkpoint
 
-## Complete Lua, native connections and linked prefab variables — December 9, 2026
+## Scene structure, Lua lines, UI text and graph connections — December 9, 2026
+
+Published source [`969090fd0e3284972d7605e05720b7280ef9875a`](https://github.com/MyPingO/MiliSync/commit/969090fd0e3284972d7605e05720b7280ef9875a), complete tree `df3f28df08d7468080c050c1793d49d760653f8a`, passed all eleven consolidated source gates directly on its clean fetched GitHub commit. The [receipt](../validation/project-preservation/structural-expansion-source-2026-12-09.json) retains the original summary and 47 artifacts, including all eleven gate logs, supplemental checks and 31 synthetic screenshots. Source and all eight original corpus files stayed unchanged throughout validation.
+
+| Check | Result |
+| --- | --- |
+| Core regression | 585 passed, ten optional native-fixture skips, zero failures |
+| TypeScript and production build | Passed |
+| Browser acceptance | 47 passed, zero skipped, zero failures |
+| Eight Conquest corpus gates | All passed through the complete applicable pipelines |
+| Update tooling | Seven passed, zero failures |
+| Release-readiness tooling | Nine passed, one optional offline cryptographic fixture skipped, zero failures |
+| Strict supplementary TypeScript checking | All three changed/new corpus scripts and the combined test, fixture and browser files passed |
+
+This batch adds 57 core tests and three combined browser workflows. Recovered genuine static fixture files enable two previously skipped browser cases and applicable core checks. The final counts across core, browser and tooling are **648 passed, zero failed and eleven skipped**. The remaining core skips need other historical private fixtures; the supplemental cryptographic fixture was not configured, and Cargo was unavailable in this environment.
+
+The new constructed native-record cases preserve prior scene/gameplay edits and match independent reconstruction in both contributor orders:
+
+| Replay | Coverage | Exact output |
+| --- | --- | --- |
+| Non-overlapping Lua lines | All thirteen eligible scripts, including a 397,967-byte source | 21,834,519 bytes; SHA-256 `cd1fff42e6c024cc9b50f9d109a39e9a64cdfa143bc486ebdf566efa806e0563` |
+| UI text and font size | 712 values on 356 controls, plus 32 changes to the same controls' layout | 21,838,195 bytes; SHA-256 `c08e435f9df12e8658a6446f13dd5cd0d632ca3d116324db6d3835cbfa38da4f` |
+| Native data connections | 129 creations, 38 removals and 92 retained retargets across 29 graphs | 21,834,524 bytes; SHA-256 `09bdf77920de08091e0ec2ef200afaf34a4092c6b8f9e7ec8044283af3f75e9d` |
+
+Prior pinned outputs remain unchanged. Static structure checks reuse genuine archived records with constructed controls and reproduce the three previously accepted baseline-envelope hashes. Their original edited histories contain unexplained metadata changes after the archived controls and remain refused by Independent imports. None of Conquest's 531 objects fits the verified standalone static profiles, so these checks do not enable general Conquest prefab/component operations. The constructed replays establish source behavior, not new native editor acceptance.
+
+The final run used Linux, Node 24.22.3, TypeScript 5.9.3, Playwright 1.65.2 and Chrome Headless Shell 159.0.8154.6. A fresh `npm ci` used the existing lock; all 31 installed package manifests matched it. The final consolidated run required no retry. The browser production build fingerprint is `048a2bcbc4cf5d68b6f26c94f4ec0fe1ec821c099d6d4e8839650b931743cb52`. Desktop and compact reviews were inspected, including complete combined Lua, independent text/font choices and long inert text. Browser assertions cover exact exports, conflict gating, unsupported changes and input invalidation.
+
+The Windows command now has sixteen gates and reuses the existing eight-file corpus. Windows execution of this source, native editor/gameplay acceptance for the new profiles, applicable installed-desktop checks and signed in-place delivery remain open. Rust/native source and dependency locks are unchanged from the accepted Windows baseline `b4c8741`. No installer was built, signed, published or installed. Previously accepted exact native scene and numeric-gameplay trials do not need repetition.
+
+## Previous complete Lua, native connections and linked prefab variables — December 9, 2026
 
 Published source [`79e4109d5264f31c48f42e576e258a76e2ff30bb`](https://github.com/MyPingO/MiliSync/commit/79e4109d5264f31c48f42e576e258a76e2ff30bb) passed all ten consolidated source gates. The exact locally tested commit was `07d014a71cd4c5fc1d60ba53cf9fa0ea9dfd408f`; both commits have complete tree `c5f2a509749e4fe646d10474c9091aeb67c13f0f`, verified after fetching the publication. The [receipt](../validation/project-preservation/combined-workflows-source-2026-12-09.json) retains the original summary and 39 artifacts, including all gate logs and 23 synthetic screenshots. Source and all eight original files stayed unchanged during the run.
 

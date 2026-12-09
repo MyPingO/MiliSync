@@ -1,0 +1,15 @@
+PASS: full five-edit planner reproduces the corrected native-accepted candidate in both contributor orders.
+{
+  "result": "passed",
+  "inputFingerprintsVerified": 8,
+  "inputsUnchanged": true,
+  "nativeCandidateExact": true,
+  "bothOrdersExact": true,
+  "logicalGameplayEdits": 763,
+  "physicalValueWrites": 813,
+  "retainedSceneEdits": 1,
+  "retainedLuaEdits": 1,
+  "stressOutputFingerprint": "f528615fe68e1cdaacafea95cd18f51bb4e78e4a66cda934c80f07f477bcb99b",
+  "stressInputsAreConstructed": true,
+  "nativeGameplayNotExercisedByStressCase": true
+}

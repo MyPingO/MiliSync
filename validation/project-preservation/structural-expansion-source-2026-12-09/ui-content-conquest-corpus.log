@@ -1,0 +1,30 @@
+{"phase":"ui-content-profile-selection","controls":356,"text":356,"fontSize":356,"layoutChangesOnTheSameControls":32}
+{"phase":"ui-content-independent-expected","bytes":21838195,"sha256":"c08e435f9df12e8658a6446f13dd5cd0d632ca3d116324db6d3835cbfa38da4f"}
+{"phase":"ui-content-forward","result":"passed"}
+{"phase":"ui-content-reverse","result":"passed"}
+{"phase":"ui-content-source-choice","source":"base","result":"passed"}
+{"phase":"ui-content-source-choice","source":"local","result":"passed"}
+{"phase":"ui-content-source-choice","source":"incoming","result":"passed"}
+{
+  "result": "passed",
+  "inputFingerprintsVerified": 8,
+  "inputsUnchanged": true,
+  "eligibleTextControls": 356,
+  "textEdits": 356,
+  "fontSizeEdits": 356,
+  "numericLayoutEditsOnTheSameControls": 32,
+  "retainedNativeGameplayEdits": 3,
+  "retainedSceneEdits": 1,
+  "retainedLuaEdits": 1,
+  "completeGraphPromotions": 0,
+  "forwardAndReverseExact": true,
+  "explicitTextSourceChoicesVerified": 3,
+  "expectedBytesConstructedByDirectWireReplacement": true,
+  "outputBytes": 21838195,
+  "outputFingerprint": "c08e435f9df12e8658a6446f13dd5cd0d632ca3d116324db6d3835cbfa38da4f",
+  "allAdditionalInputsConstructedInMemory": true,
+  "generatedGilFilesWritten": 0,
+  "nativeTextOrFontImportValidated": false,
+  "nativeRenderedTextOrLayoutValidated": false,
+  "completeDependencyClosure": false
+}

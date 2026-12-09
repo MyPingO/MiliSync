@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "status": "passed-source-validation-native-and-windows-acceptance-pending",
+  "branch": "feature/independent-lua-source-merge",
+  "baseCommit": "0aa1794dc2bf9db6a7523f2a8fe012e1e3ce63fa",
+  "implementationCheckpoint": "1e682f525139fedbaa7f8f8b2cb4772a68b5a720",
+  "validatedCommit": "969090fd0e3284972d7605e05720b7280ef9875a",
+  "publishedSourceCommit": "969090fd0e3284972d7605e05720b7280ef9875a",
+  "validatedSourceTree": "df3f28df08d7468080c050c1793d49d760653f8a",
+  "publicationTreeMatchesValidatedTree": true,
+  "validationMethod": "All eleven gates ran together against the clean fetched GitHub source commit. Source and all eight original corpus files stayed unchanged.",
+  "command": "MILISYNC_CHROMIUM_PATH=<verified-headless-shell> MILISYNC_INDEPENDENT_NATIVE_DIRECTORY=<existing-private-native-fixtures> npm run validate:gameplay -- <existing-eight-file-corpus>",
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "typescript": "5.9.3",
+    "playwright": "1.65.2",
+    "browser": "Chrome Headless Shell 159.0.8154.6"
+  },
+  "dependencies": {
+    "method": "Fresh npm ci with the existing lock, then installed manifest version comparison.",
+    "status": "passed",
+    "installedPackageMetadataMatchesLock": 31,
+    "newInstallPerformed": true,
+    "dependencyLocksChanged": false
+  },
+  "browserRecovery": {
+    "needed": true,
+    "archiveSha256": "77a6442fd3c8acd3bef9e1067fc26f5ef464277d22f0e8cb58dc3e4077a3e458",
+    "officialArtifact": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.6/linux64/chrome-headless-shell-linux64.zip",
+    "finalConsolidatedRunRequiredRetry": false
+  },
+  "consolidatedValidation": {
+    "schemaVersion": 1,
+    "commit": "969090fd0e3284972d7605e05720b7280ef9875a",
+    "nodeVersion": "v24.22.3",
+    "platform": "linux",
+    "gameplay": true,
+    "windows": false,
+    "windowsTarget": null,
+    "browser": null,
+    "nativeDesktopChecked": false,
+    "startedAt": "2026-12-09T19:47:55.346Z",
+    "status": "passed",
+    "corpus": {
+      "Conquest_Baseline.gil": {
+        "bytes": 21833440,
+        "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+      },
+      "Control_A.gil": {
+        "bytes": 21833395,
+        "sha256": "8bf48f497d4a2575aad2854256105053edcf8bc76eff8883e4ded3476a466a73"
+      },
+      "Edited_A.gil": {
+        "bytes": 21833395,
+        "sha256": "6ab90bc1b097727ffc21d3e9bafd584d1d2d39ce405f8377714b6c47725e370f"
+      },
+      "Control_B.gil": {
+        "bytes": 21833395,
+        "sha256": "a75958911ee1f8e550f0dad2f15a744affcdf05451ee647264ee824eb5f9024d"
+      },
+      "Edited_B.gil": {
+        "bytes": 21833421,
+        "sha256": "675bb94e5522eafd873a02f18269e51416d1b2b07721ce5bb6314c1629f4f278"
+      },
+      "Conquest_Control_Assisted_Merged.gil": {
+        "bytes": 21833466,
+        "sha256": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d"
+      },
+      "Conquest_Gameplay_Scalar_Corrected.gil": {
+        "bytes": 21833466,
+        "sha256": "51a22032ef5a8a03e6f057caaab070aa98e71115defb6b54f2354cef58768bfe"
+      },
+      "Conquest_Gameplay_Scalar_Corrected Re-Export.gil": {
+        "bytes": 21833466,
+        "sha256": "47ea9297434bcf25640bf345cd22e9830bd6f95d4dba8a86eb6327d091931536"
+      }
+    },
+    "gates": [
+      {
+        "name": "core-regression",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 9830,
+        "log": "core-regression.log"
+      },
+      {
+        "name": "production-build",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 5263,
+        "log": "production-build.log"
+      },
+      {
+        "name": "controlled-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 19286,
+        "log": "controlled-conquest-corpus.log"
+      },
+      {
+        "name": "gameplay-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 43728,
+        "log": "gameplay-conquest-corpus.log"
+      },
+      {
+        "name": "graph-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 67506,
+        "log": "graph-conquest-corpus.log"
+      },
+      {
+        "name": "expanded-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 83054,
+        "log": "expanded-conquest-corpus.log"
+      },
+      {
+        "name": "lua-conflict-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 46935,
+        "log": "lua-conflict-conquest-corpus.log"
+      },
+      {
+        "name": "native-rewire-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 88420,
+        "log": "native-rewire-conquest-corpus.log"
+      },
+      {
+        "name": "prefab-variable-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 37255,
+        "log": "prefab-variable-conquest-corpus.log"
+      },
+      {
+        "name": "ui-content-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 94177,
+        "log": "ui-content-conquest-corpus.log"
+      },
+      {
+        "name": "browser-acceptance",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 46016,
+        "log": "browser-acceptance.log"
+      }
+    ],
+    "sourceUnchanged": true,
+    "corpusUnchanged": true,
+    "nativeInstallerBuilt": false,
+    "releasePublished": false,
+    "error": null,
+    "finishedAt": "2026-12-09T19:56:57.398Z"
+  },
+  "tests": {
+    "core": {
+      "total": 595,
+      "passed": 585,
+      "failed": 0,
+      "skipped": 10
+    },
+    "browser": {
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "total": 47
+    },
+    "updateTooling": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "releaseReadinessTooling": {
+      "total": 10,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "testTotals": {
+    "total": 659,
+    "passed": 648,
+    "failed": 0,
+    "skipped": 11
+  },
+  "skips": {
+    "core": "Ten optional historical private native-fixture checks are not configured. The recovered independent-static fixtures run in core and browser.",
+    "browser": "No skipped browser cases in this run.",
+    "releaseReadiness": "One optional offline cryptographic verifier fixture is not configured; Cargo is unavailable on this host."
+  },
+  "newRegressionCoverage": {
+    "coreTestsAdded": 57,
+    "browserTestsAdded": 3,
+    "completeGraphAndUiTextChoiceCombinations": 9,
+    "newMixedBrowserFlow": "Static additions/deletion, automatic Lua lines, UI text/font/layout, and graph connection addition/removal in one exact export."
+  },
+  "browserBuildFingerprint": "048a2bcbc4cf5d68b6f26c94f4ec0fe1ec821c099d6d4e8839650b931743cb52",
+  "corpus": {
+    "controlled-conquest-corpus": {
+      "result": "passed",
+      "inputFingerprintsVerified": 6,
+      "inputsUnchanged": true,
+      "exactNativeCandidate": true,
+      "reverseOrderExact": true,
+      "fingerprint": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d",
+      "controls": {
+        "local": {
+          "controlChangedRoots": [
+            1,
+            2,
+            4,
+            5,
+            10,
+            40,
+            46
+          ],
+          "descriptorChanges": 409,
+          "registryRecords": 0,
+          "transformChanges": 1,
+          "scriptChanges": 0,
+          "gameplayChanges": 0,
+          "graphChanges": 0,
+          "graphPresentationChanges": 0,
+          "uiPropertyChanges": 0,
+          "uiContentChanges": 0,
+          "structuralChanges": 0
+        },
+        "incoming": {
+          "controlChangedRoots": [
+            1,
+            2,
+            4,
+            5,
+            10,
+            40,
+            46
+          ],
+          "descriptorChanges": 409,
+          "registryRecords": 0,
+          "transformChanges": 0,
+          "scriptChanges": 1,
+          "gameplayChanges": 0,
+          "graphChanges": 0,
+          "graphPresentationChanges": 0,
+          "uiPropertyChanges": 0,
+          "uiContentChanges": 0,
+          "structuralChanges": 0
+        },
+        "referenceClosureVerified": false
+      },
+      "transformChanges": 1,
+      "scriptChanges": 1,
+      "incorrectPairingRejected": true
+    },
+    "gameplay-conquest-corpus": {
+      "result": "passed",
+      "inputFingerprintsVerified": 8,
+      "inputsUnchanged": true,
+      "nativeCandidateExact": true,
+      "bothOrdersExact": true,
+      "logicalGameplayEdits": 763,
+      "physicalValueWrites": 813,
+      "retainedSceneEdits": 1,
+      "retainedLuaEdits": 1,
+      "stressOutputFingerprint": "f528615fe68e1cdaacafea95cd18f51bb4e78e4a66cda934c80f07f477bcb99b",
+      "stressInputsAreConstructed": true,
+      "nativeGameplayNotExercisedByStressCase": true
+    },
+    "graph-conquest-corpus": {
+      "result": "passed",
+      "inputFingerprintsVerified": 8,
+      "inputsUnchanged": true,
+      "graphEdits": 149,
+      "graphPresentationReviews": 149,
+      "completeGraphReviews": 0,
+      "localGraphMutations": 75,
+      "incomingGraphMutations": 74,
+      "standaloneGameplayValueReviews": 3,
+      "duplicatedNodes": 0,
+      "movedNodes": 149,
+      "retainedNativeGameplayEdits": 3,
+      "retainedLinkedValueWrites": 3,
+      "retainedSceneEdits": 1,
+      "retainedLuaEdits": 1,
+      "forwardAndReverseExact": true,
+      "explicitNodePositionChoicesVerified": 3,
+      "expectedBytesConstructedByDirectWireReplacement": true,
+      "stressOutputFingerprint": "d7bd212f91dab5d97684a44400893c99ed1985e26f6d58de02d09a2f9a78a654",
+      "allGraphInputsConstructedInMemory": true,
+      "generatedGilFilesWritten": 0,
+      "nativeGraphImportOrGameplayValidated": false
+    },
+    "expanded-conquest-corpus": {
+      "result": "passed",
+      "inputFingerprintsVerified": 8,
+      "inputsUnchanged": true,
+      "eligibleUiControls": 3644,
+      "eligibleUiPropertySites": 87456,
+      "selectedUiProperties": 256,
+      "structuredGameplayEdits": 68,
+      "retainedNativeGameplayEdits": 3,
+      "retainedLinkedValueWrites": 3,
+      "movedGraphNodes": 16,
+      "sharedGraphs": 8,
+      "sameNodeGameplayOverlaps": 8,
+      "retainedSceneEdits": 1,
+      "retainedLuaEdits": 1,
+      "completeGraphPromotions": 0,
+      "forwardAndReverseExact": true,
+      "explicitUiTupleChoicesVerified": 3,
+      "expectedBytesConstructedByDirectWireReplacement": true,
+      "stressOutputBytes": 21833894,
+      "stressOutputFingerprint": "90d64c6f48592a5680e585a9156181032c4b3a2cda1effa9674b0f95474de377",
+      "allAdditionalInputsConstructedInMemory": true,
+      "generatedGilFilesWritten": 0,
+      "nativeUiImportOrRenderedLayoutValidated": false,
+      "nativeExpandedGameplayValidated": false,
+      "completeDependencyClosure": false
+    },
+    "lua-conflict-conquest-corpus": {
+      "status": "passed",
+      "inputFingerprintsVerified": 8,
+      "inputsUnchanged": true,
+      "inspectedScripts": 16,
+      "eligibleSimpleScripts": 13,
+      "constructedConflicts": 13,
+      "largestEligibleSourceBytes": 397967,
+      "bothContributorOrdersExact": true,
+      "completeSourceChoicesVerified": 3,
+      "mixedPerScriptChoicesExact": true,
+      "allUnrelatedRootFieldsExact": true,
+      "priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedScripts": true,
+      "constructedOutputBytes": 21833814,
+      "constructedOutputSha256": "3cc7cd0380b1547bfd2b9a2b8edba1451ea741d158902cad714b7a1669df8f7b",
+      "fullControlledPlannerExercised": true,
+      "controlledPlannerBothContributorOrdersExact": true,
+      "controlledPlannerCompleteSourceChoicesVerified": 3,
+      "controlledPlannerMixedPerScriptChoicesExact": true,
+      "controlledPlannerUnresolvedSourcesRefuseExport": true,
+      "retainedNativeGameplayEdits": 3,
+      "retainedExistingObjectEdits": 1,
+      "controlledOutputBytes": 21833788,
+      "controlledOutputSha256": "e0fe21259ff56e9ae137978b154a3a8f63edbc8b1337eb7535d9dc2339d13278",
+      "automaticallyCombinedScripts": 13,
+      "automaticallyCombinedSourcesReviewedExactly": true,
+      "automaticBothContributorOrdersExact": true,
+      "automaticFullControlledPlannerExercised": true,
+      "automaticControlledBothContributorOrdersExact": true,
+      "automaticUnrelatedRootFieldsExact": true,
+      "automaticPriorAcceptedSceneLuaGameplayBytesPreserved": true,
+      "automaticOutputBytes": 21834519,
+      "automaticOutputSha256": "cd1fff42e6c024cc9b50f9d109a39e9a64cdfa143bc486ebdf566efa806e0563",
+      "automaticControlledOutputBytes": 21834519,
+      "automaticControlledOutputSha256": "cd1fff42e6c024cc9b50f9d109a39e9a64cdfa143bc486ebdf566efa806e0563",
+      "nativeImportOrGameplayValidated": false,
+      "generatedGilFilesWritten": 0
+    },
+    "native-rewire-conquest-corpus": {
+      "status": "passed",
+      "inputFingerprintsVerified": 8,
+      "inputsUnchanged": true,
+      "inspectedGraphs": 167,
+      "observedExplicitPrimitiveEdges": 168,
+      "candidateAttempts": 101,
+      "eligibleGraphs": 17,
+      "acceptedRewires": 92,
+      "priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedGraphs": true,
+      "constructedOutputBytes": 21833454,
+      "constructedOutputSha256": "067e2c94326928246f998a45f288df8190c15096c7ec25b2492f9b244bdddf3e",
+      "fullControlledPlannerExercised": true,
+      "graphAdapterReversalAndReconstructionExact": true,
+      "bothContributorOrdersExact": true,
+      "completeGraphConflictChoicesVerified": 3,
+      "retainedGameplayEdits": 3,
+      "retainedSceneEdits": 1,
+      "retainedLuaEdits": 1,
+      "expandedNativeConnections": {
+        "additionAttempts": 270,
+        "removalAttempts": 42,
+        "acceptedAdditions": 129,
+        "acceptedRemovals": 38,
+        "graphsWithAdditions": 25,
+        "graphsWithRemovals": 15,
+        "totalModifiedGraphs": 29,
+        "retainedRetargets": 92,
+        "totalConnectionChanges": 259,
+        "constructedOutputBytes": 21834524,
+        "constructedOutputSha256": "09bdf77920de08091e0ec2ef200afaf34a4092c6b8f9e7ec8044283af3f75e9d",
+        "onlyOriginalWitnessesAndUnconnectedInputsUsed": true,
+        "removalFallbacksPreservedExactly": true,
+        "fullControlledPlannerExercised": true,
+        "graphAdapterReversalAndReconstructionExact": true,
+        "bothContributorOrdersExact": true,
+        "completeGraphConflictChoicesVerified": 3,
+        "priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedGraphs": true
+      },
+      "nativeEditorAcceptance": false,
+      "generatedGilFilesWritten": 0
+    },
+    "prefab-variable-conquest-corpus": {
+      "result": "passed",
+      "inputFingerprintsVerified": 8,
+      "inputsUnchanged": true,
+      "newlyEligibleVariables": 9,
+      "physicalValueWrites": 115,
+      "maximumLinkedRecords": 35,
+      "retainedSingleInstanceVariables": 25,
+      "retainedNativeGameplayEdits": 3,
+      "retainedSceneEdits": 1,
+      "retainedLuaEdits": 1,
+      "fullPlannerBothOrdersExact": true,
+      "allConflictChoicesExact": true,
+      "incompleteGroupRejected": true,
+      "unrelatedRootsExact": true,
+      "constructedOutput": {
+        "bytes": 21835900,
+        "sha256": "290dc5aae5eb6e17e530766342603c733238e62553ca4cbfec85ccd17d15345b"
+      },
+      "inputsAreConstructed": true,
+      "nativeAcceptance": false,
+      "gilFilesWritten": false
+    },
+    "ui-content-conquest-corpus": {
+      "result": "passed",
+      "inputFingerprintsVerified": 8,
+      "inputsUnchanged": true,
+      "eligibleTextControls": 356,
+      "textEdits": 356,
+      "fontSizeEdits": 356,
+      "numericLayoutEditsOnTheSameControls": 32,
+      "retainedNativeGameplayEdits": 3,
+      "retainedSceneEdits": 1,
+      "retainedLuaEdits": 1,
+      "completeGraphPromotions": 0,
+      "forwardAndReverseExact": true,
+      "explicitTextSourceChoicesVerified": 3,
+      "expectedBytesConstructedByDirectWireReplacement": true,
+      "outputBytes": 21838195,
+      "outputFingerprint": "c08e435f9df12e8658a6446f13dd5cd0d632ca3d116324db6d3835cbfa38da4f",
+      "allAdditionalInputsConstructedInMemory": true,
+      "generatedGilFilesWritten": 0,
+      "nativeTextOrFontImportValidated": false,
+      "nativeRenderedTextOrLayoutValidated": false,
+      "completeDependencyClosure": false
+    }
+  },
+  "nativeStaticReplay": {
+    "archivedInputsRecoveredAndFingerprintVerified": 4,
+    "constructedControlsUsed": true,
+    "allThreePinnedBaseEnvelopeOutputsExact": true,
+    "genuinePostControlMetadataDriftStillRefused": true,
+    "conquestObjectsInspected": 531,
+    "conquestEligibleStaticProfiles": 0,
+    "documentation": "docs/controlled-scene-structure.md"
+  },
+  "supplementalChecks": {
+    "strictNewCorpusScriptsAndCombinedTests": "passed",
+    "privatePlanAndFinalIdentityScreenReview": "no-concrete-blockers",
+    "independentLuaRepeatedLineAuditCases": 30000,
+    "independentLuaAuditUnambiguousAdmissions": 10905,
+    "wideAndCompactScreenshotsInspected": true,
+    "nativeRustAndDesktopSourcesChanged": false
+  },
+  "limits": [
+    "New Lua, UI and graph candidates have no official-editor import, re-export or gameplay acceptance.",
+    "Scene structure remains limited to verified minimal/expanded static profiles; general Conquest prefab/component operations remain blocked.",
+    "Current Windows desktop compilation/runtime and signed in-place updater acceptance remain pending.",
+    "The previously completed Windows and exact native editor cases retain their original scope and do not require repeated native trials."
+  ],
+  "nativeInstallerBuilt": false,
+  "releasePublished": false,
+  "syntheticScreenshotCount": 31,
+  "artifacts": [
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/summary.json",
+      "kind": "consolidated-summary",
+      "bytes": 4082,
+      "sha256": "549d0825c6893d5c63c8bc7615c4c7b069943a991bd544b5945e8eb3b8400020"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/core-regression.log",
+      "kind": "validation-gate-log",
+      "bytes": 62288,
+      "sha256": "e3f7127d949a6d6b9385d2de0d1454aec6d614f95ea3f7bd6062ec14a30a9e27"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/production-build.log",
+      "kind": "validation-gate-log",
+      "bytes": 930,
+      "sha256": "7a3df38396a73007b513f535a4b8f45fe57ad27242771f88e70cb1968aeaf7f2"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/controlled-conquest-corpus.log",
+      "kind": "validation-gate-log",
+      "bytes": 1245,
+      "sha256": "607f1ba0102b8bff96921b64cbf2d55f9775b7228b1ceb9c22419777f9bd2949"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/gameplay-conquest-corpus.log",
+      "kind": "validation-gate-log",
+      "bytes": 551,
+      "sha256": "2a9fcbcb3aabf74ed511e7d024e719247d713f1ada1ec925926b8892d0775086"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/graph-conquest-corpus.log",
+      "kind": "validation-gate-log",
+      "bytes": 1086,
+      "sha256": "cb8dce35e07e76e70875039f664aa787f16b457a0307055199171121c54c676c"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/expanded-conquest-corpus.log",
+      "kind": "validation-gate-log",
+      "bytes": 1260,
+      "sha256": "939ea023c42b38b07c4d6b49c04b9d70408b92e9effa224e12ff656c3b0e660c"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/lua-conflict-conquest-corpus.log",
+      "kind": "validation-gate-log",
+      "bytes": 1764,
+      "sha256": "840807d08f46641b2e76d7ee3ebfd1b8c74710a1647bf07b05db96ed93e8c23e"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/native-rewire-conquest-corpus.log",
+      "kind": "validation-gate-log",
+      "bytes": 1586,
+      "sha256": "1a38ddf15512e1cbe1ebf405cbcd33b97667e4f358fc2e8d7b88fb36f2060913"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/prefab-variable-conquest-corpus.log",
+      "kind": "validation-gate-log",
+      "bytes": 668,
+      "sha256": "ca262b75a5227a7ca65470308e52d4913d15ed1222ea90bc8f03721e16a6c9e8"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/ui-content-conquest-corpus.log",
+      "kind": "validation-gate-log",
+      "bytes": 1363,
+      "sha256": "afec7192caa22e23a9344a1f3c44fb8bced97b50a54aa87920e20ba05439e6c5"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/browser-acceptance.log",
+      "kind": "validation-gate-log",
+      "bytes": 426,
+      "sha256": "c1958ee5283ae4193a68e37c4bc59e2c8edf77f40cf346abe1a24ee42e8be686"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/update-tooling.log",
+      "kind": "supplemental-test-log",
+      "bytes": 973,
+      "sha256": "810a05d59615064cb575c2c1b67590535f21f43e4a1fa5a83b92c112f0a21b7d"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/release-readiness-tooling.log",
+      "kind": "supplemental-test-log",
+      "bytes": 1464,
+      "sha256": "b8282a2353f0fcbad28dcf68cceb7245cc19d28d99d685e000b2e5b544ff7136"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/strict-script-typecheck.log",
+      "kind": "supplemental-typecheck-log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/dependency-verification.json",
+      "kind": "dependency-check",
+      "bytes": 2244,
+      "sha256": "ff403eb340a38397e971739afed47644101ebd22b3916f3bce0ca5d6346f63bc"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/combined-structure-indepen-51a73-nection-creation-or-removal/combined-lua-1440.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 24009,
+      "sha256": "4572cb4837d1d2605ef83e754fd7021d13325295614b6c6338dbdb5047785198"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/combined-structure-indepen-51a73-nection-creation-or-removal/combined-lua-900.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 22574,
+      "sha256": "d7a0da2744ae621b88be3d4e7fe47ac5ab91dd8e8d646464e61185cd5295aae7"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/combined-structure-indepen-51a73-nection-creation-or-removal/combined-scene-1440.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 16640,
+      "sha256": "aee07ebd354e01becf91d9e2e99612b9483e2d062288334ba43547f49fa1424a"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/combined-structure-indepen-51a73-nection-creation-or-removal/combined-scene-900.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 15818,
+      "sha256": "82e2cdd3ee9c2e3239eb8a3ed1265ff4418b665e43d6ef6becac8e0fc3212c03"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/combined-structure-indepen-51a73-nection-creation-or-removal/combined-ui-content-1440.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 27593,
+      "sha256": "d747ac23479a113ea6a7c58f86f980a8b6efcd65d83e35b05faf18c929262cba"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/combined-structure-indepen-51a73-nection-creation-or-removal/combined-ui-content-900.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 26297,
+      "sha256": "fe45658b777e8ea3573e1f38e3ce8d6f970464bc0be7db2bd110d70442e4dbc3"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/combined-structure-long-UI-6657f--width-with-an-exact-export/long-ui-content.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 44306,
+      "sha256": "ae7263824b382cf5242ea94d0a2670d67105fceb88a2129e5488d5771d768f06"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/combined-structure-scene-L-108ba-ent-decisions-before-export/combined-ui-conflicts.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 33836,
+      "sha256": "f67fe2873a3b28f6d2e9f396c223233857829aed84f4f98c8ba64a284fed2b2c"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/controlled-project-a-block-ca8ce-s-report-when-inputs-change/blocked-resources-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 49960,
+      "sha256": "bbcd7d3eb5f0bee989582e084531ff72be917ba0495228f8f0bc9de1c3fbaf8d"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/controlled-project-competi-cfb27-serve-selected-script-bytes/lua-source-conflicts-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 27216,
+      "sha256": "54d4855170fac783f57af65d4824e8444a43b6136924e87a75da644fe2aafe71"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/controlled-project-competi-cfb27-serve-selected-script-bytes/lua-source-conflicts-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 38021,
+      "sha256": "6e3ae7fa917eb06522dcc25188072ec79bd4359706a414bf1e7db2bd82d50087"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/controlled-project-graph-a-8657d-e-invalidated-by-new-inputs/graph-conflicts-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 32020,
+      "sha256": "bd9c34c680528f2f0db343ee382e4b3c1233ad95fcf1036aa833cb53700bba44"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/controlled-project-graph-a-8657d-e-invalidated-by-new-inputs/graph-conflicts-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 39069,
+      "sha256": "0f5f75aa4a9d7d7d91a07e2b34dc6ee81f170a925fcd24fe22fcf22de1d40e1d"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-expanded--3995c-es-UI-scene-and-Lua-changes/expanded-graph-layout-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 24628,
+      "sha256": "e8813d6dcc682923cb6a91c91c4417a9fb7e3fffbb9d95ec17ed0ae74671f1d4"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-expanded--3995c-es-UI-scene-and-Lua-changes/expanded-graph-layout-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 25849,
+      "sha256": "99de4fe8cda7a4992ea075fb4908580fa590101ecdcba2309577487713eed459"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-expanded--3995c-es-UI-scene-and-Lua-changes/expanded-ui-layout-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 26597,
+      "sha256": "4c06a2c21626ab62bcac6fdbcc7b872131dec77d7d9b7cae79f11c706d2825e5"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-expanded--3995c-es-UI-scene-and-Lua-changes/expanded-ui-layout-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 27899,
+      "sha256": "157f9b36d7e32918927ea56e341109be8ad1dbda08015e5c4e828e3a44c47761"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-expanded--3995c-es-UI-scene-and-Lua-changes/expanded-values-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 49739,
+      "sha256": "a5fb47bb03235e82165354eee0991fa2af883911b8fd3e063874ce63a428ea68"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-expanded--3995c-es-UI-scene-and-Lua-changes/expanded-values-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 52729,
+      "sha256": "a68d9fd8aafb99f58d98d7360d50729c548118f3c312dd468448b198a8f34e3c"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-long-inte-fe69a-out-changing-their-download/structured-lists-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 71557,
+      "sha256": "bece8d877f07367cf15c7dbceb20f1a0722e49bdf8ed9fcae181c5157aa50068"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-long-inte-fe69a-out-changing-their-download/structured-lists-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 77728,
+      "sha256": "12c0cb5efc589236d30b4c7d4cb5b7316d21098a52a2880ee755cd0c9de7d6f1"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-removing--4b9e8-ed-in-the-combined-download/attached-note-removal-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 25870,
+      "sha256": "e72b3b56e0dbf795337914ab89b907b494597598c45e0b928f3f5b496ab6958c"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-removing--4b9e8-ed-in-the-combined-download/attached-note-removal-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 27058,
+      "sha256": "ba4d3ff07fc66bae8d0257bdeede0b06d0ebccb768349e3e4895fe1a9f1e20b5"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-vector-gr-5abbd-puts-discard-the-old-review/expanded-graph-conflict-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 22187,
+      "sha256": "ffb5d468108da3e421e81f9c30eb09b6b94775c8d2856d8003bcba6df1ed640b"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-vector-gr-5abbd-puts-discard-the-old-review/expanded-graph-conflict-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 32444,
+      "sha256": "203e73871644099309f075700df84dea89edb219c17f2c29c12726e564669229"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-vector-gr-5abbd-puts-discard-the-old-review/expanded-ui-conflict-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 20421,
+      "sha256": "14dd8682e2c97ab41a2a486408721b5cd05476c8ccbb1fa19470a31116957ef0"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-vector-gr-5abbd-puts-discard-the-old-review/expanded-ui-conflict-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 21731,
+      "sha256": "998f6eb0e3b5c57cfc3a8e40e9e708c0b3ace1117b064e05d4872948e4fce524"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-vector-gr-5abbd-puts-discard-the-old-review/expanded-vector-conflict-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 32444,
+      "sha256": "c65b58f5fdf80041c8187a2e6f776d1f5466436df2e6b502b4495eb86f326847"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/expanded-project-vector-gr-5abbd-puts-discard-the-old-review/expanded-vector-conflict-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 40994,
+      "sha256": "4901a1bfbe1b08a75bb85ff565d21375ea51790e7b780c8da9f1ca4f71328e19"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/linked-prefab-and-rewire-l-426f1-ndent-scene-and-Lua-changes/linked-prefab-compact.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 29663,
+      "sha256": "6313fb77ccdec6e3ea70bef22f261b397225ef6c0b1c298e76dfb7123b5ba31b"
+    },
+    {
+      "path": "validation/project-preservation/structural-expansion-source-2026-12-09/screenshots/linked-prefab-and-rewire-l-426f1-ndent-scene-and-Lua-changes/linked-prefab-wide.png",
+      "kind": "synthetic-browser-screenshot",
+      "bytes": 30941,
+      "sha256": "387ece8b35dc2005bf5a5a6a481aa0f6a32f3955a1ea9fdace74eccdda3ea097"
+    }
+  ]
+}

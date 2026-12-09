@@ -1,0 +1,7 @@
+Browser acceptance build: 048a2bcbc4cf5d68b6f26c94f4ec0fe1ec821c099d6d4e8839650b931743cb52 (5 files, 616367 bytes)
+
+Running 47 tests using 1 worker
+(node:1134) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+···············································
+  47 passed (45.3s)

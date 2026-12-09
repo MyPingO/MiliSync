@@ -1,0 +1,23 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> milisync@0.4.0 test:release
+> node --test scripts/release-readiness.test.mjs
+
+✔ bundle relationships and hashes never stand in for authentication or release authorization (6.457437ms)
+✔ the exact five-asset set excludes missing files, directories and unintended uploads (4.145762ms)
+✔ bundle file links are rejected before reading another file (0.925005ms)
+✔ receipt version source tag target key and installer must agree even with regenerated checksums (15.327252ms)
+✔ manifest destinations signatures platforms and JSON serialization are checked independently (6.889709ms)
+✔ checksums cannot omit repeat rename or redirect payload entries (4.397881ms)
+✔ empty oversized and malformed files fail without unbounded allocation (4.175762ms)
+✔ CLI refuses absent keys and source/tag mismatches without logging private paths or payloads (460.920964ms)
+✔ a complete hash-consistent bundle still fails when the cryptographic verifier cannot run (248.657862ms)
+﹣ offline readiness authenticates the public upstream fixture and rejects hash-consistent tampering (0.612293ms) # Set MILISYNC_RELEASE_VERIFIER_SOURCE to a trusted updater candidate with cached locked Rust dependencies.
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 878.258912
