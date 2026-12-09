@@ -39,13 +39,16 @@ MiliSync does not modify the running game or overwrite your selected working fil
 | Decoration definitions, inherited metadata, unsupported owners or structural decoration edits | Preserve unchanged bytes; block edits |
 | One copy changes gameplay/UI/Lua while the other contains compatible existing-object transforms | Preview mode keeps the complete broader copy and transfers checked vectors |
 | Different simple existing Lua sources change | Combine eligible sources with their identities and declarations unchanged |
+| Both creators edit the same eligible Lua source in Independent imports | Review the complete source text and choose the shared, local or incoming record |
 | Supported primitive gameplay values or complete linked custom-variable groups change | Combine independent values in Independent imports; require explicit choices for conflicting values |
+| A supported prefab variable changes across all its linked instances | Update the complete verified group together; retain membership and model fields |
 | Supported vectors or homogeneous lists change on existing graph defaults or eligible inputs | Keep each complete vector/list as one value; retain its declarations and exact source encoding |
 | Creators move different nodes or edit separate position/note properties in the same existing graph | Combine independent properties while retaining other graph data |
 | Both creators change the same node position or attached note differently | Choose one complete position or attached note |
 | Creators change eligible scale, anchors, position offset, size or pivot on existing UI controls | Combine complete property vectors per control and input platform; preserve hierarchy, scripts, bindings and other data |
 | Both creators change the same UI property differently | Choose one complete vector |
 | Supported structural edits affect different existing graphs | Combine complete graph records in Independent imports |
+| An existing ordinary-server data input changes to a previously witnessed matching explicit output | Review the supported retarget as a complete graph edit, retaining all other saved graph bytes |
 | Structural changes compete with other edits in the same existing graph | Require one complete shared/local/incoming graph choice; unsupported whole-graph profiles remain blocked |
 | Both copies contain incompatible broader gameplay/UI/resource changes | Block export and show bounded read-only changed-resource details |
 | Other opaque sections, names, Lua, node graphs, UI, terrain, components, prefabs in ordinary scene mode | Preserve in snapshots; block an unsupported merge |
@@ -55,6 +58,19 @@ The structural integration is a candidate on this branch; see [unified desktop m
 ## Run the desktop application from source
 
 Development requires Node.js 24+, npm, Rust stable, and the [Tauri 2 platform prerequisites](https://v2.tauri.app/start/prerequisites/). On Windows, install Microsoft's C++ Build Tools and WebView2 as described there.
+
+If a MiliSync checkout already exists, update that folder from PowerShell. Keep local edits saved before switching branches; Git must be able to fast-forward the feature branch.
+
+```powershell
+Set-Location "C:\path\to\existing\MiliSync"
+git fetch origin
+git switch feature/independent-lua-source-merge
+git merge --ff-only origin/feature/independent-lua-source-merge
+npm ci
+npm run desktop
+```
+
+For a first checkout:
 
 ```powershell
 git clone --branch feature/independent-lua-source-merge https://github.com/MyPingO/MiliSync.git
@@ -97,7 +113,7 @@ npm run test:browser
 
 Tests exercise binary preservation, semantic conflicts, unknown-data gates, immutable snapshots, hash checks, and protected exports. See [docs/validation.md](docs/validation.md) for executed checks and remaining native-editor/Windows gates. See [docs/architecture.md](docs/architecture.md) for the implementation boundaries and [docs/roadmap.md](docs/roadmap.md) for the next milestones.
 
-On a configured Windows checkout, `npm run validate:windows -- "<existing-corpus-directory>"` collects all twelve source, corpus, browser, Rust, update-tooling and desktop-compilation gates in one report. It reuses the existing eight Conquest files, selects installed Edge, and retains later gate results after a failure. See the [Windows validation guide](docs/windows-build.md#validate-the-current-source-in-one-run) for prerequisites and the summary location. It does not produce or install an application update. Cross-platform `validate:gameplay` runs the seven applicable source gates, including the combined structured-value/graph/UI corpus case.
+On a configured Windows checkout, `npm run validate:windows -- "<existing-corpus-directory>"` collects all fifteen source, corpus, browser, Rust, update-tooling and desktop-compilation gates in one report. It reuses the existing eight Conquest files, selects installed Edge, and retains later gate results after a failure. See the [Windows validation guide](docs/windows-build.md#validate-the-current-source-in-one-run) for prerequisites and the summary location. It does not produce or install an application update. Cross-platform `validate:gameplay` runs ten applicable source gates, including the combined structured-value/graph/UI, complete Lua conflict, native connection and linked-prefab corpus cases.
 
 General development takes place on `develop`; this unmerged candidate is isolated on `feature/independent-lua-source-merge`. GitHub Actions are not required or configured.
 

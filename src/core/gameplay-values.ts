@@ -30,6 +30,10 @@ interface RecordLocation { location: LocatedField; parts: LocatedField[]; identi
 const maximumBytes = 64 * 1024 * 1024;
 const maximumSites = 20_000;
 const maximumEdits = 2_048;
+const maximumLinkedInstances = 256;
+const maximumCustomMembers = 20_000;
+const maximumCustomMemberBytes = 16 * 1024 * 1024;
+const maximumEditedMembers = 8_192;
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 function requireCondition(condition: unknown, message: string): asserts condition {
@@ -228,23 +232,38 @@ function customSites(rootFields: readonly LocatedField[]): GameplayValueSite[] {
   const prefabs = recordInventory(definitions, true), entities = recordInventory(placed, false), others = recordInventory(additional, false);
   if (!prefabs || !entities || !others) return [];
   const sites: GameplayValueSite[] = [];
+  let remainingMembers = maximumCustomMembers;
+  let remainingMemberBytes = maximumCustomMemberBytes;
   const entityGroups = groupRecordsByReference(entities);
   const additionalGroups = groupRecordsByReference(others);
+  const identityCounts = occurrenceCounts([...prefabs, ...entities, ...others].map(record => record.identity));
   for (const prefab of prefabs) {
     const entityGroup = entityGroups.get(prefab.identity) ?? [];
     const otherGroup = additionalGroups.get(prefab.identity) ?? [];
-    if (entityGroup.length !== 1 || otherGroup.length !== 1 || !entityGroup[0]!.exactReference || !otherGroup[0]!.exactReference) continue;
-    const records = [prefab, entityGroup[0]!, otherGroup[0]!];
+    if (!entityGroup.length || entityGroup.length > maximumLinkedInstances || otherGroup.length !== 1
+      || entityGroup.some(record => !record.exactReference) || !otherGroup[0]!.exactReference) continue;
+    const linkedRecords = [...entityGroup, otherGroup[0]!];
+    const multipleInstances = entityGroup.length > 1;
+    const model = integer(select(prefab.parts, 2));
+    if (multipleInstances && linkedRecords.some(record => integer(select(record.parts, 8)) !== model)) continue;
+    const records = [prefab, ...linkedRecords];
+    if (multipleInstances && records.some(record => identityCounts.get(record.identity) !== 1)) continue;
     const components = records.map((record, index) => customComponent(record, index === 0 ? 8 : 7));
     if (components.some(component => !component)) continue;
     const verifiedComponents = components as LocatedField[];
     if (!verifiedComponents.every(component => bytesEqual(component.field.value, verifiedComponents[0]!.field.value))) continue;
-    const collections = verifiedComponents.map(component => children(children(component)[2]!));
-    if (collections.some(collection => collection.some(record => record.field.fieldNumber !== 1 || record.field.wireType !== 2))) continue;
-    const variableRecords = collections.map(collection => collection.map(record => ({ record, parts: children(record) })));
-    const variableNameCounts = occurrenceCounts(variableRecords[0]!.map(variable => stringValue(select(variable.parts, 2))));
-    const groupIdentity = records.flatMap(record => [select(record.parts, 1)!.field.encoded, select(record.parts, 2)!.field.encoded]);
-    for (const [ordinal, variable] of variableRecords[0]!.entries()) {
+    const componentFields = children(verifiedComponents[0]!);
+    const collection = children(componentFields[2]!);
+    if (collection.some(record => record.field.fieldNumber !== 1 || record.field.wireType !== 2)) continue;
+    const variableRecords = collection.map(record => ({ record, parts: children(record) }));
+    const variableNameCounts = occurrenceCounts(variableRecords.map(variable => stringValue(select(variable.parts, 2))));
+    const groupIdentity = concatenateBytes(records.flatMap((record, index) => [
+      select(record.parts, 1)!.field.encoded, select(record.parts, 2)!.field.encoded,
+      ...(multipleInstances && index > 0 ? [select(record.parts, 8)!.field.encoded] : []),
+    ]));
+    const context = [groupIdentity, componentFields[0]!.field.encoded, componentFields[1]!.field.encoded];
+    const contextBytes = context.reduce((total, part) => total + part.length, 0);
+    for (const variable of variableRecords) {
       const parts = variable.parts, name = stringValue(select(parts, 2)), type = integer(select(parts, 3)), value = select(parts, 4);
       if (!name || type === undefined || !value || !shape(parts, '2:2,3:0,4:2,5:0,6:2')
         || variableNameCounts.get(name) !== 1) continue;
@@ -252,17 +271,24 @@ function customSites(rootFields: readonly LocatedField[]): GameplayValueSite[] {
       if (!shape(descriptor, '1:0,2:2') || integer(descriptor[0]) !== type || descriptor[1]!.field.value.length !== 0) continue;
       const decoded = decodeCustomPrimitive(value, type);
       if (decoded === undefined) continue;
-      const members = variableRecords.map((collection, index) => {
-        const record = collection[ordinal]!;
-        const componentFields = children(verifiedComponents[index]!);
-        return member(record.record, select(record.parts, 4)!, [...groupIdentity, componentFields[0]!.field.encoded, componentFields[1]!.field.encoded]);
+      remainingMembers -= records.length;
+      remainingMemberBytes -= records.length * (contextBytes + variable.record.field.encoded.length + value.field.encoded.length);
+      requireCondition(remainingMembers >= 0, 'Linked custom-variable inventory exceeds its physical record limit.');
+      requireCondition(remainingMemberBytes >= 0, 'Linked custom-variable inventory exceeds its copied-byte limit.');
+      const recordSuffix = variable.record.path.slice(verifiedComponents[0]!.path.length);
+      const valueSuffix = value.path.slice(variable.record.path.length);
+      const members = verifiedComponents.map(component => {
+        const record = { field: variable.record.field, path: [...component.path, ...recordSuffix] };
+        const locatedValue = { field: value.field, path: [...record.path, ...valueSuffix] };
+        return member(record, locatedValue, context);
       });
-      sites.push({ identity: JSON.stringify(['custom-variable', String(prefab.identity), name]), kind: 'custom-variable', owner: ownerName(records[1]!), name, value: decoded, members });
+      const owner = ownerName(records[1]!) + (multipleInstances ? ' · Prefab ' + prefab.identity + ' · ' + entityGroup.length + ' instances' : '');
+      sites.push({ identity: JSON.stringify(['custom-variable', String(prefab.identity), name]), kind: 'custom-variable', owner, name, value: decoded, members });
     }
   }
   return sites;
 }
-/** Recognizes only typed values and complete, byte-equal one-to-one-to-one custom-variable groups. */
+/** Recognizes typed values and complete, byte-equal custom-variable groups with bounded linked instances. */
 export function inspectGameplayValues(bytes: Uint8Array, domains: { graph: boolean; custom: boolean } = { graph: true, custom: true }): GameplayValueSite[] {
   const rootFields = roots(bytes), graph = select(rootFields, 10);
   const sites = [...(domains.graph && graph?.field.wireType === 2 ? graphSites(graph, createGameplayValueReadBudget()) : []), ...(domains.custom ? customSites(rootFields) : [])];
@@ -284,6 +310,7 @@ export function sameGameplayEncoding(first: GameplayValueSite, second: GameplayV
 }
 function replaceValues(bytes: Uint8Array, replacements: readonly { path: number[]; encoded: Uint8Array }[]): Uint8Array {
   if (!replacements.length) return bytes.slice();
+  requireCondition(replacements.length <= maximumEditedMembers, 'Too many physical gameplay value edits.');
   const container = readContainer(bytes), rootFields = parseWireMessage(container.payload);
   requireCondition(new Set(replacements.map(replacement => replacement.path.join('/'))).size === replacements.length, 'Overlapping gameplay value paths.');
   const rewrite = (field: WireField, depth: number, edits: typeof replacements): Uint8Array => {
@@ -304,6 +331,8 @@ function replaceValues(bytes: Uint8Array, replacements: readonly { path: number[
   return output;
 }
 function replacementsFor(edits: readonly GameplayValueEdit[], reverse = false) {
+  const memberCount = edits.reduce((total, edit) => total + (reverse ? edit.original : edit.edited).members.length, 0);
+  requireCondition(memberCount <= maximumEditedMembers, 'Too many physical gameplay value edits.');
   return edits.flatMap(edit => (reverse ? edit.original : edit.edited).members.map(member => ({ path: member.path, encoded: member.encoded })));
 }
 /** Remove exact typed edits before the existing native-control projection; all other differences remain visible. */

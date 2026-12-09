@@ -3,6 +3,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inspectNativeDataRewire } from '../src/core/native-graph-rewires.ts';
+import { applyControlledGraphEdits, stripControlledGraphEdits } from '../src/core/graph-structure-edits.ts';
+import { applyGameplayValueEdits, stripGameplayValueEdits } from '../src/core/gameplay-values.ts';
+import { planControlledProjectMerge, resolveControlledProjectMerge } from '../src/core/controlled-project-merge.ts';
 import { readContainer, writeContainer } from '../src/core/vendor/binary/container.ts';
 import { bytesEqual, concatenateBytes, parseWireMessage, readUnsignedValue, replaceLengthDelimitedPayload } from '../src/core/vendor/binary/wire.ts';
 import type { WireField } from '../src/core/vendor/binary/wire.ts';
@@ -77,6 +80,7 @@ const baseline = graphRecords(load('Conquest_Baseline.gil'));
 const localControl = graphRecords(load('Control_A.gil')), incomingControl = graphRecords(load('Control_B.gil'));
 const priorBytes = load('Conquest_Gameplay_Scalar_Corrected.gil'), prior = graphRecords(priorBytes);
 const selected = new Map<number, Uint8Array>();
+const alternatives = new Map<number, Uint8Array>();
 let acceptedRewires = 0, eligibleGraphs = 0, observedExplicitEdges = 0, attempts = 0;
 const budget = () => ({ fields: 0, nodes: 0, connections: 0 });
 for (const [ordinal, wrapper] of baseline.wrappers.entries()) {
@@ -110,14 +114,22 @@ for (const [ordinal, wrapper] of baseline.wrappers.entries()) {
     const expected = rewriteGraph(graph, choices);
     assert.equal(inspectNativeDataRewire(graph, parseWireMessage(expected)[0]!, budget())?.changedConnections, choices.length);
     selected.set(ordinal, expected);
+    if (choices.length > 1) alternatives.set(ordinal, rewriteGraph(graph, choices.slice(0, -1)));
   }
 }
-assert.ok(acceptedRewires > 0 && eligibleGraphs > 0);
-const combined = writeContainer(prior.container, concatenateBytes(prior.roots.map(root => root === prior.root
-  ? replaceLengthDelimitedPayload(root, concatenateBytes(prior.wrappers.map((wrapper, ordinal) => {
-    const replacement = selected.get(ordinal);
+assert.equal(acceptedRewires, 92);
+assert.equal(eligibleGraphs, 17);
+function replaceSelectedGraphs(bytes: Uint8Array, replacements: ReadonlyMap<number, Uint8Array>): Uint8Array {
+  const records = graphRecords(bytes);
+  return writeContainer(records.container, concatenateBytes(records.roots.map(root => root === records.root
+  ? replaceLengthDelimitedPayload(root, concatenateBytes(records.wrappers.map((wrapper, ordinal) => {
+    const replacement = replacements.get(ordinal);
     return replacement ? replaceLengthDelimitedPayload(wrapper, concatenateBytes(parts(wrapper).map(field => field.fieldNumber === 1 ? replacement : field.encoded))) : wrapper.encoded;
   }))) : root.encoded)));
+}
+const combined = replaceSelectedGraphs(priorBytes, selected);
+assert.equal(combined.length, 21_833_454);
+assert.equal(fingerprint(combined), '067e2c94326928246f998a45f288df8190c15096c7ec25b2492f9b244bdddf3e');
 const actual = graphRecords(combined);
 assert.equal(actual.wrappers.length, prior.wrappers.length);
 for (const [ordinal, field] of prior.roots.entries()) if (field !== prior.root) assert.ok(bytesEqual(field.encoded, actual.roots[ordinal]!.encoded));
@@ -125,8 +137,66 @@ for (const [ordinal, wrapper] of actual.wrappers.entries()) {
   const expected = selected.get(ordinal);
   assert.ok(expected ? bytesEqual(graphOf(wrapper)!.encoded, expected) : bytesEqual(wrapper.encoded, prior.wrappers[ordinal]!.encoded));
 }
+function exact(actualBytes: Uint8Array, expectedBytes: Uint8Array, label: string): void {
+  assert.equal(fingerprint(actualBytes), fingerprint(expectedBytes), label + ': fingerprint differs');
+  assert.ok(bytesEqual(actualBytes, expectedBytes), label + ': bytes differ');
+}
+const baselineBytes = load('Conquest_Baseline.gil');
+const localControlBytes = load('Control_A.gil'), incomingControlBytes = load('Control_B.gil');
+const selectedEntries = [...selected.entries()];
+const localRewires = new Map(selectedEntries.filter((_, ordinal) => ordinal % 2 === 0));
+const incomingRewires = new Map(selectedEntries.filter((_, ordinal) => ordinal % 2 === 1));
+const priorGameplay = stripGameplayValueEdits(baselineBytes, baselineBytes, priorBytes);
+assert.equal(priorGameplay.edits.length, 3);
+exact(priorGameplay.stripped, load('Conquest_Control_Assisted_Merged.gil'), 'Accepted gameplay reversal');
+const localOrdinary = applyGameplayValueEdits(load('Edited_A.gil'), priorGameplay.edits.filter(edit => edit.original.kind === 'node-input'));
+const incomingOrdinary = applyGameplayValueEdits(load('Edited_B.gil'), priorGameplay.edits.filter(edit => edit.original.kind !== 'node-input'));
+const localEdited = replaceSelectedGraphs(localOrdinary, localRewires);
+const incomingEdited = replaceSelectedGraphs(incomingOrdinary, incomingRewires);
+for (const [control, ordinary, edited, selectedGraphs] of [
+  [localControlBytes, localOrdinary, localEdited, localRewires],
+  [incomingControlBytes, incomingOrdinary, incomingEdited, incomingRewires],
+] as const) {
+  const stripped = stripControlledGraphEdits(baselineBytes, control, replaceSelectedGraphs(control, selectedGraphs));
+  assert.equal(stripped.edits.length, selectedGraphs.size);
+  exact(stripped.stripped, control, 'Native graph adapter reversal');
+  exact(applyControlledGraphEdits(ordinary, stripped.edits), edited, 'Native graph adapter reconstruction');
+}
+const inputs = { baseline: baselineBytes, localControl: localControlBytes, incomingControl: incomingControlBytes,
+  localEdited, incomingEdited, confirmedUntouchedControls: true };
+const plan = planControlledProjectMerge(inputs);
+assert.equal(plan.status, 'ready', JSON.stringify(plan.blockers));
+assert.equal(plan.graphStructureEdits?.length, eligibleGraphs);
+assert.equal(plan.graphStructureEdits.reduce((total, review) => total + review.localChanges.changedConnections + review.incomingChanges.changedConnections, 0), acceptedRewires);
+assert.equal(plan.gameplayValueEdits?.length, 3);
+assert.equal(plan.changes.length, 1);
+assert.equal(plan.luaSourceEdits?.length, 1);
+exact(resolveControlledProjectMerge(plan, {}), combined, 'Full controlled planner');
+const reversed = planControlledProjectMerge({ ...inputs, localControl: incomingControlBytes, incomingControl: localControlBytes,
+  localEdited: incomingEdited, incomingEdited: localEdited });
+assert.equal(reversed.status, 'ready', JSON.stringify(reversed.blockers));
+exact(resolveControlledProjectMerge(reversed, {}), combined, 'Reversed contributors');
+
+const conflictOrdinal = [...localRewires.keys()].find(ordinal => alternatives.has(ordinal));
+assert.notEqual(conflictOrdinal, undefined);
+const alternative = alternatives.get(conflictOrdinal!)!;
+const conflictIncoming = new Map(incomingRewires);
+conflictIncoming.set(conflictOrdinal!, alternative);
+const conflictPlan = planControlledProjectMerge({ ...inputs, incomingEdited: replaceSelectedGraphs(incomingOrdinary, conflictIncoming) });
+assert.equal(conflictPlan.status, 'conflicts');
+const conflicts = conflictPlan.graphStructureEdits!.filter(review => review.source === 'conflict');
+assert.equal(conflicts.length, 1);
+assert.throws(() => resolveControlledProjectMerge(conflictPlan, {}), /Resolve every graph conflict/);
+for (const source of ['base', 'local', 'incoming'] as const) {
+  const expectedGraphs = new Map(selected);
+  if (source === 'base') expectedGraphs.delete(conflictOrdinal!);
+  if (source === 'incoming') expectedGraphs.set(conflictOrdinal!, alternative);
+  exact(resolveControlledProjectMerge(conflictPlan, { [conflicts[0]!.id]: source }), replaceSelectedGraphs(priorBytes, expectedGraphs), 'Native graph source choice ' + source);
+}
 for (const name of names) load(name);
 console.log(JSON.stringify({ status: 'passed', inputFingerprintsVerified: names.length, inputsUnchanged: true, inspectedGraphs: baseline.wrappers.filter(wrapper => wrapper.fieldNumber === 1).length,
   observedExplicitPrimitiveEdges: observedExplicitEdges, candidateAttempts: attempts, eligibleGraphs, acceptedRewires,
   priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedGraphs: true, constructedOutputBytes: combined.length, constructedOutputSha256: fingerprint(combined),
-  fullControlledPlannerExercised: false, nativeEditorAcceptance: false, generatedGilFilesWritten: 0 }, null, 2));
+  fullControlledPlannerExercised: true, graphAdapterReversalAndReconstructionExact: true, bothContributorOrdersExact: true,
+  completeGraphConflictChoicesVerified: 3, retainedGameplayEdits: priorGameplay.edits.length, retainedSceneEdits: plan.changes.length,
+  retainedLuaEdits: plan.luaSourceEdits.length, nativeEditorAcceptance: false, generatedGilFilesWritten: 0 }, null, 2));

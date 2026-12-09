@@ -4,6 +4,9 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { mergeLuaSources, resolveLuaSourceChoices } from '../src/core/lua-source-merge.ts';
 import type { LuaConflictSource } from '../src/core/lua-source-merge.ts';
+import { planControlledProjectMerge, resolveControlledProjectMerge } from '../src/core/controlled-project-merge.ts';
+import { inspectGameplayValues, sameGameplayEncoding, stripGameplayValueEdits } from '../src/core/gameplay-values.ts';
+import type { GameplayValueEdit } from '../src/core/gameplay-values.ts';
 import { readContainer, writeContainer } from '../src/core/vendor/binary/container.ts';
 import { bytesEqual, concatenateBytes, parseWireMessage, readUnsignedValue, replaceLengthDelimitedPayload } from '../src/core/vendor/binary/wire.ts';
 import type { WireField } from '../src/core/vendor/binary/wire.ts';
@@ -35,6 +38,38 @@ function collection(roots: readonly WireField[]) {
   const matches = roots.filter(field => field.fieldNumber === 50 && field.wireType === 2);
   assert.equal(matches.length, 1);
   return matches[0]!;
+}
+function replaceScriptCollection(bytes: Uint8Array, encoded: Uint8Array): Uint8Array {
+  const container = readContainer(bytes);
+  const fields = parseWireMessage(container.payload);
+  const original = collection(fields);
+  return writeContainer(container, concatenateBytes(fields.map(field => field === original ? encoded : field.encoded)));
+}
+function replaceObservedGameplay(bytes: Uint8Array, edits: readonly GameplayValueEdit[]): Uint8Array {
+  const sites = new Map(inspectGameplayValues(bytes).map(site => [site.identity, site]));
+  const replacements = edits.flatMap(edit => {
+    const site = sites.get(edit.original.identity);
+    assert.ok(site && sameGameplayEncoding(site, edit.original), 'The constructed gameplay source context changed.');
+    assert.equal(site.members.length, edit.edited.members.length);
+    return site.members.map((member, ordinal) => ({ path: member.path, encoded: edit.edited.members[ordinal]!.encoded }));
+  });
+  function rewrite(payload: Uint8Array, prefix: readonly number[]): Uint8Array {
+    const fields = parseWireMessage(payload);
+    return concatenateBytes(fields.map((field, ordinal) => {
+      const path = [...prefix, ordinal];
+      const matching = replacements.filter(replacement => path.every((part, index) => replacement.path[index] === part));
+      if (!matching.length) return field.encoded;
+      const exactMatch = matching.find(replacement => replacement.path.length === path.length);
+      if (exactMatch) {
+        assert.equal(matching.length, 1, 'Constructed gameplay replacements overlap.');
+        return exactMatch.encoded;
+      }
+      assert.equal(field.wireType, 2);
+      return replaceLengthDelimitedPayload(field, rewrite(field.value, path));
+    }));
+  }
+  const container = readContainer(bytes);
+  return writeContainer(container, rewrite(container.payload, []));
 }
 const files = new Map(Object.keys(originals).map(name => [name, load(name as keyof typeof originals)]));
 const baseline = readContainer(files.get('Conquest_Baseline.gil')!);
@@ -86,9 +121,68 @@ for (const [source, expected] of [['base', scriptRoot.encoded], ['local', local.
   exact(resolveLuaSourceChoices(selected, Object.fromEntries(eligible.map(script => ['lua-conflict:' + script.identity, source]))).mergedRoot, expected);
 }
 const resultBytes = writeContainer(prior, concatenateBytes(roots.map(field => field === scriptRoot ? result.mergedRoot : field.encoded)));
+assert.equal(resultBytes.byteLength, 21_833_814);
+assert.equal(fingerprint(resultBytes), '3cc7cd0380b1547bfd2b9a2b8edba1451ea741d158902cad714b7a1669df8f7b');
 const resultRoots = parseWireMessage(readContainer(resultBytes).payload);
 assert.equal(resultRoots.length, roots.length);
 for (const [ordinal, field] of roots.entries()) exact(resultRoots[ordinal]!.encoded, field === scriptRoot ? expectedRoot : field.encoded);
+
+const baselineBytes = files.get('Conquest_Baseline.gil')!;
+const correctedBytes = files.get('Conquest_Gameplay_Scalar_Corrected.gil')!;
+const nativeValues = stripGameplayValueEdits(baselineBytes, baselineBytes, correctedBytes);
+assert.equal(nativeValues.edits.length, 3);
+exact(nativeValues.stripped, files.get('Conquest_Control_Assisted_Merged.gil')!);
+const localEdited = replaceObservedGameplay(replaceScriptCollection(files.get('Edited_A.gil')!, local.root),
+  nativeValues.edits.filter(edit => edit.original.kind === 'node-input'));
+const incomingEdited = replaceObservedGameplay(replaceScriptCollection(files.get('Edited_B.gil')!, incoming.root),
+  nativeValues.edits.filter(edit => edit.original.kind !== 'node-input'));
+const controlledInputs = {
+  baseline: baselineBytes, localControl: files.get('Control_A.gil')!, incomingControl: files.get('Control_B.gil')!,
+  localEdited, incomingEdited, confirmedUntouchedControls: true,
+};
+const controlledPlan = planControlledProjectMerge(controlledInputs);
+assert.equal(controlledPlan.status, 'conflicts', 'The constructed desktop merge must require complete Lua decisions.');
+assert.equal(controlledPlan.luaSourceConflicts?.length, eligible.length);
+assert.equal(controlledPlan.luaSourceEdits?.length, eligible.length);
+assert.equal(controlledPlan.gameplayValueEdits?.length, nativeValues.edits.length);
+assert.equal(controlledPlan.changes.length, 1);
+assert.throws(() => resolveControlledProjectMerge(controlledPlan, {}), /Resolve every Lua source/);
+const baselineScriptRoot = collection(baselineRoots);
+const baselineRecords = parseWireMessage(baselineScriptRoot.value);
+assert.equal(baselineRecords.length, records.length);
+function expectedControlledOutput(selections: Readonly<Record<string, LuaConflictSource>>): Uint8Array {
+  const expectedRecords = records.map((record, ordinal) => {
+    const script = eligible.find(candidate => candidate.ordinal === ordinal);
+    if (!script) {
+      exact(record.encoded, baselineRecords[ordinal]!.encoded);
+      return record.encoded;
+    }
+    const source = selections['lua-conflict:' + script.identity];
+    assert.ok(source, 'Every constructed script needs an expected source.');
+    return source === 'local' ? local.replacements.get(ordinal)!
+      : source === 'incoming' ? incoming.replacements.get(ordinal)! : baselineRecords[ordinal]!.encoded;
+  });
+  return replaceScriptCollection(correctedBytes, replaceLengthDelimitedPayload(baselineScriptRoot, concatenateBytes(expectedRecords)));
+}
+const controlledExpected = expectedControlledOutput(choices);
+assert.equal(controlledExpected.byteLength, 21_833_788);
+assert.equal(fingerprint(controlledExpected), 'e0fe21259ff56e9ae137978b154a3a8f63edbc8b1337eb7535d9dc2339d13278');
+const controlledOutput = resolveControlledProjectMerge(controlledPlan, choices);
+exact(controlledOutput, controlledExpected);
+const reversedControlledPlan = planControlledProjectMerge({ ...controlledInputs,
+  localControl: controlledInputs.incomingControl, incomingControl: controlledInputs.localControl,
+  localEdited: controlledInputs.incomingEdited, incomingEdited: controlledInputs.localEdited });
+assert.equal(reversedControlledPlan.status, 'conflicts');
+exact(resolveControlledProjectMerge(reversedControlledPlan, reverseChoices), controlledExpected);
+for (const source of ['base', 'local', 'incoming'] as const) {
+  const selections = Object.fromEntries(eligible.map(script => ['lua-conflict:' + script.identity, source]));
+  exact(resolveControlledProjectMerge(controlledPlan, selections), expectedControlledOutput(selections));
+}
+const controlledRoots = parseWireMessage(readContainer(controlledOutput).payload);
+assert.equal(controlledRoots.length, roots.length);
+for (const [ordinal, field] of roots.entries()) {
+  if (field.fieldNumber !== 50) exact(controlledRoots[ordinal]!.encoded, field.encoded);
+}
 for (const name of Object.keys(originals)) load(name as keyof typeof originals);
 console.log(JSON.stringify({ status: 'passed', inputFingerprintsVerified: files.size, inputsUnchanged: true,
   inspectedScripts: records.filter(record => record.fieldNumber === 1).length, eligibleSimpleScripts: eligible.length,
@@ -96,4 +190,9 @@ console.log(JSON.stringify({ status: 'passed', inputFingerprintsVerified: files.
   bothContributorOrdersExact: true, completeSourceChoicesVerified: 3, mixedPerScriptChoicesExact: true,
   allUnrelatedRootFieldsExact: true, priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedScripts: true,
   constructedOutputBytes: resultBytes.length, constructedOutputSha256: fingerprint(resultBytes),
-  fullControlledPlannerExercised: false, nativeImportOrGameplayValidated: false, generatedGilFilesWritten: 0 }, null, 2));
+  fullControlledPlannerExercised: true, controlledPlannerBothContributorOrdersExact: true,
+  controlledPlannerCompleteSourceChoicesVerified: 3, controlledPlannerMixedPerScriptChoicesExact: true,
+  controlledPlannerUnresolvedSourcesRefuseExport: true, retainedNativeGameplayEdits: nativeValues.edits.length,
+  retainedExistingObjectEdits: controlledPlan.changes.length,
+  controlledOutputBytes: controlledOutput.byteLength, controlledOutputSha256: fingerprint(controlledOutput),
+  nativeImportOrGameplayValidated: false, generatedGilFilesWritten: 0 }, null, 2));

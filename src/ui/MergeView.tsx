@@ -372,7 +372,7 @@ export function MergeReview({ plan, resolutions, disabled, exporting, mergeLabel
         <p>{gameplayKindLabel(edit)} · {edit.source === 'conflict' ? 'Needs a decision' : edit.source === 'both' ? 'Both copies' : sourceLabels[edit.source]}</p>
         {edit.source !== 'conflict' && <div className="gameplay-value-change"><GameplayValueText value={edit.base} /><Icon name="arrow" size={12} /><GameplayValueText value={edit.source === 'incoming' ? edit.incoming : edit.local} /></div>}
       </div></li>)}</ul>
-      <p className="help-text">Linked custom variables retain all three corroborated records. Test merged gameplay in Miliastra.</p>
+      <p className="help-text">Linked custom variables update every verified record together. Test merged gameplay in Miliastra.</p>
     </section>}
 
     {structural.length > 0 && <section className="panel structural-review" aria-label="Object changes"><div className="panel-heading"><h3>Object changes</h3><span className="count-badge">{structural.length}</span></div><ul>{structural.map(operation => <li key={operation.id}><div><strong>{operation.name || 'Object ' + operation.entityId}</strong><p>{operation.kind === 'addition' ? 'Add object' : operation.source === 'conflict' ? 'Delete or keep — choose below' : 'Delete object'} · {operation.source === 'both' ? 'Both copies' : operation.source === 'conflict' ? 'Needs a decision' : sourceLabels[operation.source]}</p>{operation.originalIdentity && <p>Preserve both additions · ID {operation.originalIdentity} → {operation.entityId}</p>}</div></li>)}</ul></section>}

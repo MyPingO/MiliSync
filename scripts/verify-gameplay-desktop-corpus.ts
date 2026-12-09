@@ -126,10 +126,13 @@ function change(site: GameplayValueSite): GameplayValue {
 function replacements(sites: readonly GameplayValueSite[]): Replacement[] {
   return sites.flatMap(site => site.members.map(member => ({ path: member.path, encoded: valueEncoding(member, change(site)) })));
 }
-const sites = inspectGameplayValues(baseline).filter(site => typeof site.value !== 'object');
+function retainedPrimitiveSite(site: GameplayValueSite): boolean {
+  return typeof site.value !== 'object' && (site.kind !== 'custom-variable' || site.members.length === 3);
+}
+const sites = inspectGameplayValues(baseline).filter(retainedPrimitiveSite);
 assert.equal(sites.length, 763);
 for (const bytes of [localControl, incomingControl, localOrdinary, incomingOrdinary]) {
-  const current = new Map(inspectGameplayValues(bytes).filter(site => typeof site.value !== 'object').map(site => [site.identity, site]));
+  const current = new Map(inspectGameplayValues(bytes).filter(retainedPrimitiveSite).map(site => [site.identity, site]));
   assert.equal(current.size, sites.length);
   assert.ok(sites.every(site => current.has(site.identity) && sameGameplayEncoding(site, current.get(site.identity)!)));
 }

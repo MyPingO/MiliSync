@@ -14,7 +14,7 @@ npm run validate:windows -- "C:\path\to\existing\Conquest-corpus"
 
 The validator selects an existing Microsoft Edge installation from Program Files, Program Files (x86), or the current user's local application directory. An explicit `MILISYNC_CHROMIUM_PATH` takes priority and must identify an existing browser `.exe`; an invalid explicit path is reported rather than silently replaced. Browser acceptance uses its own temporary loopback server, so an existing MiliSync preview on port 1420 can stay open.
 
-The current source run collects these twelve gates:
+The current source run collects these fifteen gates:
 
 | Gate | Check |
 | --- | --- |
@@ -24,6 +24,9 @@ The current source run collects these twelve gates:
 | Gameplay Conquest corpus | Corrected primitive-gameplay candidate and expanded value stress case |
 | Graph Conquest corpus | Retained 149-node layout output, combined gameplay/scene/Lua edits and node-position choices |
 | Expanded Conquest corpus | Combined structured values, edits within shared graphs and 256 UI property vectors |
+| Lua conflict Conquest corpus | Complete source choices through the full controlled planner for thirteen existing scripts |
+| Native rewire Conquest corpus | Witnessed data-connection retargets, exact complete-graph choices and retained unrelated edits |
+| Prefab variable Conquest corpus | Complete multi-instance variable groups, explicit conflicts and incomplete-group refusal |
 | Browser acceptance | Production import, review, conflict and export workflows |
 | Rust storage | Locked storage crate tests |
 | Rust release verifier | Locked, offline verifier tests |
@@ -39,7 +42,7 @@ local-evidence/windows-desktop-<commit>-<timestamp>/summary.json
 
 The summary records the exact source commit, selected browser, every gate result, and before/after corpus and source integrity. A successful desktop check sets `nativeDesktopChecked`; installer creation and release publication remain false. The run does not build an installer, publish a release, install an application or download a browser. Child processes receive a validation-only environment with signing configuration removed; the caller's environment is unchanged. The release-verifier fixture uses this same checkout.
 
-The runner's orchestration is regression-tested on the source-validation host. The previous source `b4c8741` completed its eleven Windows gates across the owner's original run and targeted retries; retain that evidence without rerunning it. The expanded source adds the combined corpus gate and needs its own applicable Windows result. A successful run establishes automated source checks and desktop compilation; installed application behavior, native editor acceptance of new profiles, and a signed in-place upgrade remain separate checks.
+The runner's orchestration is regression-tested on the source-validation host. The previous source `b4c8741` completed its eleven Windows gates across the owner's original run and targeted retries; retain that evidence without rerunning it. The expanded source adds four corpus gates and needs its own applicable Windows result. A successful run establishes automated source checks and desktop compilation; installed application behavior, native editor acceptance of new profiles, and a signed in-place upgrade remain separate checks.
 
 ## Build on Windows
 

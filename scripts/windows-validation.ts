@@ -89,6 +89,9 @@ export function createValidationGates({ mode, nodeExecutable, npmEntryPath, corp
       nodeGate('gameplay-conquest-corpus', ['scripts/verify-gameplay-desktop-corpus.ts', corpusDirectory]),
       nodeGate('graph-conquest-corpus', ['scripts/verify-graph-desktop-corpus.ts', corpusDirectory]),
       nodeGate('expanded-conquest-corpus', ['scripts/verify-expanded-desktop-corpus.ts', corpusDirectory]),
+      nodeGate('lua-conflict-conquest-corpus', ['scripts/verify-lua-conflict-corpus.ts', corpusDirectory]),
+      nodeGate('native-rewire-conquest-corpus', ['scripts/verify-native-rewire-corpus.ts', corpusDirectory]),
+      nodeGate('prefab-variable-conquest-corpus', ['scripts/verify-prefab-variable-corpus.ts', corpusDirectory]),
     ] : []),
     { ...nodeGate('browser-acceptance', ['scripts/test-browser.ts']), ...(browserError ? { preflightError: browserError } : {}) },
   ];

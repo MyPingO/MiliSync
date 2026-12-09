@@ -68,7 +68,7 @@ export function planControlledProjectMerge(inputs: ControlledProjectInputs): Pro
       || graphPlan.reviews.some(review => review.source === 'conflict')
       || presentationPlan.reviews.some(review => review.source === 'conflict')
       || uiPropertyPlan.reviews.some(review => review.source === 'conflict') ? 'conflicts' : 'ready' };
-  if (gameplayPlan.reviews.length) extended.warnings.push('Gameplay changes retain their complete source values and exact saved encodings. Linked custom-variable changes apply to all three corroborated records together. Structured values and primitive profiles beyond the native numeric trial are experimental.');
+  if (gameplayPlan.reviews.length) extended.warnings.push('Gameplay changes retain their complete source values and exact saved encodings. Linked custom-variable changes apply to every verified record together. Structured values and primitive profiles beyond the native numeric trial are experimental.');
   if (graphPlan.reviews.length) extended.warnings.push('Each selected graph is kept as one complete record. New graph operations are experimental and still require native import and gameplay acceptance.');
   if (presentationPlan.reviews.length) extended.warnings.push('Graph positions and attached notes are reviewed separately for each existing node. This experimental profile retains all other graph data.');
   if (uiPropertyPlan.reviews.length) extended.warnings.push('UI layout changes keep complete vectors for each control and input platform. This experimental profile retains control identities, hierarchy, scripts, style and bindings.');

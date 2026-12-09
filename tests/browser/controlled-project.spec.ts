@@ -167,7 +167,7 @@ test('a blocked comparison shows changed resources and clears its report when in
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('competing Lua and linked gameplay values require both choices and preserve selected script bytes', async ({ page }) => {
+test('competing Lua and linked gameplay values require both choices and preserve selected script bytes', async ({ page }, testInfo) => {
   const inputs = gameplayFixtureInputs();
   await prepareControlledMode(page, { ...inputs,
     localEdited: gameplayFixture({ projectIdentity: 101n, firstSource: 'return 11\n', maximum: 101, position: 8 }),
@@ -184,6 +184,11 @@ test('competing Lua and linked gameplay values require both choices and preserve
   await scripts.getByText('View complete source', { exact: true }).nth(2).click();
   await expect(scripts.locator('pre')).toContainText('return "<script>"');
   await expect(scripts.locator('pre script')).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await scripts.screenshot({ path: testInfo.outputPath('lua-source-conflicts-wide.png') });
+  await page.setViewportSize({ width: 900, height: 1000 });
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 900);
+  await scripts.screenshot({ path: testInfo.outputPath('lua-source-conflicts-compact.png') });
   await expect(exportButton).toBeDisabled();
   await values.getByRole('radio', { name: /My copy/ }).check();
   await expect(exportButton).toBeEnabled();
