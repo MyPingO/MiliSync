@@ -4,6 +4,8 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+**Current validated source: `37dd1d331c0c3959e741ecfa8e4cb7af9ff0b30b`.** All seven clean-source gates passed. The [completed receipt](../validation/project-preservation/expanded-layout-source-2026-12-08.json) retains the exact source tree, original-file fingerprints, full logs and synthetic browser screenshots. The source checkout and eight original files remained unchanged. This checkpoint is ready for the remaining Windows/native acceptance work below.
+
 The completed Windows baseline is source `b4c874111bf7e4acf18c6bbf3e2c7977e3b69a90`, with owner evidence completed at `de94ff6bd95f2f72a284b666fd16ef27606a1554`. All eleven automated Windows gates passed across the original run and targeted retries: 525 tests passed and 21 optional/platform-specific tests skipped. The historical summary retains its initial failures; the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json) records the subsequent successful results.
 
 The missing offline verifier dependency was fetched into the owner's Cargo cache. The remaining linker failure disappeared when the verifier tests used a short independent temporary target directory. These were environment repairs; the accepted application source did not change. Do not ask the owner to repeat the completed automated gates for that exact source.
@@ -16,7 +18,7 @@ The current source integrates three independently bounded profiles:
 - [x] Independent edits within the same existing graph: positions and attached notes have per-node choices and compose with supported gameplay values. Structural/reference changes remain under the existing whole-graph profile and explicit conflict handling. See [graph presentation](graph-presentation-merging.md).
 - [x] Existing interface layout properties: scale, anchor vectors, position offset, size delta and pivot use complete tuples for each existing control and platform. Identities, hierarchy, scripts, style, references and unrecognized bytes remain unchanged. See [UI property scope](ui-property-merging.md).
 - [x] Integrate admitted profiles into desktop review and export with refusal, conflict, input-invalidation and exact-reconstruction regressions.
-- [ ] Validate the combined source against the same eight Conquest files, inspect desktop/compact browser flows and publish a fresh receipt.
+- [x] Validate the combined source against the same eight Conquest files, inspect desktop/compact browser flows and publish a fresh receipt.
 
 The completed items describe source behavior within the documented profiles. They do not establish native acceptance or an installed update. Record actual test results and unresolved blockers here as each checkpoint is published.
 
@@ -34,9 +36,9 @@ The constructed Conquest case combines all 68 admitted structured values, 256 UI
 
 An additional retained verifier exercises all 3,568 existing node positions and 226 attached annotations across 167 graphs, with the previous accepted scene/Lua/gameplay edits. Its exact independently constructed result is 21,833,838 bytes, SHA-256 `b731ce8a85c3ca2658bb451a7f24f677e55cde3effa87855a511594dfa120f6d`. Both verifiers rehash all eight originals and write no GIL files.
 
-Next, run the seven-gate `validate:gameplay` command on the clean published source, run the full-presentation verifier, and publish the exact source/evidence receipt. The current Windows command has twelve gates because it includes the new combined corpus case. Keep the historical eleven-gate Windows acceptance tied to `b4c8741`.
+The clean published source passed all seven `validate:gameplay` gates: 486 core tests passed with 12 optional/platform-specific skips, the production build passed, all four Conquest corpus verifiers passed, and 36 browser tests passed with two optional native-file skips. The additional full-presentation verifier passed, all four changed/new corpus scripts passed strict TypeScript checking, and release/update tooling passed 16 tests with one optional offline signature fixture skipped. All remaining failure counts are zero. The current Windows command has twelve gates because it includes the new combined corpus case. Keep the historical eleven-gate Windows acceptance tied to `b4c8741`.
 
-The integrated application was published at `862432b476980c3a3d9af234218f94b7cb36028f`. A subsequent strict check of all four corpus verifiers found that the retained scalar-only helper needed explicit scalar assertions after `GameplayValue` expanded. Those assertions are corrected and all four verifiers pass strict TypeScript checking. The initial consolidated run was interrupted before completion; restart it from the corrected published checkpoint and use the completed receipt, not its partial summary. Application source and dependencies are unchanged by this helper correction.
+The integrated application was published at `862432b476980c3a3d9af234218f94b7cb36028f`. A subsequent strict check of all four corpus verifiers found that the retained scalar-only helper needed explicit scalar assertions after `GameplayValue` expanded. Those assertions were corrected at `37dd1d3`. The initial consolidated run was interrupted before completion and is superseded by the completed clean-source receipt above. Application source and dependencies are unchanged by this helper correction.
 
 ## Recovery and private evidence
 
@@ -57,4 +59,4 @@ The command-line checkout can read GitHub; prior publication used the connected 
 
 ## Remaining delivery gates
 
-The completed Windows evidence covers the baseline above. A new application revision needs applicable fresh source/browser checks and a clearly scoped Windows follow-up. Native acceptance of new graph/value/interface profiles and signed in-place update delivery remain open. No new installer has been built, signed, published or installed by this batch. Reuse accepted exact native scene and primitive-gameplay outputs as regressions without requesting duplicate native trials.
+The expanded source/browser/corpus checks are complete. The Rust crates, native application files and dependency locks are unchanged from the completed Windows baseline; this is recorded in the receipt. Windows execution of the expanded frontend, native acceptance of new graph/value/interface profiles, current installed-desktop behavior, and signed in-place update delivery remain open. No new installer has been built, signed, published or installed by this batch. Reuse accepted exact native scene and primitive-gameplay outputs as regressions without requesting duplicate native trials. Reuse the existing checkout and eight-file corpus; another corpus archive is unnecessary.

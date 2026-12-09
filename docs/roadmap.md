@@ -11,7 +11,7 @@ The current capability expansion is tracked in [the active progress note](progre
 - [x] Combine existing control scale, anchors, position offset, size delta and pivot across the four native input platforms; preserve hierarchy, bindings, style and other bytes.
 - [x] Integrate every conflict category into desktop review, export gating and source-change invalidation.
 - [x] Preserve the older exact scene/gameplay/149-node outputs and add a combined constructed corpus case using 68 structured values, 256 UI tuples and 16 node positions.
-- [ ] Finish clean-source validation and publish its exact source/evidence receipt.
+- [x] Finish clean-source validation and publish its [exact source/evidence receipt](../validation/project-preservation/expanded-layout-source-2026-12-08.json): all seven gates passed on `37dd1d3`, with 486 core and 36 browser tests passed, plus the full-node presentation replay and 16 release/update-tooling tests.
 
 ### Previous graph iteration
 

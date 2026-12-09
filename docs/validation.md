@@ -1,5 +1,26 @@
 # Validation checkpoint
 
+## Structured gameplay, graph properties and UI layout — December 8, 2026
+
+Exact published source [`37dd1d331c0c3959e741ecfa8e4cb7af9ff0b30b`](https://github.com/MyPingO/MiliSync/commit/37dd1d331c0c3959e741ecfa8e4cb7af9ff0b30b), tree `dbd7bc4c9a2ace7e0a832a14ca09a6b37b7cd0b2`, passed all seven consolidated cross-platform gates on its clean checkout with the locked dependencies. The [receipt](../validation/project-preservation/expanded-layout-source-2026-12-08.json) retains the complete summary, logs, artifact fingerprints and synthetic screenshots. All eight original Conquest files and the source checkout remained unchanged throughout validation.
+
+| Check | Result |
+| --- | --- |
+| Core regression | 486 passed, 12 optional/platform-specific skips, zero failures; 47 new core tests |
+| TypeScript and production build | Passed |
+| Browser acceptance | 36 passed, two optional native-file skips, zero failures; four new combined workflows |
+| Retained controlled/gameplay/graph corpus | All three passed; exact prior candidates and stress fingerprints preserved |
+| New combined corpus | 68 structured gameplay values, 256 UI tuples and 16 node positions across eight shared graphs; exact in both contributor orders |
+| Full graph presentation replay | All 3,568 node positions and 226 attached notes across 167 graphs; exact reversal and independent expected output |
+| Release/update tooling | 16 passed, one optional offline signature fixture skipped, zero failures |
+| Standalone corpus script type checking | All four changed/new verifiers passed strict TypeScript checking |
+
+The mixed synthetic core tests cover all 27 choices across concurrent gameplay, graph-position and UI conflicts, whole-graph promotion, exact contributor-order symmetry, malformed/opaque refusals and public/input mutation. Browser tests cover combined import/review/export, required choices across every new conflict category, source-change invalidation, explicit note removal and long vector/list/string values at 1440 and 900 pixels. The fresh production browser build fingerprint is `59347831d46c8b1cf8f9a08b1325b2b198a8afe286c4562e08babed6b2f6cfa8`.
+
+The new combined constructed output is **21,833,894 bytes**, SHA-256 `90d64c6f48592a5680e585a9156181032c4b3a2cda1effa9674b0f95474de377`. Eight selected graph nodes also contain supported gameplay edits. All three choices for a UI tuple conflict are verified against independent direct field replacements. The full presentation replay produces **21,833,838 bytes**, SHA-256 `b731ce8a85c3ca2658bb451a7f24f677e55cde3effa87855a511594dfa120f6d`. Both checks run in memory, retain the previous accepted scene/Lua/gameplay changes and write no GIL files.
+
+These are constructed source checks, not new native editor acceptance. Windows execution of this frontend, rendered native UI/gameplay behavior, current installed-desktop acceptance and signed in-place update delivery remain pending. Rust/native files and dependency locks are unchanged from the completed Windows baseline below. The current Windows command adds the combined corpus case and therefore has twelve gates; the historical eleven-gate acceptance remains valid for its exact earlier source. No installer was built, signed, published or installed by this batch.
+
 ## Owner Windows acceptance completed — December 8, 2026
 
 All eleven automated Windows gates for `b4c874111bf7e4acf18c6bbf3e2c7977e3b69a90` passed across the original validation and targeted retries. The [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json) records 434 core, 32 browser, 35 storage, nine signature-verifier, seven update-tooling and eight release-readiness tests passed: 525 total, zero outstanding failures, and 21 optional/platform-specific skips. All three Conquest corpus checks and Windows desktop compilation checking passed. The original source and eight corpus files were unchanged.

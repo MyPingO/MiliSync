@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> milisync@0.4.0 build
+> npm run typecheck && vite build
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> milisync@0.4.0 typecheck
+> tsc --noEmit
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 51 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                      0.44 kB │ gzip:  0.28 kB
+dist/assets/project-inspection-worker-BdbcdVD3.js   13.63 kB
+dist/assets/merge-worker-DqTvW8fr.js               209.76 kB
+dist/assets/index-Cm_mMhFF.css                      36.85 kB │ gzip:  8.43 kB
+dist/assets/index-BHwAgPEr.js                      318.80 kB │ gzip: 95.20 kB
+
+✓ built in 245ms

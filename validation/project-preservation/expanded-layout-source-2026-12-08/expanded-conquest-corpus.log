@@ -1,0 +1,30 @@
+{"phase":"expanded-profile-selection","uiProperties":256,"structuredGameplayValues":68,"graphNodes":16,"sharedGraphs":8,"sameNodeGameplayOverlaps":8}
+{"phase":"expanded-independent-expected","bytes":21833894,"sha256":"90d64c6f48592a5680e585a9156181032c4b3a2cda1effa9674b0f95474de377"}
+{"phase":"expanded-forward","result":"passed"}
+{
+  "result": "passed",
+  "inputFingerprintsVerified": 8,
+  "inputsUnchanged": true,
+  "eligibleUiControls": 3644,
+  "eligibleUiPropertySites": 87456,
+  "selectedUiProperties": 256,
+  "structuredGameplayEdits": 68,
+  "retainedNativeGameplayEdits": 3,
+  "retainedLinkedValueWrites": 3,
+  "movedGraphNodes": 16,
+  "sharedGraphs": 8,
+  "sameNodeGameplayOverlaps": 8,
+  "retainedSceneEdits": 1,
+  "retainedLuaEdits": 1,
+  "completeGraphPromotions": 0,
+  "forwardAndReverseExact": true,
+  "explicitUiTupleChoicesVerified": 3,
+  "expectedBytesConstructedByDirectWireReplacement": true,
+  "stressOutputBytes": 21833894,
+  "stressOutputFingerprint": "90d64c6f48592a5680e585a9156181032c4b3a2cda1effa9674b0f95474de377",
+  "allAdditionalInputsConstructedInMemory": true,
+  "generatedGilFilesWritten": 0,
+  "nativeUiImportOrRenderedLayoutValidated": false,
+  "nativeExpandedGameplayValidated": false,
+  "completeDependencyClosure": false
+}

@@ -1,0 +1,25 @@
+✔ bundle relationships and hashes never stand in for authentication or release authorization (9.34156ms)
+✔ the exact five-asset set excludes missing files, directories and unintended uploads (4.461549ms)
+✔ bundle file links are rejected before reading another file (4.66758ms)
+✔ receipt version source tag target key and installer must agree even with regenerated checksums (28.780126ms)
+✔ manifest destinations signatures platforms and JSON serialization are checked independently (5.250679ms)
+✔ checksums cannot omit repeat rename or redirect payload entries (4.402229ms)
+✔ empty oversized and malformed files fail without unbounded allocation (2.370165ms)
+✔ CLI refuses absent keys and source/tag mismatches without logging private paths or payloads (510.547417ms)
+✔ a complete hash-consistent bundle still fails when the cryptographic verifier cannot run (196.74924ms)
+﹣ offline readiness authenticates the public upstream fixture and rejects hash-consistent tampering (0.792936ms) # Set MILISYNC_RELEASE_VERIFIER_SOURCE to a trusted updater candidate with cached locked Rust dependencies.
+✔ release preflight requires consistent application and locked updater versions (4.03087ms)
+✔ release preflight catches independent npm root and lock version mismatches (0.618282ms)
+✔ release preflight prevents changing the destination of an installed application (0.615799ms)
+✔ release preflight does not use another package version in place of the application (0.443579ms)
+✔ generates the exact Windows release destination (2.309333ms)
+✔ rejects an old or missing signed version (0.749341ms)
+✔ rejects invalid versions, installer names, signature encodings and dates (0.321455ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 994.612085

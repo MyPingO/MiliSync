@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "graphs": 167,
+  "nodePositions": 3568,
+  "attachedAnnotations": 226,
+  "existingGameplayEdits": 3,
+  "originalControlRestored": true,
+  "independentExpectedExact": true,
+  "combinedByteLength": 21833838,
+  "combinedSha256": "b731ce8a85c3ca2658bb451a7f24f677e55cde3effa87855a511594dfa120f6d",
+  "originalFilesVerifiedBefore": 8,
+  "originalFilesVerifiedAfter": 8,
+  "elapsedSeconds": 8.503908866,
+  "nativeEditorValidation": "not-run-constructed-in-memory-only"
+}
