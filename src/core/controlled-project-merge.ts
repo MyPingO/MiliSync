@@ -7,11 +7,23 @@ import { applyGameplayValueEdits } from './gameplay-values.ts';
 import { applyControlledGraphEdits } from './graph-structure-edits.ts';
 import { planGraphStructureEdits, splitGraphStructureResolutions } from './graph-structure-plan.ts';
 import type { GraphStructurePlan } from './graph-structure-plan.ts';
+import { applyGraphPresentationEdits } from './graph-presentation-edits.ts';
+import { planGraphPresentationEdits, splitGraphPresentationResolutions } from './graph-presentation-plan.ts';
+import type { GraphPresentationPlan } from './graph-presentation-plan.ts';
+import { applyUiPropertyEdits } from './ui-property-edits.ts';
+import { planUiPropertyEdits, splitUiPropertyResolutions } from './ui-property-plan.ts';
+import type { UiPropertyPlan } from './ui-property-plan.ts';
 import type { MergeResolutions } from './types.ts';
 import type { ProjectMergePlan } from './project-merge.ts';
 
-interface ControlledGameplayState { ordinaryPlan: ProjectMergePlan; gameplayPlan: GameplayValuePlan; graphPlan: GraphStructurePlan }
-const gameplayStates = new WeakMap<ProjectMergePlan, ControlledGameplayState>();
+interface ControlledProjectState {
+  ordinaryPlan: ProjectMergePlan;
+  gameplayPlan: GameplayValuePlan;
+  graphPlan: GraphStructurePlan;
+  presentationPlan: GraphPresentationPlan;
+  uiPropertyPlan: UiPropertyPlan;
+}
+const controlledStates = new WeakMap<ProjectMergePlan, ControlledProjectState>();
 
 export function planControlledProjectMerge(inputs: ControlledProjectInputs): ProjectMergePlan {
   const prepared = prepareControlledProjectInputs(inputs);
@@ -37,28 +49,43 @@ export function planControlledProjectMerge(inputs: ControlledProjectInputs): Pro
   plan.controlledProject = prepared.summary;
   plan.warnings.push(
     'Both edited copies were compared with their own untouched native import snapshots. Save metadata, generated identifiers and unrelated data follow the shared starting version.',
-    'This mode combines existing-object transforms, simple existing Lua sources, supported primitive values, complete linked custom-variable groups and bounded edits to existing graphs. Unknown graph data, new graph identities and unsupported reference or interface edits block export.',
+    'This mode combines existing-object transforms, simple existing Lua sources, supported gameplay values, complete linked custom-variable groups, existing-node graph layout and notes, supported UI layout properties and bounded edits to existing graphs. Unsupported identities, references, bindings and opaque edits block export.',
     'Reference closure and Lua behavior are not fully understood. Import and test the merged GIL in Miliastra before using it.',
   );
   if (plan.status === 'blocked' || (!prepared.localGameplayEdits.length && !prepared.incomingGameplayEdits.length
-    && !prepared.localGraphEdits.length && !prepared.incomingGraphEdits.length)) return plan;
+    && !prepared.localGraphEdits.length && !prepared.incomingGraphEdits.length
+    && !prepared.localGraphPresentationEdits.length && !prepared.incomingGraphPresentationEdits.length
+    && !prepared.localUiPropertyEdits.length && !prepared.incomingUiPropertyEdits.length)) return plan;
   const gameplayPlan = planGameplayValueEdits(prepared.localGameplayEdits, prepared.incomingGameplayEdits);
   const graphPlan = planGraphStructureEdits(prepared.localGraphEdits, prepared.incomingGraphEdits);
+  const presentationPlan = planGraphPresentationEdits(prepared.localGraphPresentationEdits, prepared.incomingGraphPresentationEdits);
+  const uiPropertyPlan = planUiPropertyEdits(prepared.localUiPropertyEdits, prepared.incomingUiPropertyEdits);
   const extended: ProjectMergePlan = { ...structuredClone(plan), gameplayValueEdits: structuredClone(gameplayPlan.reviews),
     graphStructureEdits: structuredClone(graphPlan.reviews),
+    graphPresentationEdits: structuredClone(presentationPlan.reviews),
+    uiPropertyEdits: structuredClone(uiPropertyPlan.reviews),
     status: plan.conflicts.length || gameplayPlan.reviews.some(review => review.source === 'conflict')
-      || graphPlan.reviews.some(review => review.source === 'conflict') ? 'conflicts' : 'ready' };
-  extended.warnings.push('Gameplay value changes preserve their exact native encodings. Linked custom-variable changes are applied to all three corroborated records together. Primitive profiles beyond the native numeric trial are experimental.');
+      || graphPlan.reviews.some(review => review.source === 'conflict')
+      || presentationPlan.reviews.some(review => review.source === 'conflict')
+      || uiPropertyPlan.reviews.some(review => review.source === 'conflict') ? 'conflicts' : 'ready' };
+  if (gameplayPlan.reviews.length) extended.warnings.push('Gameplay changes retain their complete source values and exact saved encodings. Linked custom-variable changes apply to all three corroborated records together. Structured values and primitive profiles beyond the native numeric trial are experimental.');
   if (graphPlan.reviews.length) extended.warnings.push('Each selected graph is kept as one complete record. New graph operations are experimental and still require native import and gameplay acceptance.');
-  gameplayStates.set(extended, { ordinaryPlan: plan, gameplayPlan, graphPlan });
+  if (presentationPlan.reviews.length) extended.warnings.push('Graph positions and attached notes are reviewed separately for each existing node. This experimental profile retains all other graph data.');
+  if (uiPropertyPlan.reviews.length) extended.warnings.push('UI layout changes keep complete vectors for each control and input platform. This experimental profile retains control identities, hierarchy, scripts, style and bindings.');
+  controlledStates.set(extended, { ordinaryPlan: plan, gameplayPlan, graphPlan, presentationPlan, uiPropertyPlan });
   return extended;
 }
 
 export function resolveControlledProjectMerge(plan: ProjectMergePlan, resolutions: MergeResolutions): Uint8Array {
-  const state = gameplayStates.get(plan);
+  const state = controlledStates.get(plan);
   if (!state) return resolveProjectMerge(plan, resolutions);
-  const graphChoices = splitGraphStructureResolutions(state.graphPlan, resolutions);
-  const gameplayChoices = splitGameplayValueResolutions(state.gameplayPlan, graphChoices.ordinary);
+  const uiChoices = splitUiPropertyResolutions(state.uiPropertyPlan, resolutions);
+  const graphChoices = splitGraphStructureResolutions(state.graphPlan, uiChoices.ordinary);
+  const presentationChoices = splitGraphPresentationResolutions(state.presentationPlan, graphChoices.ordinary);
+  const gameplayChoices = splitGameplayValueResolutions(state.gameplayPlan, presentationChoices.ordinary);
   const ordinaryOutput = resolveProjectMerge(state.ordinaryPlan, gameplayChoices.ordinary);
-  return applyControlledGraphEdits(applyGameplayValueEdits(ordinaryOutput, gameplayChoices.selected), graphChoices.selected);
+  const withPresentation = applyGraphPresentationEdits(ordinaryOutput, presentationChoices.selected);
+  const withGameplay = applyGameplayValueEdits(withPresentation, gameplayChoices.selected);
+  const withUiProperties = applyUiPropertyEdits(withGameplay, uiChoices.selected);
+  return applyControlledGraphEdits(withUiProperties, graphChoices.selected);
 }

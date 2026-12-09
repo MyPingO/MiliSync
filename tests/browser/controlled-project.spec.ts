@@ -1,33 +1,9 @@
 import { test, expect } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { controlledFixture, controlledFixtureInputs } from '../fixtures/controlled-project-fixtures.ts';
+import { controlledFixture } from '../fixtures/controlled-project-fixtures.ts';
 import { gameplayFixture, gameplayFixtureInputs } from '../fixtures/gameplay-value-fixtures.ts';
 import { graphFixture, graphFixtureInputs } from '../fixtures/graph-structure-fixtures.ts';
-
-async function chooseSave(page: Page, trigger: Locator, name: string, bytes: Uint8Array): Promise<void> {
-  const chooser = page.waitForEvent('filechooser');
-  await trigger.click();
-  await (await chooser).setFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) });
-}
-
-async function prepareControlledMode(page: Page, inputs = controlledFixtureInputs()): Promise<void> {
-  await page.goto('/');
-  await chooseSave(page, page.getByRole('button', { name: 'Open a GIL save' }), 'Shared.gil', inputs.baseline);
-  await expect(page.getByRole('heading', { name: 'Shared', exact: true })).toBeVisible();
-  await chooseSave(page, page.getByRole('button', { name: 'Import teammate copy' }), 'Incoming-Edited.gil', inputs.incomingEdited);
-  await page.getByRole('radio', { name: /Independent imports/ }).check();
-  await expect(page.getByRole('region', { name: 'Untouched control snapshots' })).toBeVisible();
-  await chooseSave(page, page.getByRole('button', { name: 'My copy: import edited copy', exact: true }), 'Local-Edited.gil', inputs.localEdited);
-  await chooseSave(page, page.getByRole('button', { name: 'My untouched import: import control', exact: true }), 'Local-Control.gil', inputs.localControl);
-  await chooseSave(page, page.getByRole('button', { name: 'Teammate untouched import: import control', exact: true }), 'Incoming-Control.gil', inputs.incomingControl);
-  await expect(page.getByLabel('My copy', { exact: true }).locator('option:checked')).toContainText('Local-Edited.gil');
-  await expect(page.getByLabel('Teammate copy', { exact: true }).locator('option:checked')).toContainText('Incoming-Edited.gil');
-  await expect(page.getByLabel('My untouched import', { exact: true }).locator('option:checked')).toContainText('Local-Control.gil');
-  await expect(page.getByLabel('Teammate untouched import', { exact: true }).locator('option:checked')).toContainText('Incoming-Control.gil');
-}
-
-const confirmationLabel = 'Both controls came from the shared starting version, before edits, and each edited copy came from its respective imported project without reimporting.';
+import { confirmationLabel, prepareControlledMode } from './controlled-project-support.ts';
 
 test('controlled merge imports into separate history slots and exports the reviewed result', async ({ page }) => {
   await prepareControlledMode(page);
@@ -111,7 +87,7 @@ test('complete graph changes combine with the scene, Lua and linked gameplay edi
   await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
   const graphs = page.getByRole('region', { name: 'Graph changes', exact: true });
   await expect(graphs).toContainText('First graph');
-  await expect(graphs).toContainText('Second graph');
+  await expect(page.getByRole('region', { name: 'Graph layout changes', exact: true })).toContainText('Second graph');
   await expect(graphs).toContainText('1 added node');
   await expect(page.getByRole('region', { name: 'Gameplay value changes' })).toContainText('101');
   const download = page.waitForEvent('download');
@@ -164,7 +140,7 @@ test('unrelated graph layout changes retain existing primitive review and exact 
   await page.getByLabel(confirmationLabel).check();
   await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Gameplay value changes' })).toContainText('First graph · Countdown');
-  await expect(page.getByRole('region', { name: 'Graph changes', exact: true })).toContainText('Second graph');
+  await expect(page.getByRole('region', { name: 'Graph layout changes', exact: true })).toContainText('Second graph');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export merged GIL', exact: true }).click();
   const outputPath = await (await download).path();

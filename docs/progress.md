@@ -4,27 +4,37 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
-The most recent completed baseline is source `b4c874111bf7e4acf18c6bbf3e2c7977e3b69a90`, with owner Windows evidence completed at `de94ff6bd95f2f72a284b666fd16ef27606a1554`. All eleven automated Windows gates passed across the original run and targeted retries: 525 tests passed and 21 optional/platform-specific tests skipped. The historical summary retains its initial failures; the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json) records the subsequent successful results.
+The completed Windows baseline is source `b4c874111bf7e4acf18c6bbf3e2c7977e3b69a90`, with owner evidence completed at `de94ff6bd95f2f72a284b666fd16ef27606a1554`. All eleven automated Windows gates passed across the original run and targeted retries: 525 tests passed and 21 optional/platform-specific tests skipped. The historical summary retains its initial failures; the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json) records the subsequent successful results.
 
 The missing offline verifier dependency was fetched into the owner's Cargo cache. The remaining linker failure disappeared when the verifier tests used a short independent temporary target directory. These were environment repairs; the accepted application source did not change. Do not ask the owner to repeat the completed automated gates for that exact source.
 
 ## Current expansion batch
 
-Implementation is being evaluated in three independent workstreams:
+The current source integrates three independently bounded profiles:
 
 - [x] Reference-free structured gameplay values: direct server vectors and homogeneous integer, Boolean, float, string and vector lists now have bounded exact-encoding adapters. Linked custom-variable scope remains unchanged. Arbitrary string/string-list node inputs remain blocked. See [admitted profiles](structured-gameplay-values.md).
-- [ ] Independent edits within the same existing graph: evaluate per-node layout choices and composition with existing gameplay values. Keep structural/reference changes under the existing whole-graph profile and explicit conflict handling.
-- [ ] Existing interface display properties: inspect root-9 control layouts for an evidence-backed property adapter. Preserve identities, hierarchy, scripts, resource references and unrecognized bytes. Read-only inspection alone grants no write permission.
-- [ ] Integrate admitted profiles into desktop review and export with meaningful refusal, conflict and exact-reconstruction regressions.
+- [x] Independent edits within the same existing graph: positions and attached notes have per-node choices and compose with supported gameplay values. Structural/reference changes remain under the existing whole-graph profile and explicit conflict handling. See [graph presentation](graph-presentation-merging.md).
+- [x] Existing interface layout properties: scale, anchor vectors, position offset, size delta and pivot use complete tuples for each existing control and platform. Identities, hierarchy, scripts, style, references and unrecognized bytes remain unchanged. See [UI property scope](ui-property-merging.md).
+- [x] Integrate admitted profiles into desktop review and export with refusal, conflict, input-invalidation and exact-reconstruction regressions.
 - [ ] Validate the combined source against the same eight Conquest files, inspect desktop/compact browser flows and publish a fresh receipt.
 
-These entries describe investigation and planned implementation, not completed merge support or native acceptance. Record admitted profiles, actual test results and unresolved blockers here as each checkpoint is published.
+The completed items describe source behavior within the documented profiles. They do not establish native acceptance or an installed update. Record actual test results and unresolved blockers here as each checkpoint is published.
 
 ### Structured-value implementation checkpoint
 
 The first implementation chunk adds 13 dedicated regressions; all 22 focused gameplay tests and TypeScript checking passed in the working source. The eight original files contain 68 newly admitted sites: 60 node vectors, three graph-vector defaults, one integer-list default and four string-list defaults. Their exact encodings match across the baseline and both untouched controls. The original 763-scalar stress case remains separately selected so its pinned candidate does not change as inventory coverage expands.
 
-The graph-presentation adapter, UI-property adapter, central composition and desktop review are still being integrated at this checkpoint. A mixed synthetic regression already combines structured gameplay values, graph position/note edits, UI properties, scene transforms and Lua sources with exact output in both contributor orders; it is not yet the completed clean-source validation receipt. No new profile has native acceptance or a released installer.
+This chunk was published at `65984c4b232f29c0c1b7acdba9f7825bcb4cf882`. No new profile has native acceptance or a released installer.
+
+### Integrated source checkpoint
+
+The graph-presentation adapter, UI-property adapter, central composition and desktop review are implemented. The complete working core suite passed 486 tests with 12 optional/platform-specific skips (498 total). The new browser suite passed all four tests, with exact combined downloads and readable 1440/900-pixel review. The mixed core tests cover all 27 choices across simultaneous value, graph-position and UI conflicts, plus whole-graph promotion and input/review mutation.
+
+The constructed Conquest case combines all 68 admitted structured values, 256 UI tuples and 16 graph-node positions across eight shared graphs, including eight same-node value/layout overlaps. Both contributor orders and all three UI tuple choices matched independent direct field replacement. Its pinned result is 21,833,894 bytes, SHA-256 `90d64c6f48592a5680e585a9156181032c4b3a2cda1effa9674b0f95474de377`.
+
+An additional retained verifier exercises all 3,568 existing node positions and 226 attached annotations across 167 graphs, with the previous accepted scene/Lua/gameplay edits. Its exact independently constructed result is 21,833,838 bytes, SHA-256 `b731ce8a85c3ca2658bb451a7f24f677e55cde3effa87855a511594dfa120f6d`. Both verifiers rehash all eight originals and write no GIL files.
+
+Next, run the seven-gate `validate:gameplay` command on the clean published source, run the full-presentation verifier, and publish the exact source/evidence receipt. The current Windows command has twelve gates because it includes the new combined corpus case. Keep the historical eleven-gate Windows acceptance tied to `b4c8741`.
 
 ## Recovery and private evidence
 

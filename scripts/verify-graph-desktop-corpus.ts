@@ -211,10 +211,11 @@ assert.equal(expectedFingerprint, 'd7bd212f91dab5d97684a44400893c99ed1985e26f6d5
 const inputs = { baseline, localControl, incomingControl, localEdited, incomingEdited, confirmedUntouchedControls: true };
 const plan = planControlledProjectMerge(inputs);
 assert.equal(plan.status, 'ready', JSON.stringify(plan.blockers));
-assert.equal(plan.graphStructureEdits?.length, 149);
-assert.equal(plan.controlledProject?.local.graphChanges, 75);
-assert.equal(plan.controlledProject?.incoming.graphChanges, 74);
-assert.equal(plan.gameplayValueEdits?.length, 2);
+assert.equal(plan.graphStructureEdits?.length, 0);
+assert.equal(plan.graphPresentationEdits?.length, 149);
+assert.equal(plan.controlledProject?.local.graphPresentationChanges, 75);
+assert.equal(plan.controlledProject?.incoming.graphPresentationChanges, 74);
+assert.equal(plan.gameplayValueEdits?.length, 3);
 assert.equal(plan.gameplayValueEdits?.find(edit => edit.kind === 'custom-variable')?.memberCount, 3);
 assert.equal(plan.changes.length, 1);
 assert.equal(plan.luaSourceEdits?.length, 1);
@@ -236,22 +237,23 @@ const alternative = layoutMutation(conflictGraph, 2);
 assert.ok(alternative);
 const conflictPlan = planControlledProjectMerge({ ...inputs, incomingEdited: mutateLayouts(incomingEdited, [alternative]) });
 assert.equal(conflictPlan.status, 'conflicts');
-const conflicts = conflictPlan.graphStructureEdits!.filter(review => review.source === 'conflict');
+const conflicts = conflictPlan.graphPresentationEdits!.filter(review => review.source === 'conflict');
 assert.equal(conflicts.length, 1);
-assert.equal(conflicts[0]!.identity, conflictMutation.identity);
-assert.throws(() => resolveControlledProjectMerge(conflictPlan, {}), /graph conflict/i);
+assert.equal(conflicts[0]!.graphIdentity, conflictMutation.identity);
+assert.throws(() => resolveControlledProjectMerge(conflictPlan, {}), /graph presentation conflict/i);
 for (const source of ['base', 'local', 'incoming'] as const) {
   const mutations = admitted.filter(mutation => mutation.identity !== conflictMutation.identity);
   if (source !== 'base') mutations.push(source === 'local' ? conflictMutation : alternative);
-  exact(resolveControlledProjectMerge(conflictPlan, { [conflicts[0]!.id]: source }), mutateLayouts(corrected, mutations), 'Whole graph choice ' + source);
+  exact(resolveControlledProjectMerge(conflictPlan, { [conflicts[0]!.id]: source }), mutateLayouts(corrected, mutations), 'Node position choice ' + source);
 }
 for (const name of Object.keys(fingerprints) as (keyof typeof fingerprints)[]) load(name);
 console.log(JSON.stringify({
   result: 'passed', inputFingerprintsVerified: 8, inputsUnchanged: true,
-  graphEdits: admitted.length, localGraphMutations: localMutations.length, incomingGraphMutations: incomingMutations.length,
+  graphEdits: admitted.length, graphPresentationReviews: plan.graphPresentationEdits!.length, completeGraphReviews: 0,
+  localGraphMutations: localMutations.length, incomingGraphMutations: incomingMutations.length,
   standaloneGameplayValueReviews: plan.gameplayValueEdits!.length, duplicatedNodes: acceptedDuplications, movedNodes: admitted.length,
   retainedNativeGameplayEdits: sample.edits.length, retainedLinkedValueWrites: sample.edits.find(edit => edit.original.kind === 'custom-variable')!.edited.members.length,
-  retainedSceneEdits: 1, retainedLuaEdits: 1, forwardAndReverseExact: true, explicitWholeGraphChoicesVerified: 3,
+  retainedSceneEdits: 1, retainedLuaEdits: 1, forwardAndReverseExact: true, explicitNodePositionChoicesVerified: 3,
   expectedBytesConstructedByDirectWireReplacement: true, stressOutputFingerprint: expectedFingerprint,
   allGraphInputsConstructedInMemory: true, generatedGilFilesWritten: 0, nativeGraphImportOrGameplayValidated: false,
 }, null, 2));

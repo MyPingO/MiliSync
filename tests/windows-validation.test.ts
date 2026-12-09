@@ -86,11 +86,11 @@ test('Windows preparation retains caller settings without changing them or forwa
   assert.equal(failed.environment.CARGO_HOME, environment.CARGO_HOME);
 });
 
-test('Windows validation plans all eleven nonpublishing gates with locked native commands and separate arguments', () => {
+test('Windows validation plans all twelve nonpublishing gates with locked native commands and separate arguments', () => {
   const options = Object.freeze({ mode: 'windows' as ValidationMode, nodeExecutable: windowsNode, npmEntryPath: windowsNpm, corpusDirectory: windowsCorpus });
   const gates = createValidationGates(options);
   assert.deepEqual(gates.map(gate => gate.name), ['core-regression', 'production-build', 'controlled-conquest-corpus', 'gameplay-conquest-corpus',
-    'graph-conquest-corpus', 'browser-acceptance', 'rust-storage', 'rust-release-verifier', 'update-tooling', 'release-readiness-tooling', 'windows-desktop-check']);
+    'graph-conquest-corpus', 'expanded-conquest-corpus', 'browser-acceptance', 'rust-storage', 'rust-release-verifier', 'update-tooling', 'release-readiness-tooling', 'windows-desktop-check']);
   assert.deepEqual(gates[0], { name: 'core-regression', executable: windowsNode, argumentsList: [windowsNpm, 'test'] });
   for (const gate of gates.filter(gate => gate.name.endsWith('-corpus'))) assert.equal(gate.argumentsList[1], windowsCorpus);
   assert.deepEqual(gates.find(gate => gate.name === 'rust-storage')!.argumentsList,
@@ -103,7 +103,7 @@ test('Windows validation plans all eleven nonpublishing gates with locked native
   assert.ok(gates.every(gate => gate.executable === windowsNode || gate.executable === 'cargo'));
   assert.ok(gates.every(gate => !gate.argumentsList.some(argument => ['publish', 'install', 'ci', 'desktop:build', 'windows-release.ps1', 'rustup'].includes(argument))));
   assert.equal(createValidationGates({ ...options, mode: 'controlled' }).length, 4);
-  assert.equal(createValidationGates({ ...options, mode: 'gameplay' }).length, 6);
+  assert.equal(createValidationGates({ ...options, mode: 'gameplay' }).length, 7);
   assert.throws(() => createValidationGates({ ...options, mode: 'invalid' as ValidationMode }), /Unknown validation mode/);
   const failedBrowser = createValidationGates({ ...options, browserError: 'Explicit browser path is absent.' });
   assert.equal(failedBrowser.find(gate => gate.name === 'browser-acceptance')!.preflightError, 'Explicit browser path is absent.');

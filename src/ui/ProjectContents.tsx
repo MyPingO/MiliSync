@@ -10,8 +10,8 @@ type InspectionReply = { kind: 'complete'; summary: ProjectContentSummary } | { 
 const mergeSupport: Record<ProjectContentDomainKey, string> = {
   scene: 'Supported transforms and restricted static object changes',
   prefabs: 'Linked primitive custom values in Independent imports; other definition changes remain blocked',
-  ui: 'Retained with the chosen game copy; independent interface edits remain blocked',
-  'node-graphs': 'Primitive values and supported complete existing graphs in Independent imports',
+  ui: 'Existing control layout vectors in Independent imports; hierarchy, style and binding edits remain blocked',
+  'node-graphs': 'Supported values, existing-node positions and notes, and bounded whole-graph changes in Independent imports',
   scripts: 'Independent simple Lua source changes with unchanged script structure',
   environment: 'Retained with the chosen game copy; independent resource edits remain blocked',
   'game-settings': 'Retained with the chosen game copy; independent setting edits remain blocked',

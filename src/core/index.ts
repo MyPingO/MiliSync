@@ -42,3 +42,9 @@ export { controlledGraphChangeIdentities, hasControlledGraphChanges, stripContro
 export type { ControlledGraphEdit } from './graph-structure-edits.ts';
 export { planGraphStructureEdits, splitGraphStructureResolutions, resolveGraphStructureEdits } from './graph-structure-plan.ts';
 export type { GraphStructureReview, GraphStructurePlan } from './graph-structure-plan.ts';
+export type { GameplayVectorValue, GameplayListValue, GameplayListElementType } from './gameplay-value-data.ts';
+export { sameGameplayValue } from './gameplay-value-data.ts';
+export type { GraphPresentationReview, GraphPresentationPlan } from './graph-presentation-plan.ts';
+export type { GraphPresentationProperty, GraphNodePosition, GraphNodeAnnotation, GraphPresentationValue } from './graph-presentation-edits.ts';
+export type { UiPropertyReview, UiPropertyPlan } from './ui-property-plan.ts';
+export type { UiPropertyKind, UiPropertyTuple, UiPropertyPlatform } from './ui-property-edits.ts';

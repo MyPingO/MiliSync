@@ -88,6 +88,7 @@ export function createValidationGates({ mode, nodeExecutable, npmEntryPath, corp
     ...(expanded ? [
       nodeGate('gameplay-conquest-corpus', ['scripts/verify-gameplay-desktop-corpus.ts', corpusDirectory]),
       nodeGate('graph-conquest-corpus', ['scripts/verify-graph-desktop-corpus.ts', corpusDirectory]),
+      nodeGate('expanded-conquest-corpus', ['scripts/verify-expanded-desktop-corpus.ts', corpusDirectory]),
     ] : []),
     { ...nodeGate('browser-acceptance', ['scripts/test-browser.ts']), ...(browserError ? { preflightError: browserError } : {}) },
   ];

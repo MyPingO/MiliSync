@@ -505,6 +505,23 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .graph-identity { display: block; margin: 8px 0; color: #91adb8; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; white-space: normal; }
 .graph-review .conflict-choice p { margin: 9px 0 0; font-size: 11px; line-height: 1.7; color: #a7bec9; overflow-wrap: anywhere; }
 .graph-review .conflict-title { overflow-wrap: anywhere; }
+.property-review, .property-review li > div, .property-review .conflict-card, .property-review .conflict-choice { min-width: 0; }
+.property-review strong, .property-review p, .property-review .conflict-title { overflow-wrap: anywhere; }
+.property-identity { display: block; margin-top: 5px; max-width: 100%; overflow-wrap: anywhere; white-space: normal; color: var(--muted); font-size: 10px; }
+.property-value-change { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
+.property-value-change > div, .property-choice-value { min-width: 0; max-width: 100%; }
+.property-value-change > div { padding: 4px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; }
+.property-choice-value { margin-top: 10px; overflow-wrap: anywhere; }
+.property-vector { display: flex; flex-wrap: wrap; gap: 5px 12px; color: #cedfe4; font-family: ui-monospace, monospace; font-size: 11px; }
+.property-vector > span { overflow-wrap: anywhere; }
+.property-vector b { color: #8da7b3; font-weight: 500; }
+.property-annotation { max-height: 140px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; }
+.structured-value-summary { display: block; margin-bottom: 5px; color: var(--muted); font-family: inherit; font-size: 11px; }
+.structured-gameplay-value { display: block; min-width: 0; max-width: 100%; }
+.structured-value-items { display: block; max-height: 160px; overflow: auto; }
+.structured-value-items > span { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+.structured-value-index { flex-shrink: 0; color: var(--muted); font-size: 10px; }
+.structured-value-items .gameplay-value-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-change-review { margin: 18px 0; padding: 18px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); min-width: 0; }
 .project-change-review .panel-heading { margin-bottom: 10px; }
 .project-change-review .help-text { line-height: 1.7; }
@@ -517,4 +534,4 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .project-change-sections, .project-change-diagnostics { margin-top: 12px; color: #a7bec9; font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }
 .project-change-sections summary, .project-change-diagnostics summary { cursor: pointer; }
 .project-change-sections ul, .project-change-diagnostics ul { padding-left: 20px; margin: 8px 0; }
-@media (max-width: 700px) { .graph-review .conflict-choices { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .graph-review .conflict-choices, .property-review .conflict-choices { grid-template-columns: minmax(0, 1fr); } }

@@ -11,13 +11,15 @@ test('controlled graphs combine with scene, Lua and complete linked values in bo
     firstGraph: { addNode: true }, secondGraph: { moveFirstNode: 20 } });
   const plan = planControlledProjectMerge(inputs);
   assert.equal(plan.status, 'ready', JSON.stringify(plan.blockers));
-  assert.equal(plan.graphStructureEdits?.length, 2);
+  assert.equal(plan.graphStructureEdits?.length, 1);
+  assert.equal(plan.graphPresentationEdits?.length, 1);
   assert.equal(plan.gameplayValueEdits?.length, 1);
   assert.equal(plan.gameplayValueEdits?.[0]?.memberCount, 3);
   assert.equal(plan.luaSourceEdits?.length, 2);
   assert.equal(plan.changes.length, 1);
   assert.equal(plan.controlledProject?.local.graphChanges, 1);
-  assert.equal(plan.controlledProject?.incoming.graphChanges, 1);
+  assert.equal(plan.controlledProject?.incoming.graphChanges, 0);
+  assert.equal(plan.controlledProject?.incoming.graphPresentationChanges, 1);
   assert.deepEqual(resolveControlledProjectMerge(plan, {}), expected);
   const reversed = planControlledProjectMerge({ ...inputs,
     localControl: inputs.incomingControl, localEdited: inputs.incomingEdited,
@@ -80,7 +82,8 @@ test('unrelated opaque graphs retain primitive value handling while another grap
     incomingEdited: graphFixture({ projectIdentity: 102n, firstGraph: { graphExtra: true }, secondGraph: { moveFirstNode: 20 }, maximum: 101 }),
   });
   assert.equal(plan.status, 'ready');
-  assert.equal(plan.graphStructureEdits?.length, 1);
+  assert.equal(plan.graphStructureEdits?.length, 0);
+  assert.equal(plan.graphPresentationEdits?.length, 1);
   assert.equal(plan.gameplayValueEdits?.length, 2);
   assert.deepEqual(resolveControlledProjectMerge(plan, {}), graphFixture({ firstGraph: { graphExtra: true, variableValue: 6 },
     secondGraph: { moveFirstNode: 20 }, maximum: 101 }));

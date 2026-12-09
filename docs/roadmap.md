@@ -2,14 +2,25 @@
 
 ## Current work — December 8, 2026
 
-The next capability expansion is tracked in [the active progress note](progress.md), including recovery instructions and completed checkpoints. The owner has now completed all eleven automated Windows gates for `b4c8741` across the original run and targeted environment retries; see the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json). New native graph acceptance and signed delivery remain open.
+The current capability expansion is tracked in [the active progress note](progress.md), including recovery instructions and completed checkpoints. Direct structured gameplay values, independent existing-node graph positions/notes, and existing UI property vectors are implemented with exact reconstruction and mixed conflict tests. The completed previous Windows baseline is `b4c8741`: all eleven automated gates passed across the original run and targeted environment retries; see the [owner receipt](../validation/project-preservation/windows-owner-validation-2026-12-08.json). New native profile acceptance and signed delivery remain open.
+
+### Structured gameplay, graph properties and UI layout batch
+
+- [x] Add complete server vectors and homogeneous primitive/vector lists on eligible existing values, retaining declarations and blocked reference profiles.
+- [x] Combine positions and attached annotations within the same graph, with a complete property choice when both creators edit it.
+- [x] Combine existing control scale, anchors, position offset, size delta and pivot across the four native input platforms; preserve hierarchy, bindings, style and other bytes.
+- [x] Integrate every conflict category into desktop review, export gating and source-change invalidation.
+- [x] Preserve the older exact scene/gameplay/149-node outputs and add a combined constructed corpus case using 68 structured values, 256 UI tuples and 16 node positions.
+- [ ] Finish clean-source validation and publish its exact source/evidence receipt.
+
+### Previous graph iteration
 
 The active source branch is `feature/independent-lua-source-merge`, based on the owner-validated expanded-gameplay checkpoint `f84d1d40ed915ff8ef5248115657f55ed443ca12`. The last unpublished implementation and evidence commits, `edd641208a8525c1c31b65edb63ec7cfd617b4ea` and `77593a82617d00b453d335d306701c4aab7dba18`, were removed with the temporary workspace before the approved push. Those exact commits were not recovered. Their intended functionality has been rebuilt and freshly validated. The replacement [source](https://github.com/MyPingO/MiliSync/commit/80c5bba70ab8d82f09533520ae7422e478d10038) and [evidence](https://github.com/MyPingO/MiliSync/commit/09861460c10f93ffa078a5db9ea7767f00fe7d38) are published; the fetched remote files match the tested source tree.
 
-### Active source batch
+### Completed previous source batch
 
 - [x] Rebuild complete existing-graph inspection, supported edit extraction and explicit whole-graph choices for Independent imports, retaining exact-byte checks and strict unsupported-data blockers.
-- [x] Keep primitive edits in unrelated graphs on the existing value adapter; only graphs with structural or layout changes switch to complete-graph choices.
+- [x] Keep primitive edits in unrelated graphs on the existing value adapter. The newer batch above also extracts presentation before promoting remaining graph changes.
 - [x] Add read-only changed-resource details to blocked comparisons, including identity ambiguity and bounded-report disclosures.
 - [x] Replace browser preview reuse with a run-owned production server and a verified build identity.
 - [x] Precompute gameplay name, pin-index and owner-reference lookups without weakening duplicate or linked-group checks.
@@ -23,7 +34,7 @@ The active source branch is `feature/independent-lua-source-merge`, based on the
 - Validate the new graph profile in the official editor. Constructed layout and structural regression inputs establish source behavior only; they do not establish native gameplay acceptance. Do not repeat native checks for previously accepted exact scene or primitive-gameplay outputs.
 - Run Windows desktop and signed-upgrade acceptance for the new source before advertising an installable update. Keep private signing material on the owner's machine.
 - Deliver application changes through the existing signed updater after those gates. Existing private Conquest inputs should be reused; a corpus archive is not an application update.
-- Continue adapter research for unsupported interface, graph, prefab and broader resource changes. Preserve unrecognized bytes and explicit blockers; read-only inventory coverage is not complete dependency closure or write permission.
+- Continue adapter research for unsupported interface structure/style/bindings, graph dependencies, prefab and broader resource changes. Preserve unrecognized bytes and explicit blockers; read-only inventory coverage is not complete dependency closure or write permission.
 - Verify the remaining installed-desktop persistence/sharing checks recorded in the historical receipts where they are still applicable.
 
 The entries below preserve the historical milestones and evidence. Their “next” and “pending” statements describe those checkpoints; use this current work section and the latest validation receipt for the active branch.

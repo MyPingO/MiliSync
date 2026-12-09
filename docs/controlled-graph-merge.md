@@ -4,7 +4,7 @@ This candidate extends **Independent imports** on `feature/independent-lua-sourc
 
 ## Complete existing graphs
 
-Each changed existing graph is a complete selectable unit. Supported edits to different graphs combine with existing-object transforms, simple existing Lua sources and complete linked custom-variable groups. Identical concurrent graph edits appear once. Different concurrent edits to the same graph require an explicit shared, local or incoming choice.
+The current pipeline first extracts supported scalar/structured gameplay values and [existing-node presentation properties](graph-presentation-merging.md). Remaining changes promote their existing graph to a complete selectable unit in both contributors. This section describes that whole-graph fallback. Supported edits to different graphs combine with existing-object transforms, simple existing Lua sources, complete linked custom-variable groups and [UI layout properties](ui-property-merging.md). Identical concurrent graph edits appear once. Competing edits to a promoted graph require an explicit shared, local or incoming choice.
 
 The bounded profile admits:
 
@@ -17,11 +17,11 @@ Graph identities, names and collection order stay unchanged. The selected graph 
 
 The review shows each graph's name and full typed identity, the node and connection counts in each version, and changed node/connection/value/annotation counts. Every conflict must be decided before export. Changing a source or control invalidates the previous review and all choices.
 
-## Primitive values alongside graphs
+## Independent values and presentation alongside whole graphs
 
-The planner first extracts supported primitive-value edits from both contributors. If graph differences remain, their complete typed identities determine which graphs switch to whole-graph handling in both contributors. Values in other graphs continue through the existing primitive adapter, including graphs with unchanged opaque dependency data. Linked custom-variable groups keep their own atomic choices.
+The planner first extracts supported gameplay-value edits and existing-node positions/annotations from both contributors. If graph differences remain, their complete typed identities determine which graphs switch to whole-graph handling in both contributors. Values and presentation in other graphs keep their independent adapters, including unchanged opaque dependency data. Linked custom-variable groups keep their own atomic choices.
 
-Only standalone values outside the affected graph set are reversed before complete graph extraction. Values inside a selected graph stay with that graph. Consequently, a structural edit competing with a primitive edit in the same graph produces one complete graph decision, while unrelated graph values retain separate choices. The value-only workflow remains unchanged.
+Only standalone values and presentation outside the affected graph set are reversed before complete graph extraction. Values and presentation inside a selected graph stay with that graph. Consequently, a structural edit competing with a primitive edit in the same graph produces one complete graph decision, while unrelated graph properties retain separate choices. The strict whole-graph profile has not been broadened for structured values: combining a structural edit and a newly supported vector/list in the same graph can still be refused.
 
 ## Byte validation and private plans
 
