@@ -1,0 +1,21 @@
+# Native existing data-connection retargets
+
+This profile is narrower than arbitrary graph editing. A changed graph may retarget already connected data inputs on basic built-in nodes in an ordinary server graph. The new destination must be an existing explicit output with the same integer, Boolean or float type, and its complete encoded connection must already be witnessed on a different supported input owner in the original graph. Both the original and selected destination are checked. Shell and kernel signatures must resolve uniquely and match their exact stored bytes. Dynamic bindings, persistent pin identities, unknown connected-value envelopes and unverified or implicit destinations do not qualify.
+
+Only a single existing connection field per affected input is replaced. Node count, identities, order, declarations, values, other connections, and graph metadata must reconstruct exactly. A supported unchanged value may be absent, a direct typed primitive, or an observed polymorphic selector containing a direct primitive. No type selector or literal is changed by this adapter. The graph's final visible data-edge dependency paths are checked for cycles involving any retargeted edge. Work is bounded; incomplete or malformed observations cannot establish a new profile. Unrelated opaque nodes and metadata remain byte-exact. This is not complete reference closure or proof of gameplay equivalence.
+
+The adapter is attempted in the existing complete-graph comparison before its stricter legacy graph validator. The previous narrow structural profile remains unchanged as a fallback. A successful rewire profile reports changed connection and changed node counts through existing whole-graph review. Two creators editing the same graph still choose one complete graph. This expansion does not admit adding or deleting connections, implicit flow rewiring, graph creation/deletion, or node duplication/deletion beyond the prior profile. Mixing retargets with other changes inside the same graph may still require a stricter profile and be refused.
+
+## Evidence
+
+The retained native baseline contains 167 executable graphs, 3,568 nodes, and 4,887 recorded connection fields. All observed connections have target node, shell signature and kernel signature fields. Many destinations lack a separately stored pin; no implicit target is inferred. The primary schema corroborates PinSignature, PinInstance, NodeConnection and PolymorphicValue at QHY8IV/miliastra-ugc commit e41e6b9f053fbcc078458b4927c867a04e60cc9f, references/formats/schema/gia.proto.
+
+The exact new core and its ten tests passed using Node 22.16.0 with type stripping, plus strict TypeScript 5.8.3 checking of the core, tests and verifier, with the repository's exact wire, container and typed-value decoder blobs. The following supplemental verifier is read-only:
+
+```sh
+node scripts/verify-native-rewire-corpus.ts "<existing-eight-file-corpus>"
+```
+
+It verifies all eight original file SHA-256 fingerprints before and after. It searches ordinary graphs for explicit primitive connections, constructs exact replacement trials from already observed connection fields, checks that selected graph records are unchanged across the shared baseline, both untouched imports and previously accepted corrected candidate, and retains only admitted trials. The executed result is 92 connection retargets across 17 graphs from 101 candidate attempts. The constructed combined file is 21,833,454 bytes, SHA-256 067e2c94326928246f998a45f288df8190c15096c7ec25b2492f9b244bdddf3e. All unrelated roots and unselected graph records remain exact. It does not write a GIL or run the complete application planner.
+
+The current environment cannot resolve GitHub for direct cloning or install the locked Node 24 application dependencies. The tested standalone files have matching Git blob fingerprints on publication. The graph integration is authored and requires a clean integrated core/build/browser/corpus run before delivery; native graph import and gameplay acceptance are separate. No installer, release or signed upgrade occurred.

@@ -1,3 +1,4 @@
+import { inspectNativeDataRewire } from './native-graph-rewires.ts';
 import { readContainer, writeContainer } from './vendor/binary/container.ts';
 import { sha256Fingerprint } from './vendor/binary/fingerprint.ts';
 import { bytesEqual, concatenateBytes, encodeBytesField, encodeFloat32Field, encodeUnsignedField, parseWireMessage, readFloat32Value, readUnsignedValue, replaceLengthDelimitedPayload } from './vendor/binary/wire.ts';
@@ -346,6 +347,16 @@ function compareGraphs(original: GraphRecord, edited: GraphRecord, budget: Inspe
   requireCondition(original.identity === edited.identity && original.name === edited.name, 'Graph identity or name changed.');
   requireCondition(!bytesEqual(original.field.encoded, edited.field.encoded), 'Graph edit does not change a graph.');
   requireCondition(sameFields(without(original.parts, [3, 5, 6]), without(edited.parts, [3, 5, 6])), 'Unsupported graph metadata or interface change.');
+  const nativeRewire = inspectNativeDataRewire(original.field, edited.field, budget);
+  if (nativeRewire) {
+    const summary = { nodes: nativeRewire.nodes, connections: nativeRewire.connections };
+    return {
+      identity: original.identity, name: original.name, original: Uint8Array.from(original.field.encoded), edited: Uint8Array.from(edited.field.encoded),
+      base: { ...summary }, next: { ...summary },
+      changes: { addedNodes: 0, removedNodes: 0, changedNodes: nativeRewire.changedNodes, changedConnections: nativeRewire.changedConnections,
+        changedVariables: 0, changedAnnotations: 0 },
+    };
+  }
   const previousNodes = readNodes(original, budget), nextNodes = readNodes(edited, budget);
   const retainedBefore = [...previousNodes.keys()].filter(identity => nextNodes.has(identity));
   const retainedAfter = [...nextNodes.keys()].filter(identity => previousNodes.has(identity));

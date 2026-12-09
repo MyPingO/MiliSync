@@ -16,7 +16,7 @@ A new isolated data-rewire validator has been implemented and strictly typecheck
 
 A constructed read-only replay admitted 92 retargets across 17 graphs on the eight pinned original files. The output retained all unrelated roots and the previously accepted scalar/scene/Lua changes; its length is 21,833,454 bytes and SHA-256 is 067e2c94326928246f998a45f288df8190c15096c7ec25b2492f9b244bdddf3e. This is isolated adapter evidence, not full controlled-planner or native-editor acceptance.
 
-This checkpoint saves the tested core before integration. Next save its focused tests and reproducible corpus verifier, connect the adapter to complete-graph review/export, and validate the combined implementation. The previous Lua conflict UI/integration remains authored but not fully validated. The current container cannot resolve GitHub for a normal clone or install the locked Node 24 dependencies.
+The focused tests and standalone corpus verifier are saved alongside the exact tested core. The adapter is integrated into the existing complete-graph planner in source, preserving the original strict fallback for other graph edits. The full application and controlled-planner regression have not run here. Next exercise the integrated graph adapter and full planner on the retained corpus, then continue graph creation/deletion, UI hierarchy/style and prefab/component profiles. The previous Lua conflict UI/integration remains authored but not fully validated. The current container cannot resolve GitHub for a normal clone or install the locked Node 24 dependencies.
 
 ## Next batch — Lua source choices
 

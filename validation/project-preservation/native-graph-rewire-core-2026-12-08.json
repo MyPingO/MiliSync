@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "status": "isolated-core-passed-integration-authored",
+  "baseCommit": "ca4e8ad604674e20a5b6617f7dac20aca84e2e40",
+  "coreCheckpoint": "15d8cc652beec65a7f8650330161defb81dd85ec",
+  "sourceBlobs": {
+    "src/core/native-graph-rewires.ts": "09d9374436574309076272629efec01f45ce5a93",
+    "tests/native-graph-rewires.test.ts": "a8c8fc46ab15cdcb517b6b16e60f50ebc9f7ab27",
+    "scripts/verify-native-rewire-corpus.ts": "8d7f4055b9160ac9492022fbcb4dfcfca4f6210a",
+    "src/core/vendor/binary/wire.ts": "b043731cba618a06c882f6f4fb1053c816b45d29",
+    "src/core/vendor/binary/container.ts": "f71d47b821f2ec2ec876f200337c800dc20f9c4c",
+    "src/core/gameplay-value-data.ts": "cab4022f46ad101733cc3fd4af6319fbddb33b9f"
+  },
+  "runtime": {
+    "platform": "linux",
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "method": "Exact source isolated type stripping"
+  },
+  "tests": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "strictTypeCheck": "passed-core-tests-and-verifier",
+  "nativeInventory": {
+    "graphs": 167,
+    "nodes": 3568,
+    "connections": 4887
+  },
+  "corpus": {
+    "status": "passed",
+    "inputFingerprintsVerified": 8,
+    "inputsUnchanged": true,
+    "inspectedGraphs": 167,
+    "observedExplicitPrimitiveEdges": 168,
+    "candidateAttempts": 101,
+    "eligibleGraphs": 17,
+    "acceptedRewires": 92,
+    "priorAcceptedSceneLuaGameplayBytesPreservedOutsideSelectedGraphs": true,
+    "constructedOutputBytes": 21833454,
+    "constructedOutputSha256": "067e2c94326928246f998a45f288df8190c15096c7ec25b2492f9b244bdddf3e",
+    "fullControlledPlannerExercised": false,
+    "nativeEditorAcceptance": false,
+    "generatedGilFilesWritten": 0
+  },
+  "limits": [
+    "All new edits are constructed; no native editor acceptance.",
+    "Existing stricter graph validator remains as fallback. Cycle checking is specific to the newly admitted native profile.",
+    "Integration source has not run against the complete locked build, core, browser and full controlled corpus.",
+    "No release or installer created."
+  ]
+}
