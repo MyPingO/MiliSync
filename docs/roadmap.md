@@ -2,6 +2,13 @@
 
 ## Current work — December 9, 2026
 
+### Current Windows gate completed
+
+- [x] All sixteen gates passed on the exact structural-expansion source; see the [owner summary](../validation/project-preservation/structural-windows-2026-12-09.json).
+- [ ] Complete the [consolidated native editing experiment](native-expanded-trial.md), followed by installed-desktop and signed delivery acceptance.
+
+The older Windows-pending statements below are historical source checkpoints; current Windows validation for `969090f` is complete.
+
 ### Scene structure, Lua lines, UI text and graph connections
 
 - [x] Integrate verified standalone static additions, deletions and collision handling into the five-file Independent-import path, with complete original/output reference screens.

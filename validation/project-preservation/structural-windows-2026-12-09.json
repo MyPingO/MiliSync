@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "status": "owner-windows-validation-passed-native-editor-and-signed-delivery-pending",
+  "validatedCommit": "969090fd0e3284972d7605e05720b7280ef9875a",
+  "sourceTree": "df3f28df08d7468080c050c1793d49d760653f8a",
+  "sourceReceipt": "validation/project-preservation/structural-expansion-source-2026-12-09.json",
+  "evidence": {
+    "kind": "owner-uploaded validator summary",
+    "originalBytes": 5234,
+    "originalSha256": "29ada16ddeab00ac0adf82ab03126e6972a7cf722a986f304a14745f2bba9c04",
+    "representation": "Transcribed JSON report; original upload not reproduced byte-for-byte.",
+    "individualGateLogsSupplied": false
+  },
+  "report": {
+    "schemaVersion": 1,
+    "commit": "969090fd0e3284972d7605e05720b7280ef9875a",
+    "nodeVersion": "v24.15.0",
+    "platform": "win32",
+    "gameplay": true,
+    "windows": true,
+    "windowsTarget": "x86_64-pc-windows-msvc",
+    "browser": {
+      "status": "selected",
+      "source": "ProgramFiles(x86)",
+      "executable": "msedge.exe",
+      "error": null
+    },
+    "nativeDesktopChecked": true,
+    "startedAt": "2026-12-09T21:34:07.129Z",
+    "status": "passed",
+    "corpus": {
+      "Conquest_Baseline.gil": {
+        "bytes": 21833440,
+        "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+      },
+      "Control_A.gil": {
+        "bytes": 21833395,
+        "sha256": "8bf48f497d4a2575aad2854256105053edcf8bc76eff8883e4ded3476a466a73"
+      },
+      "Edited_A.gil": {
+        "bytes": 21833395,
+        "sha256": "6ab90bc1b097727ffc21d3e9bafd584d1d2d39ce405f8377714b6c47725e370f"
+      },
+      "Control_B.gil": {
+        "bytes": 21833395,
+        "sha256": "a75958911ee1f8e550f0dad2f15a744affcdf05451ee647264ee824eb5f9024d"
+      },
+      "Edited_B.gil": {
+        "bytes": 21833421,
+        "sha256": "675bb94e5522eafd873a02f18269e51416d1b2b07721ce5bb6314c1629f4f278"
+      },
+      "Conquest_Control_Assisted_Merged.gil": {
+        "bytes": 21833466,
+        "sha256": "8ec2037810135edc64a509a839f889b92384489fe8bd542456953074dea20a7d"
+      },
+      "Conquest_Gameplay_Scalar_Corrected.gil": {
+        "bytes": 21833466,
+        "sha256": "51a22032ef5a8a03e6f057caaab070aa98e71115defb6b54f2354cef58768bfe"
+      },
+      "Conquest_Gameplay_Scalar_Corrected Re-Export.gil": {
+        "bytes": 21833466,
+        "sha256": "47ea9297434bcf25640bf345cd22e9830bd6f95d4dba8a86eb6327d091931536"
+      }
+    },
+    "gates": [
+      {
+        "name": "core-regression",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 6235,
+        "log": "core-regression.log"
+      },
+      {
+        "name": "production-build",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 4652,
+        "log": "production-build.log"
+      },
+      {
+        "name": "controlled-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 12927,
+        "log": "controlled-conquest-corpus.log"
+      },
+      {
+        "name": "gameplay-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 29805,
+        "log": "gameplay-conquest-corpus.log"
+      },
+      {
+        "name": "graph-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 51952,
+        "log": "graph-conquest-corpus.log"
+      },
+      {
+        "name": "expanded-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 56198,
+        "log": "expanded-conquest-corpus.log"
+      },
+      {
+        "name": "lua-conflict-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 30255,
+        "log": "lua-conflict-conquest-corpus.log"
+      },
+      {
+        "name": "native-rewire-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 56105,
+        "log": "native-rewire-conquest-corpus.log"
+      },
+      {
+        "name": "prefab-variable-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 23507,
+        "log": "prefab-variable-conquest-corpus.log"
+      },
+      {
+        "name": "ui-content-conquest-corpus",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 60688,
+        "log": "ui-content-conquest-corpus.log"
+      },
+      {
+        "name": "browser-acceptance",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 34504,
+        "log": "browser-acceptance.log"
+      },
+      {
+        "name": "rust-storage",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 11976,
+        "log": "rust-storage.log"
+      },
+      {
+        "name": "rust-release-verifier",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 1234,
+        "log": "rust-release-verifier.log"
+      },
+      {
+        "name": "update-tooling",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 301,
+        "log": "update-tooling.log"
+      },
+      {
+        "name": "release-readiness-tooling",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 2538,
+        "log": "release-readiness-tooling.log"
+      },
+      {
+        "name": "windows-desktop-check",
+        "status": "passed",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "durationMs": 51315,
+        "log": "windows-desktop-check.log"
+      }
+    ],
+    "sourceUnchanged": true,
+    "corpusUnchanged": true,
+    "nativeInstallerBuilt": false,
+    "releasePublished": false,
+    "error": null,
+    "finishedAt": "2026-12-09T21:41:22.073Z"
+  },
+  "limits": [
+    "All sixteen gate statuses passed in the supplied summary; individual test counts and individual logs were not supplied.",
+    "The result confirms Windows compilation and automated browser/source validation, not installed desktop interaction or newly supported Miliastra editor import/runtime behavior.",
+    "The earlier long-path update failed at the older checkout. The owner used a separate short-path worktree pinned to the validated source; no in-place installation or release is claimed.",
+    "No native installer built or release published."
+  ]
+}

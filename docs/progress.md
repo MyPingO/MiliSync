@@ -4,6 +4,12 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Current Windows acceptance — December 9, 2026
+
+The owner returned the [sixteen-gate Windows summary](../validation/project-preservation/structural-windows-2026-12-09.json) for exact source `969090fd0e3284972d7605e05720b7280ef9875a`. All sixteen gates passed together using Node 24.15.0, Windows x64 MSVC and the installed Microsoft Edge. The run started at 21:34:07.129 UTC and finished at 21:41:22.073 UTC. Source and all eight original corpus files remained unchanged; native desktop compilation checking passed. The short-path worktree avoids the earlier long-path checkout failure. The initial older eleven-gate report is not evidence for this revision.
+
+The owner supplied the summary only, not individual gate logs, so do not infer exact Windows test counts or claim an independent log audit. The validated source remains unchanged. No installer was built or published. The next gates are genuine native-editor editing/import/re-export for the expanded profiles, current installed-desktop acceptance, and signed in-place delivery. Reuse the short-path worktree and retained originals; do not repeat this successful automated Windows run for the same source.
+
 ## Completed — scene structure, Lua lines, UI content and graph connections
 
 **Current validated and published source: `969090fd0e3284972d7605e05720b7280ef9875a`.** All eleven consolidated source gates passed against this clean fetched GitHub commit, complete tree `df3f28df08d7468080c050c1793d49d760653f8a`. The [completed receipt](../validation/project-preservation/structural-expansion-source-2026-12-09.json) retains the original summary and 47 artifacts, including all gate logs and 31 synthetic screenshots. The final results are 585 passing core tests, 47 passing browser tests and 16 passing release/update-tooling tests: 648 passes, zero failures and eleven optional skips. Source and all eight original files remained unchanged throughout the run.
