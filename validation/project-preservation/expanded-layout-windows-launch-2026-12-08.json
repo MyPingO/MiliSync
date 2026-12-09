@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "source": "Owner screenshots of the development application and PowerShell launch output",
+  "sourceCheckpoint": "62e30211a23c7436a2c5f52bc4dd184150cbe912",
+  "applicationSource": "37dd1d331c0c3959e741ecfa8e4cb7af9ff0b30b",
+  "status": "owner-observed-development-launch-and-merge-screen",
+  "observations": {
+    "windowsDevCompilation": true,
+    "developmentExecutableLaunched": true,
+    "visibleVersion": "0.4.0",
+    "existingWorkspaceLoaded": true,
+    "mergeCopiesTabOpened": true,
+    "independentImportsSelected": true,
+    "updatedCapabilityDescriptionVisible": true,
+    "sharedStartingVersionAndContributorSelectorsVisible": true,
+    "untouchedImportSelectorsVisible": true,
+    "missingOldWorkingFileWarning": true
+  },
+  "limitations": [
+    "The screenshots show the expected updated interface and successful development compile/launch, not an independently queried checkout hash.",
+    "The prior working file is missing; the app reported that saved versions remain available. No files were replaced, no fresh export or merge was performed.",
+    "This is not native editor acceptance, installer packaging, signed delivery or full Windows acceptance for the expanded source. No private screenshot, project name, file path or save contents are published."
+  ]
+}
