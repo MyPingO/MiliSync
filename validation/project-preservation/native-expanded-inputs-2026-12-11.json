@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "native-edited-inputs-inspected-matching-controls-pending",
+  "applicationSource": "969090fd0e3284972d7605e05720b7280ef9875a",
+  "baseline": {
+    "bytes": 21833440,
+    "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+  },
+  "editedInputs": [
+    {
+      "role": "local",
+      "bytes": 21833440,
+      "sha256": "e3ec4b814ef4681cd09f022d51beeafb4a16449f7589c45e2a14930917756e0c"
+    },
+    {
+      "role": "incoming",
+      "bytes": 21833440,
+      "sha256": "a49e03a749609c8cd76f0fced01f6d44b07cfb48614f357b08638030b960a23f"
+    }
+  ],
+  "observations": {
+    "sameRootCountAndLayout": true,
+    "rootCount": 42,
+    "changedRootsEach": [
+      1,
+      2,
+      4,
+      5,
+      9,
+      10,
+      40,
+      46,
+      50
+    ],
+    "nodePositionEditsPerContributor": 1,
+    "sameExistingGraph": true,
+    "distinctNodes": true,
+    "otherExecutableGraphFieldsUnchanged": true,
+    "textRecordsChangedPerContributor": 2,
+    "sameTwoTextRecordsAcrossContributors": true,
+    "unchangedFontSizes": true,
+    "uiTextReversalRestoresExactBaselineRoot": true,
+    "luaScriptEditsPerContributor": 1,
+    "sameExistingScript": true,
+    "sameInsertionBoundary": true,
+    "scriptSourceReversalRestoresExactBaselineRoot": true,
+    "observedDescriptorSlotCountsEach": {
+      "4": 5,
+      "5": 141,
+      "10": 263
+    },
+    "descriptorOnlyReconstructionAfterPositionReversalExact": true
+  },
+  "method": "Read-only independent Python container/wire comparison and exact targeted replacement of original source, text and position records. Descriptor paths and canonical field profile checked against the pinned repository native-descriptor-audit.ts. No private source text, control names, identities, positions or GIL payloads published.",
+  "limits": [
+    "Matching untouched native controls from these projects have not been supplied. Earlier retained controls have different project identities and cannot substitute.",
+    "Two UI records change in parallel in both native edited files. This is evidence of correlated saved content, not yet proof of persistent linkage or an authority to merge the records independently or atomically.",
+    "Both authors inserted different Lua comments at the same boundary and changed the same UI text; these are conflict cases, not independent text-versus-font or disjoint-line cases.",
+    "Remaining metadata roots differ from the baseline; post-control drift and complete five-input admission have not been verified.",
+    "No merged GIL created, no official editor acceptance, no source implementation changes."
+  ]
+}

@@ -4,6 +4,10 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Native trial inputs — December 11, 2026
+
+Both genuine edited exports are retained privately and inspected; see the [aggregate input audit](../validation/project-preservation/native-expanded-inputs-2026-12-11.json). Distinct existing-node position edits, two correlated TextBox text records per contributor and different comments inserted at the same script boundary were verified by exact reversal. All 409 descriptor differences per contributor reproduce the previously observed paths after the position reversal. Matching untouched controls are still required. Prior controls belong to different projects. Do not manufacture native controls or describe this as a completed merge. Investigate the paired UI content before permitting independent conflicting choices; these exports alone do not establish a permanent link. No application source changed.
+
 ## Current Windows acceptance — December 9, 2026
 
 The owner returned the [sixteen-gate Windows summary](../validation/project-preservation/structural-windows-2026-12-09.json) for exact source `969090fd0e3284972d7605e05720b7280ef9875a`. All sixteen gates passed together using Node 24.15.0, Windows x64 MSVC and the installed Microsoft Edge. The run started at 21:34:07.129 UTC and finished at 21:41:22.073 UTC. Source and all eight original corpus files remained unchanged; native desktop compilation checking passed. The short-path worktree avoids the earlier long-path checkout failure. The initial older eleven-gate report is not evidence for this revision.
