@@ -4,6 +4,12 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Native control pairing preflight — December 11, 2026
+
+New source checkpoint after the qualified application revision `969090f`. Independent imports now check both contributors' exact saved project ID/title fields before preparing either contributor's expensive gameplay, graph, Lua or UI projections. The mismatch message identifies the affected contributor and instructs the creator to select the untouched export of the same imported project. Duplicate identity/title fields, invalid container framing and non-GIL input are refused by the preflight. Equal metadata does not establish provenance, unchanged content or an untouched control; confirmation and every existing deeper projection gate remain required.
+
+The [targeted receipt](../validation/project-preservation/control-pairing-2026-12-11.json) records six passing standalone tests, nine passing expected outcomes on genuine retained exports (including the incorrectly paired latest local export), and strict isolated TypeScript checking. The helper and tests were checked locally against the exact repository wire/container dependency blobs. The integration test is added but the full application and browser suite have not been run on this new source checkpoint: direct repository checkout and dependency installation are unavailable on the current host. Keep the earlier fully qualified revision and Windows evidence separate. No release or installed update is authorized or claimed. Linked UI conflict grouping and workflow simplification remain open; do not infer permanent linkage from the two observed text/font records.
+
 ## Native combined return accepted — December 11, 2026
 
 The owner reported the constructed combined import was good and returned its GIL. Independent byte verification passed: both files are 21,833,498 bytes; headers, footers and 41 of 42 root fields are identical. Only three bytes in root 40 changed. The complete UI, graph and Lua roots survived exactly, including both text/font changes on two correlated controls, two distinct node positions, and both non-overlapping Lua comment insertions in one existing script. The graph's executable fields and all unrelated project data remain unchanged. See the [native return receipt](../validation/project-preservation/native-combined-return-2026-12-11.json).

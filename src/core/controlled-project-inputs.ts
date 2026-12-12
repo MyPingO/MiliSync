@@ -1,3 +1,4 @@
+import { assertNativeControlPair } from './native-control-pairing.ts';
 import { projectControlledSceneEdits } from './controlled-scene-structure.ts';
 import type { ControlledSceneProjection } from './controlled-scene-structure.ts';
 import type { LuaSourceEdit } from './lua-source-merge.ts';
@@ -73,6 +74,17 @@ export function validateControlledProjectInputs(inputs: ControlledProjectInputs)
   if (files.some(file => file.byteLength > controlledProjectInputLimits.individualBytes)
     || files.reduce((total, file) => total + file.byteLength, 0) > controlledProjectInputLimits.combinedBytes) {
     throw new RangeError('Controlled project merging supports at most 64 MiB per file and 128 MiB across the five files.');
+  }
+  const contributorPairs = [
+    { label: 'My copy', control: inputs.localControl, edited: inputs.localEdited },
+    { label: 'Teammate copy', control: inputs.incomingControl, edited: inputs.incomingEdited },
+  ];
+  for (const contributor of contributorPairs) {
+    try {
+      assertNativeControlPair(contributor.control, contributor.edited);
+    } catch (error) {
+      throw new Error(contributor.label + ': ' + (error instanceof Error ? error.message : 'Native control pairing failed.'));
+    }
   }
 }
 

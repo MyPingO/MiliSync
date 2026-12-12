@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "targeted-control-pairing-checks-passed-full-regression-pending",
+  "parentCommit": "ba03c5462556b5955d0e3d151099009851b69030",
+  "lastFullyQualifiedApplicationSource": "969090fd0e3284972d7605e05720b7280ef9875a",
+  "verifiedBlobs": {
+    "src/core/vendor/binary/wire.ts": "b043731cba618a06c882f6f4fb1053c816b45d29",
+    "src/core/vendor/binary/container.ts": "f71d47b821f2ec2ec876f200337c800dc20f9c4c",
+    "src/core/native-control-pairing.ts": "74173aa520f2e183069d93efff9a8ca6d24224bf",
+    "tests/native-control-pairing.test.ts": "bd7098c402426677a68d0c3ffb1dc960ac2cbd72"
+  },
+  "environment": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "platform": "linux",
+    "typescriptExecution": "experimental-strip-types"
+  },
+  "results": {
+    "standaloneTests": {
+      "passed": 6,
+      "failed": 0
+    },
+    "nativePairChecks": {
+      "passed": 9,
+      "failed": 0,
+      "expectedMatches": 4,
+      "expectedMismatches": 5,
+      "elapsedMs": 1443,
+      "inputBytesUnchanged": true
+    },
+    "isolatedStrictTypecheck": "passed",
+    "fullIntegration": "not-run",
+    "productionBuild": "not-run",
+    "browserAcceptance": "not-run",
+    "windows": "not-run"
+  },
+  "limits": [
+    "Native pairing only rejects incompatible saved identity/title metadata. It cannot prove a control is untouched, cannot repair an incorrect pair and does not replace existing deep validation.",
+    "Same-project no-op exports and metadata-free synthetic fixtures continue through the preflight.",
+    "Full repository clone was unavailable (DNS resolution failure); the isolated tests used exact copied source dependency blobs and the new helper. The integration test is committed for the next full run.",
+    "No release, installed update, or native acceptance of new code is claimed. Prior validated source remains separately qualified."
+  ]
+}

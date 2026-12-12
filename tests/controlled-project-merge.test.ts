@@ -31,6 +31,17 @@ test('confirmation and correct snapshot pairing are required before the merge pl
   assert.throws(() => planControlledProjectMerge({ ...inputs, incomingControl: inputs.incomingEdited }), /Teammate copy:/);
 });
 
+test('both project metadata pairs are checked before expensive contributor projection', () => {
+  const inputs = controlledFixtureInputs();
+  assert.throws(() => validateControlledProjectInputs({ ...inputs, localControl: inputs.incomingControl }), /My copy:.*ID or title differs/);
+  assert.throws(() => validateControlledProjectInputs({ ...inputs, incomingControl: inputs.localControl }), /Teammate copy:.*ID or title differs/);
+  assert.throws(() => planControlledProjectMerge({
+    ...inputs,
+    localEdited: controlledFixture({ projectIdentity: 101n, descriptorValue: 201n, opaqueValue: 13n }),
+    incomingControl: inputs.localControl,
+  }), /Teammate copy:.*ID or title differs/);
+});
+
 test('unexplained control differences or unsupported post-control edits are not discarded', () => {
   const inputs = controlledFixtureInputs();
   assert.throws(() => planControlledProjectMerge({
