@@ -4,6 +4,12 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Linked UI control inventory — December 11, 2026
+
+Read-only linked-control investigation is implemented and checked. The retained native UI has explicit template-related instance GUID lists and reciprocal instance template GUIDs; descendant indices alone are insufficient. The [wire profile and integration boundary](ui-linked-controls.md) and [test receipt](../validation/project-preservation/ui-link-audit-2026-12-11.json) describe nineteen corresponding groups across eleven source templates and twelve instances, 39 physical records, one TextBox pair, and three references to an absent template excluded from the inventory. The eight standalone tests and all nine native inventory checks passed, with isolated strict TypeScript checking and unchanged input hashes. Repeated unrelated TextBox indices must remain distinct. The original accepted combined native diagnostic still establishes the exact observed paired text/font outcome only.
+
+The production merger is unchanged by this helper; next integrate complete linked per-property review groups and verify every selected member against the baseline and native branch encoding. Handle partial or divergent overrides conservatively, without inferring that all UI properties propagate. Retain the previous full Windows qualification separately. Full checkout/dependency installation remains unavailable in this environment, so no new full application result or release is claimed.
+
 ## Native control pairing preflight — December 11, 2026
 
 New source checkpoint after the qualified application revision `969090f`. Independent imports now check both contributors' exact saved project ID/title fields before preparing either contributor's expensive gameplay, graph, Lua or UI projections. The mismatch message identifies the affected contributor and instructs the creator to select the untouched export of the same imported project. Duplicate identity/title fields, invalid container framing and non-GIL input are refused by the preflight. Equal metadata does not establish provenance, unchanged content or an untouched control; confirmation and every existing deeper projection gate remain required.

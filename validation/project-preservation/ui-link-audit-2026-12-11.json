@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "read-only-linked-ui-inventory-verified-production-integration-pending",
+  "parentCommit": "065869edd804ae66979ad84fd5aa4e66fe62d898",
+  "sourceProvenance": {
+    "schemaRepository": "script-1024/genshin-miliastra-file-format",
+    "schemaCommit": "48ffc9c79ca0b62039a89686c579482b55dff14b",
+    "schemaPath": "proto/types/ui_control_group.proto",
+    "nativeTrialReceipt": "validation/project-preservation/native-combined-return-2026-12-11.json",
+    "verifiedBlobs": {
+      "src/core/ui-linked-control-groups.ts": "f2cf61e84dd0ea24b08310c20e4ba74ee87d75c5",
+      "tests/ui-linked-control-groups.test.ts": "2797be59d25e37008c74149d75660c9b2717d25b",
+      "src/core/vendor/binary/wire.ts": "b043731cba618a06c882f6f4fb1053c816b45d29",
+      "src/core/vendor/binary/container.ts": "f71d47b821f2ec2ec876f200337c800dc20f9c4c"
+    }
+  },
+  "observations": {
+    "controls": 3740,
+    "matchedTemplates": 11,
+    "matchedInstances": 12,
+    "matchedControlGroups": 19,
+    "physicalRecords": 39,
+    "missingTemplateReferences": 3,
+    "unmatchedInstances": 3,
+    "matchedTextBoxGroups": 1,
+    "matchedTextBoxRecords": 2,
+    "pairedTextAndFontEncodingsEqualInAllNineExports": true,
+    "repeatedNonmissingTextBoxIndexGroups": 28,
+    "recordsInRepeatedIndexGroups": 75,
+    "repeatedIndexGroupsWithEqualTextAndFont": 17
+  },
+  "results": {
+    "standaloneTests": {
+      "passed": 8,
+      "failed": 0
+    },
+    "isolatedStrictTypecheck": "passed",
+    "nativeInventoryChecks": {
+      "passed": 9,
+      "failed": 0,
+      "elapsedMs": 1443,
+      "inputsUnchanged": true
+    },
+    "environment": {
+      "node": "22.16.0",
+      "typescript": "5.8.3",
+      "platform": "linux"
+    },
+    "productionIntegration": "not-implemented",
+    "fullRegression": "not-run",
+    "windows": "not-run"
+  },
+  "nativeInputFingerprints": [
+    {
+      "role": "baseline",
+      "bytes": 21833440,
+      "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+    },
+    {
+      "role": "supplied-local-control",
+      "bytes": 21833440,
+      "sha256": "99fe229b8342dbb29dff5738be7bf72f5128829c6dea6c5c8b8b58b3c258d92f"
+    },
+    {
+      "role": "incoming-control",
+      "bytes": 21833399,
+      "sha256": "1b59bb9674245acf71cf1f6dfd8e56aa0f772a7dac8506dd257ab3844e3e7"
+    },
+    {
+      "role": "first-local-edit",
+      "bytes": 21833440,
+      "sha256": "e3ec4b814ef4681cd09f022d51beeafb4a16449f7589c45e2a14930917756e0c"
+    },
+    {
+      "role": "first-incoming-edit",
+      "bytes": 21833440,
+      "sha256": "a49e03a749609c8cd76f0fced01f6d44b07cfb48614f357b08638030b960a23f"
+    },
+    {
+      "role": "replacement-local-edit",
+      "bytes": 21833440,
+      "sha256": "c2b0465d023724a9ae39f2bb3b5640498b259ad5d5c1d9917e153639ce77b6b4"
+    },
+    {
+      "role": "replacement-incoming-edit",
+      "bytes": 21833418,
+      "sha256": "79bed8b18c76dd207e8371c11a65283c4f3a2e9084849c5db32ed3eb23263aac"
+    },
+    {
+      "role": "combined-diagnostic",
+      "bytes": 21833498,
+      "sha256": "2669a1c229c209f129d7f1e174407b562e6d9b00927a3a0fd251b98af5173c19"
+    },
+    {
+      "role": "native-return",
+      "bytes": 21833498,
+      "sha256": "c19e13b02113824f72c96d44c845760b09779a8c00f2bc6d35a32beaa5c2b583"
+    }
+  ],
+  "limits": [
+    "Read-only grouping does not establish complete UI reference closure or authorize any rewrite.",
+    "The source/instance semantics are inferred from reciprocal native records and observed paired changes, not guaranteed for arbitrary UI resources.",
+    "No native conflict-resolution test of the new detector, production integration, full regression or Windows run. Git CLI checkout remains unavailable due DNS resolution failure. No release, installer or application runtime change."
+  ]
+}
