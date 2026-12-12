@@ -157,8 +157,8 @@ export function writeChangePackage(options: ChangePackageOptions): Uint8Array {
   return packageBytes;
 }
 
-export function readChangePackage(bytes: Uint8Array): ParsedChangePackage {
-  if (!(bytes instanceof Uint8Array) || bytes.length < 12 || bytes.length > maximumChangePackageBytes) {
+function readPackageEnvelope(bytes: Uint8Array, maximumBytes: number): { manifest: unknown; payloadOffset: number } {
+  if (!(bytes instanceof Uint8Array) || bytes.length < 12 || bytes.length > maximumBytes) {
     throw new Error('The change package is incomplete or exceeds the supported size limit.');
   }
   if (!packageMagic.every((value, index) => bytes[index] === value)) throw new Error('This is not a MiliSync change package.');
@@ -175,8 +175,13 @@ export function readChangePackage(bytes: Uint8Array): ParsedChangePackage {
     throw new Error('The package manifest is not valid UTF-8 JSON.');
   }
   rejectDuplicateObjectKeys(manifestText);
-  const manifest = readManifest(decodedManifest);
-  const baseOffset = 12 + manifestLength;
+  return { manifest: decodedManifest, payloadOffset: 12 + manifestLength };
+}
+
+export function readChangePackage(bytes: Uint8Array): ParsedChangePackage {
+  const envelope = readPackageEnvelope(bytes, maximumChangePackageBytes);
+  const manifest = readManifest(envelope.manifest);
+  const baseOffset = envelope.payloadOffset;
   const revisionOffset = baseOffset + manifest.base.byteLength;
   if (revisionOffset + manifest.revision.byteLength !== bytes.length) {
     throw new Error('The package length does not match its manifest; truncated or trailing data is not accepted.');
@@ -191,4 +196,106 @@ export function readChangePackage(bytes: Uint8Array): ParsedChangePackage {
     validateSave(saveBytes, description);
   }
   return { manifest, baseBytes, revisionBytes };
+}
+
+export const maximumIndependentChangePackageBytes = 12 + maximumChangePackageManifestBytes + maximumChangePackageSaveBytes;
+
+export interface IndependentChangePackageManifest extends Omit<ChangePackageManifest, 'version'> {
+  version: 2;
+  control: ChangePackageFileDescriptor;
+}
+
+export interface IndependentChangePackageOptions extends ChangePackageOptions {
+  controlBytes: Uint8Array;
+}
+
+export interface ParsedIndependentChangePackage extends Omit<ParsedChangePackage, 'manifest'> {
+  manifest: IndependentChangePackageManifest;
+  controlBytes: Uint8Array;
+}
+
+function validateIndependentSize(byteLengths: readonly number[]): void {
+  if (byteLengths.some(length => !Number.isSafeInteger(length) || length < 24 || length > maximumChangePackageSaveBytes)
+    || byteLengths.reduce((total, length) => total + length, 0) > maximumChangePackageSaveBytes) {
+    throw new Error('The three independent-import saves must total at most 64 MiB, with each save at least 24 bytes.');
+  }
+}
+
+function readIndependentManifest(value: unknown): IndependentChangePackageManifest {
+  const record = requireObject(value, ['format', 'version', 'projectName', 'label', 'createdAt', 'base', 'control', 'revision'], 'manifest');
+  if (record.format !== 'milisync-change-package' || record.version !== 2) {
+    throw new Error('This independent-import package uses an unsupported format or version.');
+  }
+  validateText(record.projectName, 'project name');
+  validateText(record.label, 'label');
+  validateTimestamp(record.createdAt);
+  const manifest: IndependentChangePackageManifest = {
+    format: 'milisync-change-package',
+    version: 2,
+    projectName: record.projectName,
+    label: record.label,
+    createdAt: record.createdAt,
+    base: readDescriptor(record.base, 'base'),
+    control: readDescriptor(record.control, 'control'),
+    revision: readDescriptor(record.revision, 'revision'),
+  };
+  validateIndependentSize([manifest.base.byteLength, manifest.control.byteLength, manifest.revision.byteLength]);
+  return manifest;
+}
+
+export function writeIndependentChangePackage(options: IndependentChangePackageOptions): Uint8Array {
+  validateText(options.projectName, 'project name');
+  validateText(options.label, 'label');
+  validateTimestamp(options.createdAt);
+  const saves = [options.baseBytes, options.controlBytes, options.revisionBytes];
+  if (saves.some(save => !(save instanceof Uint8Array))) throw new Error('The package requires three GIL saves.');
+  validateIndependentSize(saves.map(save => save.byteLength));
+  validateSave(options.baseBytes, 'base');
+  validateSave(options.controlBytes, 'control');
+  validateSave(options.revisionBytes, 'revision');
+  const describe = (save: Uint8Array): ChangePackageFileDescriptor => ({ contentHash: sha256Fingerprint(save), byteLength: save.length });
+  const manifest: IndependentChangePackageManifest = {
+    format: 'milisync-change-package',
+    version: 2,
+    projectName: options.projectName,
+    label: options.label,
+    createdAt: options.createdAt,
+    base: describe(options.baseBytes),
+    control: describe(options.controlBytes),
+    revision: describe(options.revisionBytes),
+  };
+  const manifestBytes = textEncoder.encode(JSON.stringify(manifest));
+  if (manifestBytes.length > maximumChangePackageManifestBytes) throw new Error('The package manifest exceeds 16 KiB.');
+  const packageBytes = new Uint8Array(12 + manifestBytes.length + saves.reduce((total, save) => total + save.length, 0));
+  packageBytes.set(packageMagic);
+  new DataView(packageBytes.buffer).setUint32(8, manifestBytes.length, true);
+  packageBytes.set(manifestBytes, 12);
+  let saveOffset = 12 + manifestBytes.length;
+  for (const save of saves) {
+    packageBytes.set(save, saveOffset);
+    saveOffset += save.length;
+  }
+  return packageBytes;
+}
+
+export function readIndependentChangePackage(bytes: Uint8Array): ParsedIndependentChangePackage {
+  const envelope = readPackageEnvelope(bytes, maximumIndependentChangePackageBytes);
+  const manifest = readIndependentManifest(envelope.manifest);
+  const controlOffset = envelope.payloadOffset + manifest.base.byteLength;
+  const revisionOffset = controlOffset + manifest.control.byteLength;
+  if (revisionOffset + manifest.revision.byteLength !== bytes.length) {
+    throw new Error('The package length does not match its manifest; truncated or trailing data is not accepted.');
+  }
+  const baseBytes = new Uint8Array(bytes.subarray(envelope.payloadOffset, controlOffset));
+  const controlBytes = new Uint8Array(bytes.subarray(controlOffset, revisionOffset));
+  const revisionBytes = new Uint8Array(bytes.subarray(revisionOffset));
+  for (const [description, saveBytes, descriptor] of [
+    ['base', baseBytes, manifest.base],
+    ['control', controlBytes, manifest.control],
+    ['revision', revisionBytes, manifest.revision],
+  ] as const) {
+    if (sha256Fingerprint(saveBytes) !== descriptor.contentHash) throw new Error(`The package ${description} failed its SHA-256 integrity check.`);
+    validateSave(saveBytes, description);
+  }
+  return { manifest, baseBytes, controlBytes, revisionBytes };
 }

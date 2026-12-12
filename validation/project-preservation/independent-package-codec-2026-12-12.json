@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "isolated-typescript-package-codec-passed",
+  "parentCommit": "924f1bdf42390c5bced1477c501932bcafa0e86c",
+  "testedBlobs": {
+    "src/core/change-package.ts": "54966b8f84da9a7a0f23adffa655c56434615c68",
+    "tests/independent-change-package.test.ts": "dc3b60dcc937487382ef88cf8fd53c56f4cbb33b"
+  },
+  "dependencyBlobs": {
+    "src/core/binary/container.ts": "fa1afec2fb0b2e547e29cdf1f9e1f0525ab56715",
+    "src/core/vendor/binary/container.ts": "f71d47b821f2ec2ec876f200337c800dc20f9c4c",
+    "src/core/vendor/binary/fingerprint.ts": "720a8f8d05be3b2d94b317f18c30c7ed7bf3a891"
+  },
+  "wireDependency": "BinaryFormatError and concatenateBytes copied verbatim from b043731cba618a06c882f6f4fb1053c816b45d29; remainder not needed by codec",
+  "environment": {
+    "platform": "linux",
+    "node": "22.16.0",
+    "typescript": "5.8.3"
+  },
+  "results": {
+    "targetedTests": {
+      "passed": 10,
+      "failed": 0
+    },
+    "strictIsolatedTypecheck": "passed",
+    "legacyWriterIndependentFraming": "byte-identical",
+    "nativeCorpus": "not-run",
+    "rustCodec": "not-implemented",
+    "desktopIntegration": "not-implemented",
+    "fullRegression": "not-run",
+    "windows": "not-run"
+  }
+}

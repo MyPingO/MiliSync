@@ -4,6 +4,12 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Portable independent-import package codec — December 12, 2026
+
+The TypeScript codec now has a separate version-2 three-snapshot reader and writer. The payload order is shared baseline, untouched contributor control, edited revision. Version-one writers and readers retain their existing format and behavior; legacy readers reject version two rather than dropping the control. The combined three-save limit is 64 MiB, matching the independent-contributor projection limit. All three descriptors and byte payloads are individually checked. Neither packaging nor matching fingerprints establishes untouched provenance.
+
+Ten isolated regression tests and strict TypeScript checks passed. Tests use constructed GIL containers and independently generated SHA-256 fingerprints; the repository container and fingerprint dependencies were reproduced byte-identically, with the two used wire helpers copied verbatim. Full application, Rust codec, atomic history association, UI import/export, browser and Windows qualification remain pending. The previous fully qualified application source remains `969090f`. No new owner run, release or installer is required for this checkpoint.
+
 ## Control discovery review workflow — December 11, 2026
 
 Saved control discovery is connected to Independent imports. The **Find saved controls** action searches existing History in a dedicated cancellable worker, selects unique compatible snapshots, leaves ambiguous or missing matches manual, and resets the previous comparison and confirmation. Changing the shared or edited revision clears affected stale controls. Read-only suggestions do not replace the genuine untouched export or weaken any merge gate. See [the workflow](saved-control-discovery.md).

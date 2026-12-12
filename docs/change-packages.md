@@ -82,3 +82,11 @@ The Rust equivalent is in `crates/milisync-store/src/change_package.rs`. Native 
 Both implementations read and reproduce `crates/milisync-store/tests/fixtures/change-package-v1.json` byte for byte, including its recorded full-package SHA-256. The fixture contains only two artificial 26-byte containers, generated with the same framing as the existing synthetic tests and a two-byte payload (`08 01` or `08 02`). It contains no native project content or assets.
 
 Tests cover framing, bounded lengths, schema and Unicode validation, hash tampering, invalid native containers, duplicate JSON keys, interoperability, missing and wrong-project bases, damaged snapshots, repeat imports, source fingerprint preservation, lineage validation, protected exports and unchanged existing GIL behavior.
+
+## Version 2 independent-import package (TypeScript codec checkpoint)
+
+The new three-snapshot codec keeps the same eight-byte magic and 32-bit little-endian manifest length. The JSON manifest retains the version-one metadata and descriptor schema, sets `version` to `2`, and adds a required `control` descriptor between `base` and `revision` in the canonical writer order. Payload order is **base, control, revision**. All three complete GILs are stored unchanged, each at least 24 bytes, with an aggregate save-data limit of 64 MiB. The complete file limit is 12 + 16,384 + 67,108,864 bytes.
+
+`writeIndependentChangePackage({ projectName, label, createdAt, baseBytes, controlBytes, revisionBytes })` and `readIndependentChangePackage(bytes)` are separate TypeScript APIs. A version-one reader rejects version two; a version-two reader rejects version one. This prevents an older import path from silently losing the control. Version-one packages remain byte-identical.
+
+The control is sender-declared, not trusted chronological proof. Before accepting a contributor package for independent merge, the desktop must verify the exact base against local history, atomically retain the control and edited snapshots with explicit links, perform native identity and full five-input projection checks, and require the existing confirmation. Do not auto-admit a compatible package to merge or infer missing controls. The Rust codec, atomic storage transaction, bridge and desktop UI are not implemented by this checkpoint.
