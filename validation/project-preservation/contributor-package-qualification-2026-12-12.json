@@ -57,8 +57,8 @@
     "windows": "not-run",
     "conquestPackageRoundTrip": "added-not-run",
     "conquestSavePayloadSizes": {
-      "local": 65400230,
-      "incoming": 65400256,
+      "local": 65500230,
+      "incoming": 65500256,
       "limit": 67108864
     }
   },
