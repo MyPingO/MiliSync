@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "isolated-control-discovery-and-native-replay-passed",
+  "parentCommit": "dff41e6ef3b31a7da4222c60756e39c2a533d9fc",
+  "environment": {
+    "platform": "linux",
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "typescriptExecution": "experimental-strip-types"
+  },
+  "testedBlobs": {
+    "src/core/control-discovery.ts": "4163430c1f38a43bdd36448db54b44438fd6201d",
+    "src/core/native-control-discovery.ts": "060f4eb6093198f7fa74b08bf89b36d748d73668",
+    "tests/control-discovery.test.ts": "d684a6058656e9a0c21eeda53d251422ab6ec939",
+    "scripts/verify-control-discovery-native-corpus.mjs": "18d981a2c8ffe3fd26e533999bdebd42c60024fc"
+  },
+  "dependencyBlobs": {
+    "src/core/vendor/binary/wire.ts": "b043731cba618a06c882f6f4fb1053c816b45d29",
+    "src/core/vendor/binary/container.ts": "f71d47b821f2ec2ec876f200337c800dc20f9c4c",
+    "src/core/native-descriptor-audit.ts": "4ae5dfceb31b558feb5af47acb5c4853e58f6ea8"
+  },
+  "results": {
+    "targetedTests": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "isolatedStrictTypecheck": "passed",
+    "nativeFiles": 11,
+    "originalNativeSearch": {
+      "checked": 8,
+      "localCandidates": 1,
+      "incomingCandidates": 1,
+      "bothCorrect": true
+    },
+    "latestNativeSearch": {
+      "checked": 8,
+      "localCandidates": 0,
+      "incomingCandidates": 1,
+      "incomingCorrect": true,
+      "wrongLocalRejected": true
+    },
+    "nativeInputsUnchanged": true
+  },
+  "inputSha256": [
+    "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c",
+    "8bf48f497d4a2575aad2854256105053edcf8bc76eff8883e4ded3476a466a73",
+    "a75958911ee1f8e550f0dad2f15a744affcdf05451ee647264ee824eb5f9024d",
+    "6ab90bc1b097727ffc21d3e9bafd584d1d2d39ce405f8377714b6c47725e370f",
+    "675bb94e5522eafd873a02f18269e51416d1b2b07721ce5bb6314c1629f4f278",
+    "99fe229b8342dbb29dff5738be7bf72f5128829c6dea6c5c8b8b58b3c258d92f",
+    "1b59bb9674245acf71cf1f6dfd8e56aa0f772a7dac8506dd257ab3844e3e51e7",
+    "c2b0465d023724a9ae39f2bb3b5640498b259ad5d5c1d9917e153639ce77b6b4",
+    "79bed8b18c76dd207e8371c11a65283c4f3a2e9084849c5db32ed3eb23263aac",
+    "2669a1c229c209f129d7f1e174407b562e6d9b00927a3a0fd251b98af5173c19",
+    "c19e13b02113824f72c96d44c845760b09779a8c00f2bc6d35a32beaa5c2b583"
+  ],
+  "limits": [
+    "The suggestion profile is deliberately narrower than full merge projection: registry rewrites are not suggested automatically.",
+    "Compatible bytes do not prove chronological provenance. Human confirmation and normal five-file merge gates remain required.",
+    "Search deduplicates immutable history fingerprints, rejects malformed reads, and returns no candidates if the 32-snapshot or 512-MiB cumulative candidate budget is exceeded.",
+    "This is isolated source execution using byte-identical copied repository dependencies. Full application regression, browser and Windows checks remain pending; the last fully qualified application source is 969090f."
+  ]
+}

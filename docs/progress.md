@@ -4,6 +4,12 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Saved control discovery — December 11, 2026
+
+Read-only history search and native compatibility checks passed eight targeted tests, isolated strict TypeScript checking, and two searches over eleven retained native GIL files. Both older genuine Conquest controls were correctly found; the latest experiment produced the correct incoming control and no local suggestion because the supplied local control belongs to another project. All eleven original fingerprints remained unchanged. See the [targeted receipt](../validation/project-preservation/control-discovery-2026-12-11.json). The inspector uses exact identity/title fields and complete root reconstruction of known descriptor-only changes; unknown changes, including registry rewrites outside the narrower search profile, require manual selection. Matching content does not prove untouched provenance.
+
+This checkpoint saves the tested discovery helpers before wiring the worker and review UI. History content and the existing merge gates are unchanged. Full regression and Windows qualification of the new batch remain pending.
+
 ## Linked UI review integration — December 11, 2026
 
 The tested grouping helper is saved at `9182b36`. Independent imports now derives the verified families from the shared baseline and uses complete per-property member arrays in private plan state. Competing mirrored text or font values share one review and one exact export choice; partial and divergent linked edits fail closed rather than creating an override. The review displays the linked control count. The new multi-instance controlled-planner tests cover all three choices, both contributor orders, separate properties, deduplication, hidden-member choice rejection and partial/override refusal. The constructed Conquest verifier now expects 710 logical reviews for the same 712 physical content edits and tests the complete two-record linked text conflict.
