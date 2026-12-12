@@ -151,7 +151,9 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
       const incomingRevision = [...updated.revisions].reverse().find(revision => revision.kind === 'incoming');
       setPreferredIncomingId(incomingRevision?.revisionId ?? null);
       setActiveTab('merge');
-      setNotice({ kind: 'success', message: incomingRevision?.baseRevisionId
+      setNotice({ kind: 'success', message: incomingRevision?.controlRevisionId
+        ? 'Teammate changes and untouched import added. Confirm both contributors’ untouched imports before comparing.'
+        : incomingRevision?.baseRevisionId
         ? 'Teammate changes added. The starting version matched a saved version in this project.'
         : 'Teammate copy added. Choose the common version you both started from to compare your changes.' });
     });
@@ -173,13 +175,13 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
     });
   }
 
-  async function exportChangePackage(baseRevisionId: string, revisionId: string, label: string): Promise<boolean> {
+  async function exportChangePackage(baseRevisionId: string, revisionId: string, label: string, controlRevisionId?: string): Promise<boolean> {
     if (!selectedProject || busy) return false;
     setBusy('share');
     setShareError(null);
     setNotice(null);
     try {
-      const savedPath = await bridge.exportChangePackage(selectedProject.projectId, baseRevisionId, revisionId, label);
+      const savedPath = await bridge.exportChangePackage(selectedProject.projectId, baseRevisionId, revisionId, label, controlRevisionId);
       if (!savedPath) return false;
       setNotice({ kind: 'success', message: `Sharing file exported: ${savedPath}. Send it to your teammate so they can import it into their project.` });
       return true;
@@ -269,7 +271,7 @@ export default function App({ bridge }: { bridge: DesktopBridge }) {
             </>}
       </div>
     </main>
-    {shareDialogOpen && selectedProject && <ShareDialog key={selectedProject.projectId} project={selectedProject} busy={busy === 'share'} error={shareError} onClose={() => setShareDialogOpen(false)} onExport={exportChangePackage} />}
+    {shareDialogOpen && selectedProject && <ShareDialog key={selectedProject.projectId} bridge={bridge} project={selectedProject} busy={busy === 'share'} error={shareError} onClose={() => setShareDialogOpen(false)} onExport={exportChangePackage} />}
     {removeDialogOpen && selectedProject && <RemoveProjectDialog key={selectedProject.projectId} project={selectedProject} busy={Boolean(busy)} error={removeError} onClose={() => setRemoveDialogOpen(false)} onRemove={removeProject} />}
   </div>;
 }

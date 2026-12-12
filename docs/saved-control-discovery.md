@@ -13,6 +13,6 @@ Selected baseline and edited snapshots are excluded, as are byte-identical dupli
 
 A separate worker retains owned copies of the selected files and checks one candidate at a time; input changes or leaving the merge view cancel the search. Previous comparisons and confirmations are cleared before searching or changing inputs. Neither searching nor selecting changes any GIL, creates a history entry or sends a file to a teammate.
 
-The existing version-1 .milisync change package still carries a base and one edited revision. A portable independent-import package containing the control alongside the edited save is not implemented yet. Contributors must still share their actual untouched controls at least once.
+The version-one .milisync package continues to carry a base and one edited revision. The version-two contributor package candidate can instead carry the baseline, actual untouched import and edited revision in one file. The sharing dialog and merge selectors are connected to this format in source. See [change packages](change-packages.md); full native and browser qualification is pending.
 
 See the [native and isolated test receipt](../validation/project-preservation/control-discovery-2026-12-11.json). The two new browser tests and integrated Conquest corpus assertion are included for the next consolidated validation. This checkpoint is not a full browser or Windows qualification.

@@ -5,6 +5,7 @@ import type { GameplayValueReview } from '../core/gameplay-value-plan';
 import type { GameplayValue } from '../core/gameplay-values';
 import { MergeAnalysisError, MergeSession } from '../merge-session';
 import { discoverHistoryControls } from '../control-discovery-session';
+import { linkedContributorControlId } from '../core/linked-contributor-control';
 import type { MergeMode, ProjectChangeReviewEntry } from '../merge-session';
 import { GraphReview } from './GraphReview';
 import { LuaConflictReview, LuaSourceText } from './LuaConflictReview';
@@ -34,13 +35,15 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   const preferredIncomingRevision = sortedRevisions.find(revision => revision.revisionId === preferredIncomingId)
     ?? [...sortedRevisions].reverse().find(revision => revision.kind === 'incoming');
   const preferredBaseRevisionId = sortedRevisions.find(revision => revision.revisionId === preferredIncomingRevision?.baseRevisionId && revision.contentHash === preferredIncomingRevision.baseContentHash)?.revisionId;
-  const [baseRevisionId, setBaseRevisionId] = useState(preferredBaseRevisionId ?? sortedRevisions.find(revision => revision.kind === 'baseline')?.revisionId ?? sortedRevisions[0]?.revisionId ?? '');
+  const initialBaseRevisionId = preferredBaseRevisionId ?? sortedRevisions.find(revision => revision.kind === 'baseline')?.revisionId ?? sortedRevisions[0]?.revisionId ?? '';
+  const preferredControlRevisionId = linkedContributorControlId(project.revisions, initialBaseRevisionId, preferredIncomingRevision?.revisionId ?? '');
+  const [baseRevisionId, setBaseRevisionId] = useState(initialBaseRevisionId);
   const [localRevisionId, setLocalRevisionId] = useState([...sortedRevisions].reverse().find(revision => revision.kind === 'automatic' || revision.kind === 'checkpoint' || revision.kind === 'baseline')?.revisionId ?? '');
   const [incomingRevisionId, setIncomingRevisionId] = useState(preferredIncomingRevision?.revisionId ?? '');
   const [originConfirmed, setOriginConfirmed] = useState(false);
-  const [mergeMode, setMergeMode] = useState<MergeMode>('scene');
-  const [localControlRevisionId, setLocalControlRevisionId] = useState('');
-  const [incomingControlRevisionId, setIncomingControlRevisionId] = useState('');
+  const [mergeMode, setMergeMode] = useState<MergeMode>(preferredControlRevisionId ? 'controlled' : 'scene');
+  const [localControlRevisionId, setLocalControlRevisionId] = useState(() => linkedContributorControlId(project.revisions, initialBaseRevisionId, localRevisionId));
+  const [incomingControlRevisionId, setIncomingControlRevisionId] = useState(preferredControlRevisionId);
   const [controlsConfirmed, setControlsConfirmed] = useState(false);
   const [controlSearchStatus, setControlSearchStatus] = useState<string | null>(null);
   const [plan, setPlan] = useState<ProjectMergePlan | null>(null);
@@ -64,9 +67,10 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
       setIncomingRevisionId(preferredIncomingId);
       if (preferredBaseRevisionId) setBaseRevisionId(preferredBaseRevisionId);
       controlSearchAbort.current?.abort();
-      setLocalControlRevisionId('');
-      setIncomingControlRevisionId('');
-      setControlSearchStatus(null);
+      setLocalControlRevisionId(linkedContributorControlId(project.revisions, preferredBaseRevisionId ?? baseRevisionId, localRevisionId));
+      setIncomingControlRevisionId(preferredControlRevisionId);
+      if (preferredControlRevisionId) setMergeMode('controlled');
+      setControlSearchStatus(preferredControlRevisionId ? 'The sharing file includes its declared untouched import. Confirm its origin before comparing.' : null);
       setPlan(null);
       setResolutions({});
       setOriginConfirmed(false);
@@ -77,7 +81,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
       mergeSession.current?.dispose();
       mergeSession.current = null;
     }
-  }, [preferredIncomingId, preferredBaseRevisionId]);
+  }, [preferredIncomingId, preferredBaseRevisionId, preferredControlRevisionId]);
 
   const controlsDisabled = disabled || operation !== null;
   const incomingRevision = sortedRevisions.find(revision => revision.revisionId === incomingRevisionId);
@@ -96,7 +100,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     && (plan.uiPropertyEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id])
     && (plan.uiContentEdits ?? []).every(edit => edit.source !== 'conflict' || resolutions[edit.id]));
 
-  function changeRevision(role: RevisionRole, revisionId: string) {
+  function changeRevision(role: RevisionRole, revisionId: string, availableRevisions: readonly RevisionSummary[] = project.revisions) {
     analysisSequence.current += 1;
     mergeSession.current?.dispose();
     mergeSession.current = null;
@@ -104,23 +108,31 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     setControlSearchStatus(null);
     if (role === 'base') {
       setBaseRevisionId(revisionId);
-      setLocalControlRevisionId('');
-      setIncomingControlRevisionId('');
+      setLocalControlRevisionId(linkedContributorControlId(availableRevisions, revisionId, localRevisionId));
+      setIncomingControlRevisionId(linkedContributorControlId(availableRevisions, revisionId, incomingRevisionId));
     }
     if (role === 'local') {
       setLocalRevisionId(revisionId);
-      setLocalControlRevisionId('');
+      const linkedControl = linkedContributorControlId(availableRevisions, baseRevisionId, revisionId);
+      setLocalControlRevisionId(linkedControl);
+      if (linkedControl) setMergeMode('controlled');
     }
     if (role === 'local-control') setLocalControlRevisionId(revisionId);
     if (role === 'incoming-control') setIncomingControlRevisionId(revisionId);
     if (role === 'incoming') {
       setIncomingRevisionId(revisionId);
-      setIncomingControlRevisionId('');
-      const incoming = sortedRevisions.find(revision => revision.revisionId === revisionId);
-      const startingVersion = sortedRevisions.find(revision => revision.revisionId === incoming?.baseRevisionId && revision.contentHash === incoming.baseContentHash);
-      if (startingVersion && startingVersion.revisionId !== baseRevisionId) {
-        setBaseRevisionId(startingVersion.revisionId);
-        setLocalControlRevisionId('');
+      const incoming = availableRevisions.find(revision => revision.revisionId === revisionId);
+      const startingVersion = availableRevisions.find(revision => revision.revisionId === incoming?.baseRevisionId && revision.contentHash === incoming.baseContentHash);
+      const nextBaseRevisionId = startingVersion?.revisionId ?? baseRevisionId;
+      if (nextBaseRevisionId !== baseRevisionId) {
+        setBaseRevisionId(nextBaseRevisionId);
+        setLocalControlRevisionId(linkedContributorControlId(availableRevisions, nextBaseRevisionId, localRevisionId));
+      }
+      const linkedControl = linkedContributorControlId(availableRevisions, nextBaseRevisionId, revisionId);
+      setIncomingControlRevisionId(linkedControl);
+      if (linkedControl) {
+        setMergeMode('controlled');
+        setControlSearchStatus('The sharing file includes its declared untouched import. Confirm its origin before comparing.');
       }
     }
     setPlan(null);
@@ -158,8 +170,17 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
       await onWorkspaceChanged();
       if (!mounted.current) return;
       const imported = updated.revisions.filter(revision => revision.kind === 'incoming' && !existingIds.has(revision.revisionId));
-      if (imported.length === 1) {
-        changeRevision(role, imported[0]!.revisionId);
+      const edited = imported.length === 2 ? imported[1] : undefined;
+      const linkedControl = edited?.baseRevisionId ? linkedContributorControlId(updated.revisions, edited.baseRevisionId, edited.revisionId) : '';
+      if (edited && linkedControl && linkedControl === imported[0]?.revisionId) {
+        if (role.endsWith('-control')) {
+          onNotice({ kind: 'info', message: 'Both package snapshots were saved. Choose its edited revision in the corresponding copy selector to use the linked control.' });
+        } else {
+          changeRevision(role, edited.revisionId, updated.revisions);
+          onNotice({ kind: 'success', message: 'Edited copy and its declared untouched import added to History.' });
+        }
+      } else if (imported.length === 1) {
+        changeRevision(role, imported[0]!.revisionId, updated.revisions);
         onNotice({ kind: 'success', message: role.endsWith('-control')
           ? 'Control snapshot added to History. Confirm it was exported before editing.'
           : 'Edited copy added to History.' });
@@ -191,6 +212,14 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     setAnalysisReports([]);
     setControlSearchStatus(null);
     try {
+      const linkedLocal = linkedContributorControlId(project.revisions, baseRevisionId, localRevisionId);
+      const linkedIncoming = linkedContributorControlId(project.revisions, baseRevisionId, incomingRevisionId);
+      if (linkedLocal && linkedIncoming && linkedLocal !== linkedIncoming) {
+        setLocalControlRevisionId(linkedLocal);
+        setIncomingControlRevisionId(linkedIncoming);
+        setControlSearchStatus('Both package-declared controls selected. Confirm each came from its actual untouched import.');
+        return;
+      }
       const result = await discoverHistoryControls(sortedRevisions, {
         baseline: baseRevisionId, local: localRevisionId, incoming: incomingRevisionId,
       }, identity => bridge.readRevision(project.projectId, identity), controller.signal);
@@ -199,8 +228,8 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
         setControlSearchStatus('History exceeds the automatic search limit. Choose the untouched exports manually; existing selections were kept.');
         return;
       }
-      const localMatch = result.local.length === 1 ? result.local[0]! : '';
-      const incomingMatch = result.incoming.length === 1 ? result.incoming[0]! : '';
+      const localMatch = linkedLocal || (result.local.length === 1 ? result.local[0]! : '');
+      const incomingMatch = linkedIncoming || (result.incoming.length === 1 ? result.incoming[0]! : '');
       if (localMatch && localMatch === incomingMatch) {
         setLocalControlRevisionId('');
         setIncomingControlRevisionId('');
@@ -209,10 +238,10 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
       }
       setLocalControlRevisionId(localMatch);
       setIncomingControlRevisionId(incomingMatch);
-      const describe = (matches: readonly string[]) => matches.length === 1 ? 'one compatible control selected'
+      const describe = (matches: readonly string[], linked: string) => linked ? 'package-declared control selected' : matches.length === 1 ? 'one compatible control selected'
         : matches.length === 0 ? 'no compatible saved control found' : matches.length + ' compatible controls; choose manually';
-      setControlSearchStatus('Checked ' + result.checked + ' distinct saved versions. My copy: ' + describe(result.local)
-        + '. Teammate copy: ' + describe(result.incoming) + '. Confirm each selection came from the actual untouched import.');
+      setControlSearchStatus('Checked ' + result.checked + ' distinct saved versions. My copy: ' + describe(result.local, linkedLocal)
+        + '. Teammate copy: ' + describe(result.incoming, linkedIncoming) + '. Confirm each selection came from the actual untouched import.');
     } catch (error) {
       if (mounted.current && sequence === analysisSequence.current && !controller.signal.aborted) setAnalysisError(errorMessage(error));
     } finally {
@@ -305,7 +334,7 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     </div>
     {mergeMode !== 'controlled' && !incomingRevisionId && <div className="missing-copy"><Icon name="upload" size={20} /><div><strong>Bring in your teammate’s work</strong><p>Import the .milisync sharing file or GIL copy they exported after making their changes.</p></div><button className="button button-secondary" onClick={onImport} disabled={controlsDisabled}>Import copy</button></div>}
     {mergeMode === 'controlled' && <section className="native-control-panel" aria-label="Untouched control snapshots">
-      <div className="section-heading"><div><h3>Untouched imports</h3><p>Import each creator’s first export once. Find compatible saved controls in History, or choose them manually.</p></div><button type="button" className="button button-secondary" onClick={() => void findSavedControls()} disabled={controlsDisabled || !baseRevisionId || !localRevisionId || !incomingRevisionId}>{operation === 'find-controls' ? 'Finding controls…' : 'Find saved controls'}</button></div>
+      <div className="section-heading"><div><h3>Untouched imports</h3><p>Sharing files can include a declared untouched import. Find other compatible saved controls in History, or choose them manually.</p></div><button type="button" className="button button-secondary" onClick={() => void findSavedControls()} disabled={controlsDisabled || !baseRevisionId || !localRevisionId || !incomingRevisionId}>{operation === 'find-controls' ? 'Finding controls…' : 'Find saved controls'}</button></div>
       {controlSearchStatus && <p className="help-text" role="status">{controlSearchStatus}</p>}
       <div className="merge-source-grid native-control-grid">
         <RevisionSelector role="local-control" label="My untouched import" description="First export from my independently imported project." revisions={sortedRevisions} selectedRevisionId={localControlRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={() => void importSnapshot('local-control')} />

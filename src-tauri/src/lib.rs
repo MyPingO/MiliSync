@@ -132,6 +132,7 @@ async fn export_change_package(
     base_revision_id: String,
     revision_id: String,
     label: String,
+    control_revision_id: Option<String>,
 ) -> Result<Option<String>, String> {
     let workspace = with_store(&state, |store| store.get_workspace())?;
     let project = workspace
@@ -139,17 +140,17 @@ async fn export_change_package(
         .iter()
         .find(|project| project.project_id == project_id)
         .ok_or_else(|| "This project could not be found.".to_owned())?;
-    for selected_revision_id in [&base_revision_id, &revision_id] {
+    for selected_revision_id in [&base_revision_id, &revision_id].into_iter().chain(control_revision_id.iter()) {
         if !project
             .revisions
             .iter()
             .any(|revision| &revision.revision_id == selected_revision_id)
         {
-            return Err("Both versions must belong to this project.".to_owned());
+            return Err("Every selected version must belong to this project.".to_owned());
         }
     }
     let destination = rfd::AsyncFileDialog::new()
-        .set_title("Export changes and their starting version")
+        .set_title(if control_revision_id.is_some() { "Export changes with untouched import" } else { "Export changes and their starting version" })
         .set_file_name(format!("{}-changes.milisync", project.name))
         .add_filter("MiliSync change package", &["milisync"])
         .save_file()
@@ -158,13 +159,24 @@ async fn export_change_package(
         return Ok(None);
     };
     with_store(&state, |store| {
-        store.export_change_package(
-            &project_id,
-            &base_revision_id,
-            &revision_id,
-            &label,
-            destination.path(),
-        )
+        if let Some(control_revision_id) = control_revision_id.as_deref() {
+            store.export_independent_change_package(
+                &project_id,
+                &base_revision_id,
+                control_revision_id,
+                &revision_id,
+                &label,
+                destination.path(),
+            )
+        } else {
+            store.export_change_package(
+                &project_id,
+                &base_revision_id,
+                &revision_id,
+                &label,
+                destination.path(),
+            )
+        }
     })?;
     Ok(Some(destination.path().to_string_lossy().into_owned()))
 }

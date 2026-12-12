@@ -1,6 +1,7 @@
 import type { DesktopBridge, ProjectSummary, RevisionSummary } from './contracts.ts';
 import { readContainer } from './core/binary/container.ts';
-import { maximumChangePackageBytes, readChangePackage, writeChangePackage } from './core/change-package.ts';
+import { maximumChangePackageBytes, readSharedChangePackage, writeChangePackage, writeIndependentChangePackage } from './core/change-package.ts';
+import { bytesEqual } from './core/vendor/binary/wire.ts';
 
 const maximumFileSize = 64 * 1024 * 1024;
 
@@ -133,11 +134,33 @@ export function createPreviewBridge(): DesktopBridge {
       if (!file) return null;
       if (file.name.toLowerCase().endsWith('.milisync')) {
         if (file.size > maximumChangePackageBytes) throw new Error('This sharing file is too large. Each included GIL must be 64 MiB or smaller.');
-        const shared = readChangePackage(new Uint8Array(await file.arrayBuffer()));
-        const startingVersion = project.revisions.find(revision => revision.contentHash === shared.manifest.base.contentHash);
+        const shared = readSharedChangePackage(new Uint8Array(await file.arrayBuffer()));
+        const startingVersion = project.revisions.find(revision => revision.contentHash === shared.manifest.base.contentHash && revision.byteLength === shared.baseBytes.length);
         if (!startingVersion) throw new Error('The starting version in this sharing file is missing from this project. Open the shared starting GIL as a project, or ask your teammate to use a version already in your history.');
-        if (await contentHash(readRevisionBytes(projectId, startingVersion.revisionId)) !== shared.manifest.base.contentHash) throw new Error('The saved starting version failed its integrity check.');
-        await addRevision(project, shared.revisionBytes, shared.manifest.label, 'incoming', startingVersion);
+        const storedBase = readRevisionBytes(projectId, startingVersion.revisionId);
+        if (await contentHash(storedBase) !== shared.manifest.base.contentHash || !bytesEqual(storedBase, shared.baseBytes)) throw new Error('The saved starting version failed its integrity check.');
+        if ('controlBytes' in shared) {
+          const createdAt = new Date().toISOString();
+          const control: RevisionSummary = {
+            revisionId: crypto.randomUUID(), contentHash: shared.manifest.control.contentHash, byteLength: shared.controlBytes.length,
+            label: 'Untouched import (shared package)', kind: 'incoming', createdAt,
+          };
+          const edited: RevisionSummary = {
+            revisionId: crypto.randomUUID(), contentHash: shared.manifest.revision.contentHash, byteLength: shared.revisionBytes.length,
+            label: shared.manifest.label.trim(), kind: 'incoming', createdAt,
+            baseRevisionId: startingVersion.revisionId, baseContentHash: startingVersion.contentHash,
+            controlRevisionId: control.revisionId, controlContentHash: control.contentHash,
+          };
+          const controlBytes = new Uint8Array(shared.controlBytes);
+          const editedBytes = new Uint8Array(shared.revisionBytes);
+          revisions.set(`${projectId}/${control.revisionId}`, controlBytes);
+          revisions.set(`${projectId}/${edited.revisionId}`, editedBytes);
+          project.revisions.push(control, edited);
+          project.updatedAt = createdAt;
+          for (const listener of listeners) listener();
+        } else {
+          await addRevision(project, shared.revisionBytes, shared.manifest.label, 'incoming', startingVersion);
+        }
       } else {
         await addRevision(project, await readFile(file), file.name, 'incoming');
       }
@@ -148,11 +171,14 @@ export function createPreviewBridge(): DesktopBridge {
       const project = getProject(projectId);
       return downloadFile(readRevisionBytes(projectId, revisionId), `${project.name}-copy-${revisionId.slice(0, 8)}.gil`);
     },
-    exportChangePackage: async (projectId, baseRevisionId, revisionId, label) => {
+    exportChangePackage: async (projectId, baseRevisionId, revisionId, label, controlRevisionId) => {
       const project = getProject(projectId);
-      const bytes = writeChangePackage({ projectName: project.name, label, createdAt: new Date().toISOString(),
+      const options = { projectName: project.name, label, createdAt: new Date().toISOString(),
         baseBytes: readRevisionBytes(projectId, baseRevisionId), revisionBytes: readRevisionBytes(projectId, revisionId),
-      });
+      };
+      const bytes = controlRevisionId
+        ? writeIndependentChangePackage({ ...options, controlBytes: readRevisionBytes(projectId, controlRevisionId) })
+        : writeChangePackage(options);
       return downloadFile(bytes, `${project.name}-changes.milisync`);
     },
     exportMerge: async (projectId, bytes, label) => {

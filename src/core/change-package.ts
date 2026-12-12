@@ -299,3 +299,13 @@ export function readIndependentChangePackage(bytes: Uint8Array): ParsedIndepende
   }
   return { manifest, baseBytes, controlBytes, revisionBytes };
 }
+
+/** Route by declared version, then apply the corresponding full strict reader. */
+export function readSharedChangePackage(bytes: Uint8Array): ParsedChangePackage | ParsedIndependentChangePackage {
+  const { manifest } = readPackageEnvelope(bytes, maximumChangePackageBytes);
+  const version = typeof manifest === 'object' && manifest !== null && !Array.isArray(manifest)
+    ? (manifest as Record<string, unknown>).version : undefined;
+  if (version === 1) return readChangePackage(bytes);
+  if (version === 2) return readIndependentChangePackage(bytes);
+  throw new Error('This change package uses an unsupported format or version.');
+}

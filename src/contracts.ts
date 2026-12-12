@@ -7,6 +7,8 @@ export interface RevisionSummary {
   byteLength: number;
   baseRevisionId?: string;
   baseContentHash?: string;
+  controlRevisionId?: string;
+  controlContentHash?: string;
 }
 
 export interface ProjectSummary {
@@ -37,7 +39,7 @@ export interface DesktopBridge {
   readRevision(projectId: string, revisionId: string): Promise<Uint8Array>;
   exportRevision(projectId: string, revisionId: string): Promise<string | null>;
   exportMerge(projectId: string, bytes: Uint8Array, label: string): Promise<string | null>;
-  exportChangePackage(projectId: string, baseRevisionId: string, revisionId: string, label: string): Promise<string | null>;
+  exportChangePackage(projectId: string, baseRevisionId: string, revisionId: string, label: string, controlRevisionId?: string): Promise<string | null>;
   setMonitoring(projectId: string, monitoring: boolean): Promise<ProjectSummary>;
   subscribe(listener: () => void): Promise<() => void>;
 }

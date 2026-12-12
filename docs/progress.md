@@ -5,6 +5,14 @@
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
 
+
+## Contributor package interface candidate — December 12, 2026
+
+The native command, temporary browser storage, sharing dialog and Independent imports UI are connected to version-two packages. The optional untouched-import selection and saved-control search produce one sharing file; the receiver's exact retained control ID/hash is selected automatically and the mode switches to Independent imports. Changing source versions invalidates stale selections and comparisons. No confirmation is implied by a matching package link. Version-one sharing remains available.
+
+Seven isolated linked-control tests passed with strict TypeScript checking; the helper and test blobs are recorded in the targeted receipt. Added two package-routing regression cases and three end-to-end browser scenarios covering export, import, control selection, confirmation, exact merged output, baseline invalidation and invalid package rejection. These integration tests, full application build, Rust tests and Windows acceptance have not run in this environment. No release or owner test is requested yet.
+
+
 ## Native independent-package storage candidate — December 12, 2026
 
 Added the equivalent strict Rust version-two codec and native storage association. The existing package importer routes by bounded manifest version, verifies all three GILs and the exact locally retained baseline, and publishes an adjacent control/edited pair in a single History generation. Schema 2 protects the new control ID/hash association against older readers; schema 1 histories and old packages remain supported. Existing source monitoring and protected exports are unchanged. The storage association is not proof of untouched provenance and does not enable merges.

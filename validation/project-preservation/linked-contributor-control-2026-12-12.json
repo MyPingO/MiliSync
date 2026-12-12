@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "status": "isolated-linked-control-helper-passed-integration-pending",
+  "parentCommit": "6413cd83e6a2a746a6af72298e81283d13d72f63",
+  "environment": {
+    "platform": "linux",
+    "node": "22.16.0",
+    "typescript": "5.8.3"
+  },
+  "testedBlobs": {
+    "src/core/linked-contributor-control.ts": "752989c789eeffbd4b082c56923e18a50fb0c796",
+    "tests/linked-contributor-control.test.ts": "1ba610624f5da76df10d04d75dc31bcaf6d7aeca"
+  },
+  "results": {
+    "targetedTests": {
+      "passed": 7,
+      "failed": 0
+    },
+    "strictIsolatedTypecheck": "passed",
+    "routingTestsAdded": 2,
+    "routingTestsExecuted": 0,
+    "browserTestsAdded": 3,
+    "browserTestsExecuted": 0,
+    "rustCodecAndStorage": "source-only",
+    "fullBuild": "not-run",
+    "windows": "not-run"
+  }
+}

@@ -100,3 +100,11 @@ Native storage verifies the complete package and the exact existing baseline bef
 History is upgraded to schema 2 only when a three-snapshot package is imported. New readers accept schema 1 and 2, and legacy two-snapshot packages still use their existing path. Old applications refuse schema 2 rather than silently discard its links; downgrade after a new package import is unsupported. No existing History is migrated simply by opening it.
 
 The Rust methods and regression cases are present in source. The Rust toolchain and complete checkout are unavailable in the current environment, so native compilation, storage tests, desktop command/renderer integration and Windows acceptance have not been completed. No release is published.
+
+## Sharing interface and linked-control selection
+
+The sharing dialog now offers **Include untouched import (independently imported project)**. Select the baseline and edited save, then choose the actual untouched import or use **Find saved control** to search existing History. The control must be a separately retained revision; the three saves must total at most 64 MiB. Confirmation remains explicit. Sharing without the option continues to write version one.
+
+Importing a version-two file retains both incoming snapshots and opens Independent imports when its declared control link is valid for the selected baseline. The control selector is populated from the exact linked revision and hash. Changing the baseline invalidates that association unless the original baseline is reselected. The existing worker search can discover the other creator's control, and the full five-input comparison and provenance confirmation remain mandatory. Package links are declarations, not native merge permission.
+
+The native command, browser preview and renderer source are wired to both package formats. Seven isolated linked-control tests and strict TypeScript checking of that helper passed. Three full browser scenarios and two version-routing tests are added for consolidated qualification; they have not been executed in the complete checkout. Rust compilation, native storage tests and Windows qualification remain pending.
