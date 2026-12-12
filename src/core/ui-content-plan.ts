@@ -1,5 +1,7 @@
 import { applyUiContentEdits, sameUiContentEncoding, uiContentLimits, validateUiContentEdit } from './ui-content-edits.ts';
 import type { UiContentEdit, UiContentKind, UiContentValue } from './ui-content-edits.ts';
+import { groupUiContentEdits } from './ui-content-grouping.ts';
+import type { LinkedUiControlGroup } from './ui-linked-control-groups.ts';
 
 export type UiContentSource = 'base' | 'local' | 'incoming';
 export interface UiContentReview {
@@ -12,9 +14,10 @@ export interface UiContentReview {
   incoming: UiContentValue;
   source: 'local' | 'incoming' | 'both' | 'conflict';
   encodingConflict: boolean;
+  linkedControlCount?: number;
 }
 export interface UiContentPlan { reviews: UiContentReview[] }
-interface Decision { review: UiContentReview; local?: UiContentEdit; incoming?: UiContentEdit }
+interface Decision { review: UiContentReview; local: UiContentEdit[]; incoming: UiContentEdit[] }
 const states = new WeakMap<UiContentPlan, Decision[]>();
 const choicePrefix = 'ui-content:';
 function requireCondition(condition: unknown, message: string): asserts condition {
@@ -30,23 +33,28 @@ function indexEdits(provided: readonly UiContentEdit[]): Map<string, UiContentEd
   }
   return indexed;
 }
-export function planUiContentEdits(localEdits: readonly UiContentEdit[], incomingEdits: readonly UiContentEdit[]): UiContentPlan {
+export function planUiContentEdits(localEdits: readonly UiContentEdit[], incomingEdits: readonly UiContentEdit[],
+  linkedGroups: readonly LinkedUiControlGroup[] = []): UiContentPlan {
   const local = indexEdits(localEdits), incoming = indexEdits(incomingEdits);
   const identities = [...new Set([...local.keys(), ...incoming.keys()])].sort();
   requireCondition(identities.length <= uiContentLimits.edits, 'Too many combined UI content edits.');
   requireCondition(new Set([...local.values(), ...incoming.values()].map(edit => edit.original.contextFingerprint)).size <= 1,
     'The contributors disagree about the shared UI content context.');
-  const decisions: Decision[] = identities.map(identity => {
-    const first = local.get(identity), second = incoming.get(identity), original = (first ?? second)!.original;
-    requireCondition(!first || !second || sameUiContentEncoding(first.original, second.original), 'The contributors disagree about the shared UI content.');
-    const identical = first && second && sameUiContentEncoding(first.edited, second.edited);
+  const units = groupUiContentEdits(local, incoming, linkedGroups);
+  const decisions: Decision[] = units.map(unit => {
+    const first = unit.local[0], second = unit.incoming[0], original = (first ?? second)!.original;
+    requireCondition(!first || !second || (unit.local.length === unit.incoming.length
+      && unit.local.every((edit, ordinal) => sameUiContentEncoding(edit.original, unit.incoming[ordinal]!.original))),
+    'The contributors disagree about the shared UI content.');
+    const identical = first && second && unit.local.every((edit, ordinal) => sameUiContentEncoding(edit.edited, unit.incoming[ordinal]!.edited));
     const review: UiContentReview = {
-      id: choicePrefix + identity, nodeIdentity: original.nodeIdentity, nodeName: original.nodeName, kind: original.kind,
+      id: choicePrefix + unit.identity, nodeIdentity: original.nodeIdentity, nodeName: original.nodeName, kind: original.kind,
+      ...(unit.linkedControlCount === undefined ? {} : { linkedControlCount: unit.linkedControlCount }),
       base: original.value, local: first?.edited.value ?? original.value, incoming: second?.edited.value ?? original.value,
       source: first && second ? identical ? 'both' : 'conflict' : first ? 'local' : 'incoming',
       encodingConflict: Boolean(first && second && !identical && Object.is(first.edited.value, second.edited.value)),
     };
-    return { review, local: first, incoming: second };
+    return { review, local: unit.local, incoming: unit.incoming };
   });
   const plan = { reviews: structuredClone(decisions.map(decision => decision.review)) };
   states.set(plan, decisions);
@@ -78,7 +86,7 @@ export function splitUiContentResolutions(plan: UiContentPlan, resolutions: Reco
     const source = decision.review.source === 'conflict' ? choices.get(decision.review.id) : decision.review.source;
     requireCondition(source, 'Resolve every UI content conflict before exporting.');
     if (source === 'base') continue;
-    selected.push((source === 'incoming' ? decision.incoming : decision.local)!);
+    selected.push(...(source === 'incoming' ? decision.incoming : decision.local));
   }
   return { ordinary, selected: structuredClone(selected) };
 }

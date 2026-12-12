@@ -58,11 +58,12 @@ export function InterfaceLayoutReview({ reviews, ...props }: LayoutReviewProps &
 export function InterfaceContentReview({ reviews, ...props }: LayoutReviewProps & { reviews: readonly UiContentReview[] }) {
   return <PropertyChangesReview {...props} items={reviews.map(review => ({ ...review,
     title: review.nodeName.trim() || `Control ${review.nodeIdentity}`,
-    context: review.kind === 'text' ? 'Text content' : 'Font size',
+    context: (review.kind === 'text' ? 'Text content' : 'Font size')
+      + (review.linkedControlCount ? ' · ' + review.linkedControlCount + ' linked controls' : ''),
     identity: `Control ${review.nodeIdentity}`,
   }))} heading="UI text and font changes" conflictHeading="Choose UI text and font sizes" conflictRegion="UI content conflicts"
-    description="Text and font sizes are kept as complete saved values for each existing control."
-    conflictDescription="Choose one complete text or font size for each control with competing edits."
+    description="Text and font sizes are kept as complete saved values. Verified linked controls share one choice per property."
+    conflictDescription="Choose one complete text or font size for each competing property, including all members of any verified linked group."
     renderValue={value => typeof value === 'number' ? <span>{value}</span>
       : <div className="property-annotation">{value || '(Empty text)'}</div>} />;
 }

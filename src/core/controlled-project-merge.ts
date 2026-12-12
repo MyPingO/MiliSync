@@ -16,6 +16,7 @@ import type { UiPropertyPlan } from './ui-property-plan.ts';
 import { applyUiContentEdits } from './ui-content-edits.ts';
 import { planUiContentEdits, splitUiContentResolutions } from './ui-content-plan.ts';
 import type { UiContentPlan } from './ui-content-plan.ts';
+import { inspectLinkedUiControlGroups } from './ui-linked-control-groups.ts';
 import { screenControlledSceneIdentities } from './controlled-scene-structure.ts';
 import type { MergeResolutions } from './types.ts';
 import type { ProjectMergePlan } from './project-merge.ts';
@@ -72,7 +73,9 @@ export function planControlledProjectMerge(inputs: ControlledProjectInputs): Pro
   const graphPlan = planGraphStructureEdits(prepared.localGraphEdits, prepared.incomingGraphEdits);
   const presentationPlan = planGraphPresentationEdits(prepared.localGraphPresentationEdits, prepared.incomingGraphPresentationEdits);
   const uiPropertyPlan = planUiPropertyEdits(prepared.localUiPropertyEdits, prepared.incomingUiPropertyEdits);
-  const uiContentPlan = planUiContentEdits(prepared.localUiContentEdits, prepared.incomingUiContentEdits);
+  const linkedUiGroups = prepared.localUiContentEdits.length || prepared.incomingUiContentEdits.length
+    ? inspectLinkedUiControlGroups(prepared.baseline).groups : [];
+  const uiContentPlan = planUiContentEdits(prepared.localUiContentEdits, prepared.incomingUiContentEdits, linkedUiGroups);
   const extended: ProjectMergePlan = { ...structuredClone(plan), gameplayValueEdits: structuredClone(gameplayPlan.reviews),
     graphStructureEdits: structuredClone(graphPlan.reviews),
     graphPresentationEdits: structuredClone(presentationPlan.reviews),
@@ -87,7 +90,7 @@ export function planControlledProjectMerge(inputs: ControlledProjectInputs): Pro
   if (graphPlan.reviews.length) extended.warnings.push('Each selected graph is kept as one complete record. New graph operations are experimental and still require native import and gameplay acceptance.');
   if (presentationPlan.reviews.length) extended.warnings.push('Graph positions and attached notes are reviewed separately for each existing node. This experimental profile retains all other graph data.');
   if (uiPropertyPlan.reviews.length) extended.warnings.push('UI layout changes keep complete vectors for each control and input platform. Control identities, hierarchy, scripts and bindings remain exact.');
-  if (uiContentPlan.reviews.length) extended.warnings.push('Existing UI text and font sizes are selected independently. Control identities, hierarchy, other style fields and bindings remain exact.');
+  if (uiContentPlan.reviews.length) extended.warnings.push('Existing UI text and font sizes are separate property choices. Complete verified template-instance content groups use one choice per property. Control identities, hierarchy, other style fields and bindings remain exact.');
   controlledStates.set(extended, { ordinaryPlan: plan, gameplayPlan, graphPlan, presentationPlan, uiPropertyPlan, uiContentPlan });
   const sceneIdentities = controlledSceneIdentities.get(plan);
   if (sceneIdentities) controlledSceneIdentities.set(extended, sceneIdentities);

@@ -6,6 +6,7 @@ import { inspectGameplayValues, sameGameplayEncoding, stripGameplayValueEdits } 
 import type { GameplayValueEdit } from '../src/core/gameplay-values.ts';
 import { inspectUiContent, sameUiContentEncoding } from '../src/core/ui-content-edits.ts';
 import type { UiContentSite } from '../src/core/ui-content-edits.ts';
+import { inspectLinkedUiControlGroups } from '../src/core/ui-linked-control-groups.ts';
 import { inspectUiProperties, sameUiPropertyEncoding } from '../src/core/ui-property-edits.ts';
 import type { UiPropertySite } from '../src/core/ui-property-edits.ts';
 import { planControlledProjectMerge, resolveControlledProjectMerge } from '../src/core/controlled-project-merge.ts';
@@ -155,7 +156,9 @@ console.log(JSON.stringify({ phase: 'ui-content-independent-expected', bytes: ex
 const inputs = { baseline, localControl, incomingControl, localEdited, incomingEdited, confirmedUntouchedControls: true };
 const plan = planControlledProjectMerge(inputs);
 assert.equal(plan.status, 'ready', 'Combined UI content plan must be ready');
-assert.equal(plan.uiContentEdits?.length, 712);
+assert.equal(plan.uiContentEdits?.length, 710);
+assert.equal(plan.uiContentEdits?.reduce((count, review) => count + (review.linkedControlCount ?? 1), 0), 712);
+assert.equal(plan.uiContentEdits?.filter(review => review.linkedControlCount === 2).length, 2);
 assert.equal(plan.uiPropertyEdits?.length, 32);
 assert.equal(plan.gameplayValueEdits?.length, 3);
 assert.equal(plan.changes.length, 1);
@@ -170,24 +173,40 @@ assert.equal(reverse.status, 'ready', 'Reversed UI content plan must be ready');
 exact(resolveControlledProjectMerge(reverse, {}), expected, 'Reversed UI content contributors');
 console.log(JSON.stringify({ phase: 'ui-content-reverse', result: 'passed' }));
 
-const conflictMutation = contentMutation(textMutations[0]!.site, true);
-const conflictIncoming = mutate(incomingOrdinary, [
-  ...gameplayReplacements(incomingOrdinary, nativeValues.edits.filter(edit => edit.original.kind !== 'node-input')),
-  ...uiReplacements(incomingOrdinary, [...fontMutations, conflictMutation], layoutMutations.slice(16)),
-]);
-const conflictPlan = planControlledProjectMerge({ ...inputs, incomingEdited: conflictIncoming });
+const textIdentities = new Set(textMutations.map(mutation => mutation.site.nodeIdentity));
+const linkedTextGroups = inspectLinkedUiControlGroups(baseline).groups.filter(group =>
+  group.memberIdentities.every(identity => textIdentities.has(identity)));
+assert.equal(linkedTextGroups.length, 1);
+const linkedTextMembers = new Set(linkedTextGroups[0]!.memberIdentities);
+assert.equal(linkedTextMembers.size, 2);
+const conflictMutations = textMutations.filter(mutation => linkedTextMembers.has(mutation.site.nodeIdentity))
+  .map(mutation => contentMutation(mutation.site, true));
+assert.equal(conflictMutations.length, 2);
+function competingIncoming(mutations: ContentMutation[]): Uint8Array {
+  return mutate(incomingOrdinary, [
+    ...gameplayReplacements(incomingOrdinary, nativeValues.edits.filter(edit => edit.original.kind !== 'node-input')),
+    ...uiReplacements(incomingOrdinary, [...fontMutations, ...mutations], layoutMutations.slice(16)),
+  ]);
+}
+assert.throws(() => planControlledProjectMerge({ ...inputs, incomingEdited: competingIncoming(conflictMutations.slice(0, 1)) }),
+  /Incomplete linked UI content/);
+const conflictPlan = planControlledProjectMerge({ ...inputs, incomingEdited: competingIncoming(conflictMutations) });
 assert.equal(conflictPlan.status, 'conflicts');
 const conflicts = conflictPlan.uiContentEdits!.filter(review => review.source === 'conflict');
 assert.equal(conflicts.length, 1);
+assert.equal(conflicts[0]!.linkedControlCount, 2);
 assert.throws(() => resolveControlledProjectMerge(conflictPlan, {}), /UI content conflict/);
 const expectedReplacements = uiReplacements(corrected, contentMutations, layoutMutations);
-const conflictReplacement = uiReplacements(corrected, [conflictMutation])[0]!;
+const conflictReplacements = uiReplacements(corrected, conflictMutations);
+const conflictPaths = new Set(conflictReplacements.map(replacement => JSON.stringify(replacement.path)));
+const originalTextReplacements = expectedReplacements.filter(replacement => conflictPaths.has(JSON.stringify(replacement.path)));
+assert.equal(originalTextReplacements.length, 2);
 for (const source of ['base', 'local', 'incoming'] as const) {
-  const replacements = expectedReplacements.filter(replacement => JSON.stringify(replacement.path) !== JSON.stringify(conflictReplacement.path));
-  if (source !== 'base') replacements.push({ path: conflictReplacement.path,
-    encoded: source === 'local' ? textMutations[0]!.encoded : conflictMutation.encoded });
-  exact(resolveControlledProjectMerge(conflictPlan, { [conflicts[0]!.id]: source }), mutate(corrected, replacements), 'Complete UI text choice ' + source);
-  console.log(JSON.stringify({ phase: 'ui-content-source-choice', source, result: 'passed' }));
+  const replacements = expectedReplacements.filter(replacement => !conflictPaths.has(JSON.stringify(replacement.path)));
+  if (source === 'local') replacements.push(...originalTextReplacements);
+  if (source === 'incoming') replacements.push(...conflictReplacements);
+  exact(resolveControlledProjectMerge(conflictPlan, { [conflicts[0]!.id]: source }), mutate(corrected, replacements), 'Complete linked UI text choice ' + source);
+  console.log(JSON.stringify({ phase: 'ui-content-source-choice', source, linkedControls: 2, result: 'passed' }));
 }
 for (const name of Object.keys(fingerprints) as (keyof typeof fingerprints)[]) load(name);
 console.log(JSON.stringify({
@@ -195,7 +214,8 @@ console.log(JSON.stringify({
   eligibleTextControls: controls.size, textEdits: textMutations.length, fontSizeEdits: fontMutations.length,
   numericLayoutEditsOnTheSameControls: layoutMutations.length, retainedNativeGameplayEdits: nativeValues.edits.length,
   retainedSceneEdits: 1, retainedLuaEdits: 1, completeGraphPromotions: 0,
-  forwardAndReverseExact: true, explicitTextSourceChoicesVerified: 3,
+  forwardAndReverseExact: true, explicitTextSourceChoicesVerified: 3, linkedTextChoices: 1, linkedTextMembers: 2,
+  partialLinkedEditRefused: true,
   expectedBytesConstructedByDirectWireReplacement: true, outputBytes: expected.byteLength, outputFingerprint: expectedFingerprint,
   allAdditionalInputsConstructedInMemory: true, generatedGilFilesWritten: 0,
   nativeTextOrFontImportValidated: false, nativeRenderedTextOrLayoutValidated: false, completeDependencyClosure: false,

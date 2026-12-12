@@ -4,6 +4,12 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Linked UI review integration — December 11, 2026
+
+The tested grouping helper is saved at `9182b36`. Independent imports now derives the verified families from the shared baseline and uses complete per-property member arrays in private plan state. Competing mirrored text or font values share one review and one exact export choice; partial and divergent linked edits fail closed rather than creating an override. The review displays the linked control count. The new multi-instance controlled-planner tests cover all three choices, both contributor orders, separate properties, deduplication, hidden-member choice rejection and partial/override refusal. The constructed Conquest verifier now expects 710 logical reviews for the same 712 physical content edits and tests the complete two-record linked text conflict.
+
+The preceding isolated helper and native UI-root replay passed. This integration checkpoint is not yet full-regression-qualified: the new planner tests and adjusted corpus script have not been executed on the complete checkout, and the UI production build/browser/Windows gates remain pending. No new native import, installed update or signed release is claimed. The previously qualified revision remains `969090f`; avoid another owner run until the next consolidated batch is ready. Continue with verification of the integrated changes and simpler contributor snapshot preparation.
+
 ## Linked UI content grouping helper — December 11, 2026
 
 The interrupted read-only detector checkpoint reached GitHub at `c79b9e8`. The new grouping helper accepts only complete, uniform saved text or font edits across the exact reciprocal members. Separate properties remain independent. Missing or divergent member edits are refused rather than propagated. Eight grouping tests and the eight detector tests passed. The [native grouping receipt](../validation/project-preservation/ui-grouped-content-2026-12-11.json) records nine original inputs, exact base/local/incoming UI root reconstruction for the two competing text edits, and both contributor orders reproducing the combined diagnostic and accepted re-export UI roots. No input changed.
