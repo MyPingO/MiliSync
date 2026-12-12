@@ -1,5 +1,13 @@
 # Consolidated native editor experiment
 
+## Native combined return accepted — December 11, 2026
+
+The owner reported the constructed combined import was good and returned its GIL. Independent byte verification passed: both files are 21,833,498 bytes; headers, footers and 41 of 42 root fields are identical. Only three bytes in root 40 changed. The complete UI, graph and Lua roots survived exactly, including both text/font changes on two correlated controls, two distinct node positions, and both non-overlapping Lua comment insertions in one existing script. The graph's executable fields and all unrelated project data remain unchanged. See the [native return receipt](../validation/project-preservation/native-combined-return-2026-12-11.json).
+
+This closes the native import/re-export preservation gate for that exact diagnostic. Do not repeat the accepted import. It does not validate the production five-input planner on the actual histories: the supplied local control is still mismatched. Do not invent a replacement control or infer permanent UI linkage from correlation. The next work should use the retained native inputs to improve control pairing and linked UI handling, and separately qualify broader graph connection and resource profiles. No new application source, installer or release changed, and no duplicate Windows run is required for the same source.
+
+## Original experiment instructions
+
 This trial follows the source and Windows validation of `969090fd0e3284972d7605e05720b7280ef9875a`. It uses the retained exact Conquest_Baseline.gil; keep the original untouched. The aim is to observe genuine independent native exports, including their automatic rewrites, and then validate a reviewed combined result. The earlier constructed replays do not substitute for this step.
 
 1. Import the original baseline into two disposable editor projects A and B. Immediately export each project before editing as Native_Trial_Control_A.gil and Native_Trial_Control_B.gil. Do not recreate the project between its untouched export and edited export.

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "constructed-combined-native-import-and-reexport-preservation-passed",
+  "applicationSource": "969090fd0e3284972d7605e05720b7280ef9875a",
+  "priorReceipt": "validation/project-preservation/native-combined-trial-2026-12-11.json",
+  "candidate": {
+    "bytes": 21833498,
+    "sha256": "2669a1c229c209f129d7f1e174407b562e6d9b00927a3a0fd251b98af5173c19"
+  },
+  "returned": {
+    "bytes": 21833498,
+    "sha256": "c19e13b02113824f72c96d44c845760b09779a8c00f2bc6d35a32beaa5c2b583"
+  },
+  "verification": {
+    "ownerReportedImportGood": true,
+    "containerFramingValid": true,
+    "headerExact": true,
+    "footerExact": true,
+    "rootCount": 42,
+    "exactRootCount": 41,
+    "rootLayoutExact": true,
+    "changedRootFields": [
+      40
+    ],
+    "changedByteCount": 3,
+    "completeModifiedRootsExact": true,
+    "uiRoot": {
+      "bytes": 2641833,
+      "sha256": "be3c63fa610c3ea13efb77fdbd6e408de88e2d69136b82f8229f26b7a3055b33",
+      "textEditsPreserved": 2,
+      "fontSizeEditsPreserved": 2,
+      "allUnmodifiedControlsExact": true
+    },
+    "graphRoot": {
+      "bytes": 1737152,
+      "sha256": "25d08039f802d49325fdcb318c516c32745bdbee4ea70e5a405b31cc1181fb3f",
+      "movedNodesPreserved": 2,
+      "changedExecutableFields": 0
+    },
+    "luaRoot": {
+      "bytes": 635499,
+      "sha256": "62a25f7bfa13507ae2499b699a4cd8b92013ac29f87880f4fb1747e95ab728a9",
+      "scriptEditsPreserved": 1,
+      "nonoverlappingInsertionsPreserved": 2
+    },
+    "otherScenePrefabRegistryDecorationRecordsExact": true,
+    "originalTrialInputFingerprintsMatchPriorReceipt": true
+  },
+  "method": "Independently parsed the mounted original baseline, exact prior diagnostic and native re-export as bounded wire-field records. Checked framing, root order, raw root bytes, byte differences, and the baseline-to-return changed TextBox properties, node position fields and Lua line additions. Compared all retained trial input lengths and SHA-256 fingerprints with the earlier receipt. No original file was modified.",
+  "limits": [
+    "This closes native import and exact re-export preservation for the constructed combined diagnostic only. The user reported the import was good; exhaustive runtime/gameplay testing is not established.",
+    "Production five-input merging remains unverified on these exact independent editing histories because the supplied local control does not match the local edited import. No control was manufactured.",
+    "The correlated UI records preserve both selected properties. This result does not establish permanent linkage or permit independently conflicting choices that would split linked records.",
+    "New graph connection operations, general structural and component changes, installed desktop sharing, and signed updater delivery remain open. No application source or release changed; the earlier sixteen-gate Windows result is unchanged."
+  ]
+}

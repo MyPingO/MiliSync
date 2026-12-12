@@ -4,7 +4,13 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
-## Combined native import diagnostic — December 11, 2026
+## Native combined return accepted — December 11, 2026
+
+The owner reported the constructed combined import was good and returned its GIL. Independent byte verification passed: both files are 21,833,498 bytes; headers, footers and 41 of 42 root fields are identical. Only three bytes in root 40 changed. The complete UI, graph and Lua roots survived exactly, including both text/font changes on two correlated controls, two distinct node positions, and both non-overlapping Lua comment insertions in one existing script. The graph's executable fields and all unrelated project data remain unchanged. See the [native return receipt](../validation/project-preservation/native-combined-return-2026-12-11.json).
+
+This closes the native import/re-export preservation gate for that exact diagnostic. Do not repeat the accepted import. It does not validate the production five-input planner on the actual histories: the supplied local control is still mismatched. Do not invent a replacement control or infer permanent UI linkage from correlation. The next work should use the retained native inputs to improve control pairing and linked UI handling, and separately qualify broader graph connection and resource profiles. No new application source, installer or release changed, and no duplicate Windows run is required for the same source.
+
+## Combined native import diagnostic — December 11, 2026 (historical preparation)
 
 The replacement edited A and edited B contain all three intended edit categories. The supplied A control is a re-export of the original project rather than the matching imported project; B control and edited B match. The [new receipt](../validation/project-preservation/native-combined-trial-2026-12-11.json) records all five hashes, exact observed deltas and the separately constructed diagnostic output. The two native edits alter different node positions, separate script boundaries, and text versus font size on the same two saved UI records. Both properties are retained on both records. All 409 previously established descriptor changes per imported copy reproduce the observed paths after position reversal. Only roots 9, 10 and 50 change in the combined diagnostic; leaf-by-leaf reversal exactly reproduces the shared baseline. The output was delivered privately for a disposable native import and re-export check. It is not a production MiliSync controlled-merge result and does not close the missing local-control gate. No application code changed. Resume by verifying the returned diagnostic and, if available, the actual matching pre-edit A export. Do not require a duplicate automated Windows run for the unchanged source.
 
