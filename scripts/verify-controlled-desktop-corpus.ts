@@ -6,6 +6,7 @@ import { planControlledProjectMerge } from '../src/core/controlled-project-merge
 import { resolveProjectMerge } from '../src/core/project-merge.ts';
 import { findSavedControlSnapshots } from '../src/core/control-discovery.ts';
 import { createNativeControlInspector } from '../src/core/native-control-discovery.ts';
+import { readSharedChangePackage, writeIndependentChangePackage } from '../src/core/change-package.ts';
 
 const [directory, ...extra] = process.argv.slice(2);
 assert.ok(directory && extra.length === 0, 'Usage: node scripts/verify-controlled-desktop-corpus.ts <directory-containing-the-six-Conquest-files>');
@@ -52,7 +53,31 @@ const requireExact = (actual: Uint8Array, label: string) => {
   assert.equal(fingerprint(actual), receipt.candidate.sha256, label + ': output fingerprint differs');
   assert.equal(Buffer.compare(actual, expected), 0, label + ': output bytes differ');
 };
-const plan = planControlledProjectMerge(inputs);
+function replayContributorPackage(label: string, controlBytes: Uint8Array, revisionBytes: Uint8Array) {
+  const packageBytes = writeIndependentChangePackage({
+    projectName: 'Validation project', label, createdAt: '2026-12-12T00:00:00.000Z',
+    baseBytes: inputs.baseline, controlBytes, revisionBytes,
+  });
+  const parsed = readSharedChangePackage(packageBytes);
+  assert.ok('controlBytes' in parsed, label + ': version-two control is missing');
+  assert.equal(parsed.manifest.version, 2);
+  for (const [description, actual, expected] of [
+    ['base', parsed.baseBytes, inputs.baseline], ['control', parsed.controlBytes, controlBytes], ['edited', parsed.revisionBytes, revisionBytes],
+  ] as const) {
+    assert.equal(Buffer.compare(actual, expected), 0, label + ': ' + description + ' package bytes differ');
+    assert.equal(fingerprint(actual), fingerprint(expected), label + ': ' + description + ' package hash differs');
+  }
+  return { control: parsed.controlBytes, edited: parsed.revisionBytes, packageSize: packageBytes.length };
+}
+const localPackage = replayContributorPackage('Local contributor', inputs.localControl, inputs.localEdited);
+const incomingPackage = replayContributorPackage('Incoming contributor', inputs.incomingControl, inputs.incomingEdited);
+const packagedInputs = {
+  baseline: inputs.baseline,
+  localControl: localPackage.control, localEdited: localPackage.edited,
+  incomingControl: incomingPackage.control, incomingEdited: incomingPackage.edited,
+  confirmedUntouchedControls: inputs.confirmedUntouchedControls,
+};
+const plan = planControlledProjectMerge(packagedInputs);
 assert.equal(plan.status, 'ready', JSON.stringify(plan.blockers));
 assert.equal(plan.controlledProject?.local.descriptorChanges, 409);
 assert.equal(plan.controlledProject?.incoming.descriptorChanges, 409);
@@ -61,8 +86,8 @@ assert.equal(plan.luaSourceEdits?.length, 1);
 const merged = resolveProjectMerge(plan, {});
 requireExact(merged, 'Original contributor order');
 const reversed = planControlledProjectMerge({
-  ...inputs, localControl: inputs.incomingControl, localEdited: inputs.incomingEdited,
-  incomingControl: inputs.localControl, incomingEdited: inputs.localEdited,
+  ...packagedInputs, localControl: packagedInputs.incomingControl, localEdited: packagedInputs.incomingEdited,
+  incomingControl: packagedInputs.localControl, incomingEdited: packagedInputs.localEdited,
 });
 assert.equal(reversed.status, 'ready', JSON.stringify(reversed.blockers));
 requireExact(resolveProjectMerge(reversed, {}), 'Reversed contributor order');
@@ -71,4 +96,4 @@ assert.throws(() => planControlledProjectMerge({ ...inputs, incomingControl: inp
 for (const name of Object.keys(fingerprints) as (keyof typeof fingerprints)[]) load(name);
 console.log(JSON.stringify({ result: 'passed', inputFingerprintsVerified: 6, inputsUnchanged: true, exactNativeCandidate: true, reverseOrderExact: true, fingerprint: fingerprint(merged),
   controls: plan.controlledProject, transformChanges: plan.changes.length, scriptChanges: plan.luaSourceEdits.length,
-  incorrectPairingRejected: true, savedControlsDiscovered: true }, null, 2));
+  incorrectPairingRejected: true, savedControlsDiscovered: true, contributorPackages: { version: 2, bothPayloadsExact: true, localPackageBytes: localPackage.packageSize, incomingPackageBytes: incomingPackage.packageSize, mergedPackagedInputsExact: true } }, null, 2));

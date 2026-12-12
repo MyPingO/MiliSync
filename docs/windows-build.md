@@ -20,7 +20,7 @@ The current source run collects these sixteen gates:
 | --- | --- |
 | Core regression | Complete Node test suite |
 | Production build | TypeScript and the frontend production build |
-| Controlled Conquest corpus | Exact previously accepted controlled merge in both contributor orders |
+| Controlled Conquest corpus | Exact previously accepted controlled merge in both contributor orders, including version-two contributor package round trips and saved-control discovery |
 | Gameplay Conquest corpus | Corrected primitive-gameplay candidate and expanded value stress case |
 | Graph Conquest corpus | Retained 149-node layout output, combined gameplay/scene/Lua edits and node-position choices |
 | Expanded Conquest corpus | Combined structured values, edits within shared graphs and 256 UI property vectors |

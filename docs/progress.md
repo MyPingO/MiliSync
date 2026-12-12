@@ -6,6 +6,12 @@ Work on `feature/independent-lua-source-merge`. The owner authorized continued i
 
 
 
+## Contributor package targeted qualification — December 12, 2026
+
+All 25 targeted package/association/preview tests passed on Node 22.16.0 with type stripping, including the exact shared version-one and version-two interoperability fixtures, strict routing, linked History controls, preview atomic publication notifications, repeated imports, legacy compatibility, original snapshot ownership, re-export, cross-project refusal, archive/restore and cancellation. Strict isolated TypeScript checking passed with TypeScript 5.8.3. The tested repository source/test/fixture blobs and the exact wire helpers used are recorded in the targeted qualification receipt. The preview test uses Node's real File, Blob, object URLs, WebCrypto and temporary in-memory History; only picker/anchor DOM interfaces are simulated. Chromium local page navigation was blocked by the environment; no browser-rendered UI pass is claimed.
+
+The existing controlled Conquest corpus gate now packs and unpacks both genuine three-snapshot contributor packages, checks each embedded byte array and hash, then uses the recovered control/edited saves for the established exact merge in both contributor orders. The retained original Conquest input sizes fit the combined 64 MiB package limit. This added corpus replay is not yet executed; the existing eight-file expanded Windows validator remains the single nonpublishing qualification entry point. No new native exports, signing credentials or installer are required for that validator. Complete locked dependency, application/browser, Rust storage and Windows compilation qualification remain open.
+
 ## Contributor package interface candidate — December 12, 2026
 
 The native command, temporary browser storage, sharing dialog and Independent imports UI are connected to version-two packages. The optional untouched-import selection and saved-control search produce one sharing file; the receiver's exact retained control ID/hash is selected automatically and the mode switches to Independent imports. Changing source versions invalidates stale selections and comparisons. No confirmation is implied by a matching package link. Version-one sharing remains available.
