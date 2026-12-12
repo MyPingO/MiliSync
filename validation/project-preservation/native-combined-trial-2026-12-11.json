@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "constructed-native-import-trial-awaiting-reexport",
+  "applicationSource": "969090fd0e3284972d7605e05720b7280ef9875a",
+  "inputs": [
+    {
+      "role": "shared-baseline",
+      "bytes": 21833440,
+      "sha256": "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c"
+    },
+    {
+      "role": "supplied-local-control",
+      "bytes": 21833440,
+      "sha256": "99fe229b8342dbb29dff5738be7bf72f5128829c6dea6c5c8b8b58b3c258d92f"
+    },
+    {
+      "role": "local-edited",
+      "bytes": 21833440,
+      "sha256": "c2b0465d023724a9ae39f2bb3b5640498b259ad5d5c1d9917e153639ce77b6b4"
+    },
+    {
+      "role": "incoming-control",
+      "bytes": 21833399,
+      "sha256": "1b59bb9674245acf71cf1f6dfd8e56aa0f772a7dac8506dd257ab3844e3e51e7"
+    },
+    {
+      "role": "incoming-edited",
+      "bytes": 21833418,
+      "sha256": "79bed8b18c76dd207e8371c11a65283c4f3a2e9084849c5db32ed3eb23263aac"
+    }
+  ],
+  "observations": {
+    "suppliedLocalControlMatchesEditedProject": false,
+    "suppliedLocalControlChangedBaselineRoots": [
+      40
+    ],
+    "incomingControlMatchesEditedProject": true,
+    "incomingPostControlChangedRoots": [
+      9,
+      10,
+      40,
+      46,
+      50
+    ],
+    "localBaselineChangedRoots": [
+      1,
+      2,
+      4,
+      5,
+      9,
+      10,
+      40,
+      46,
+      50
+    ],
+    "descriptorChangesAfterNodePositionReversal": {
+      "4": 5,
+      "5": 141,
+      "10": 263
+    },
+    "distinctExistingNodePositionEdits": 2,
+    "editedExecutableNodeLogicUnchanged": true,
+    "nonoverlappingExistingLuaInsertions": 2,
+    "uiTextRecordsChanged": 2,
+    "uiFontRecordsChanged": 2,
+    "correlatedUiRecords": 2,
+    "exactUiAndLuaReconstructionPassed": true,
+    "allFiveInputsUnchanged": true
+  },
+  "candidate": {
+    "filename": "MiliSync_Native_Combined_Diagnostic.gil",
+    "bytes": 21833498,
+    "sha256": "2669a1c229c209f129d7f1e174407b562e6d9b00927a3a0fd251b98af5173c19",
+    "changedRootFields": [
+      9,
+      10,
+      50
+    ],
+    "baselineMetadataRetained": true,
+    "allOtherRootsExact": true,
+    "bothUiPropertiesOnBothRecordsVerified": true,
+    "bothNodePositionsVerified": true,
+    "bothLuaInsertionsVerified": true,
+    "exactLeafByLeafReversalToBaseline": true
+  },
+  "method": "Independent bounded Python wire-field inspection, targeted reconstruction, and reparsing against the five supplied originals. The original descriptor paths from the pinned source were checked. This is an explicitly constructed import diagnostic using the baseline, not a production controlled-merge output; no native control was synthesized.",
+  "limitations": [
+    "The supplied local control belongs to the original baseline project, not the edited imported project. A genuine local untouched import export is still required to validate the five-input production planner on these histories.",
+    "The incoming control and edit show the intended font, node and Lua changes. The local edit contains the intended text, different node position and separate Lua insertion. Correlated UI edits do not establish permanent linkage or authorize conflicting independent choices.",
+    "The combined diagnostic preserves baseline metadata rather than admitting or discarding unknown post-control rewrites. Import only into a disposable project. Native import, rendered behavior and re-export verification are pending.",
+    "Production core execution and Windows compilation were not repeated; application source and installed version remain unchanged. The previous sixteen-gate Windows pass applies to the existing pinned source.",
+    "No private GIL, names, IDs or script contents are published in this receipt."
+  ]
+}
