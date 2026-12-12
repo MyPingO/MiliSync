@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { maximumChangePackageSaveBytes, maximumIndependentChangePackageBytes, readChangePackage, readIndependentChangePackage, writeChangePackage, writeIndependentChangePackage } from '../src/core/change-package.ts';
 import { writeContainer } from '../src/core/binary/container.ts';
@@ -141,4 +142,13 @@ test('package metadata still requires canonical date and valid bounded Unicode',
   assert.throws(() => writeIndependentChangePackage({ ...options, createdAt: '2026-02-30T03:04:05.006Z' }), /creation date/);
   assert.throws(() => writeIndependentChangePackage({ ...options, label: 'é'.repeat(257) }), /label/);
   assert.throws(() => readIndependentChangePackage(changeField(manifest => { manifest.label = ''; })), /label/);
+});
+
+test('version-two output matches the independently generated shared Rust fixture', () => {
+  const fixture = JSON.parse(readFileSync(new URL('../crates/milisync-store/tests/fixtures/change-package-v2.json', import.meta.url), 'utf8'));
+  const expected = Uint8Array.from(Buffer.from(fixture.packageHex, 'hex'));
+  assert.deepEqual(encode(), expected);
+  assert.equal(fingerprint(expected), fixture.sha256);
+  const parsed = readIndependentChangePackage(expected);
+  assert.equal(Buffer.from(parsed.controlBytes).toString('hex'), fixture.controlHex);
 });

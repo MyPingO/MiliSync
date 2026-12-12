@@ -4,6 +4,14 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+
+## Native independent-package storage candidate — December 12, 2026
+
+Added the equivalent strict Rust version-two codec and native storage association. The existing package importer routes by bounded manifest version, verifies all three GILs and the exact locally retained baseline, and publishes an adjacent control/edited pair in a single History generation. Schema 2 protects the new control ID/hash association against older readers; schema 1 histories and old packages remain supported. Existing source monitoring and protected exports are unchanged. The storage association is not proof of untouched provenance and does not enable merges.
+
+An independently assembled synthetic interoperability fixture is retained, with four Rust codec tests and six Rust storage tests plus a TypeScript fixture assertion. Rust compilation and execution are not available here; these tests are added, not claimed as passing. The native command bridge, preview storage, share dialog and automatic selection of linked controls are not yet integrated. Full application and Windows qualification remain pending; no installer or owner run is requested.
+
+
 ## Portable independent-import package codec — December 12, 2026
 
 The TypeScript codec now has a separate version-2 three-snapshot reader and writer. The payload order is shared baseline, untouched contributor control, edited revision. Version-one writers and readers retain their existing format and behavior; legacy readers reject version two rather than dropping the control. The combined three-save limit is 64 MiB, matching the independent-contributor projection limit. All three descriptors and byte payloads are individually checked. Neither packaging nor matching fingerprints establishes untouched provenance.

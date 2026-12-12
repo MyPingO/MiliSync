@@ -12,7 +12,10 @@ use uuid::Uuid;
 
 pub mod change_package;
 
-use change_package::{read_change_package, write_change_package, MAXIMUM_CHANGE_PACKAGE_BYTES};
+use change_package::{
+    read_change_package, read_independent_change_package, read_package_version,
+    write_change_package, write_independent_change_package, MAXIMUM_CHANGE_PACKAGE_BYTES,
+};
 
 pub const MAXIMUM_SAVE_BYTES: usize = 64 * 1024 * 1024;
 const MAXIMUM_MANIFEST_BYTES: usize = 16 * 1024 * 1024;
@@ -54,6 +57,10 @@ pub struct RevisionSummary {
     pub base_revision_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base_content_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub control_revision_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub control_content_hash: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -330,6 +337,30 @@ impl Store {
         self.export_protected_file(&package_bytes, destination, "milisync")
     }
 
+    pub fn export_independent_change_package(
+        &self,
+        project_id: &str,
+        base_revision_id: &str,
+        control_revision_id: &str,
+        revision_id: &str,
+        label: &str,
+        destination: &Path,
+    ) -> StoreResult<()> {
+        let manifest = self.require_manifest(project_id)?;
+        let base_bytes = self.read_revision(project_id, base_revision_id)?;
+        let control_bytes = self.read_revision(project_id, control_revision_id)?;
+        let revision_bytes = self.read_revision(project_id, revision_id)?;
+        let package_bytes = write_independent_change_package(
+            &manifest.project.name,
+            label,
+            &timestamp(),
+            &base_bytes,
+            &control_bytes,
+            &revision_bytes,
+        )?;
+        self.export_protected_file(&package_bytes, destination, "milisync")
+    }
+
     pub fn export_merge(
         &mut self,
         project_id: &str,
@@ -480,23 +511,15 @@ impl Store {
             read_stable_file_with_pause(incoming_path, MAXIMUM_CHANGE_PACKAGE_BYTES, || {
                 thread::sleep(STABILITY_INTERVAL)
             })?;
-        let package = read_change_package(&package_bytes)?;
-        let base_revision = manifest
-            .project
-            .revisions
-            .iter()
-            .find(|revision| {
-                revision.content_hash == package.manifest.base.content_hash
-                    && revision.byte_length == package.base_bytes.len()
-            })
-            .ok_or_else(|| message("This package's starting version is not in this project's history. Open the project that already contains the exact shared starting save, then import the package again."))?;
-        let stored_base =
-            self.verify_object(&base_revision.content_hash, base_revision.byte_length)?;
-        if stored_base != package.base_bytes {
-            return Err(message("The package's starting save does not match the stored version. No changes were imported."));
+        if read_package_version(&package_bytes)? == 2 {
+            return self.import_independent_change_package(manifest, &package_bytes);
         }
-        let base_revision_id = base_revision.revision_id.clone();
-        let base_content_hash = base_revision.content_hash.clone();
+        let package = read_change_package(&package_bytes)?;
+        let (base_revision_id, base_content_hash) = self.verify_package_base(
+            &manifest,
+            &package.manifest.base.content_hash,
+            &package.base_bytes,
+        )?;
         let content_hash = self.store_object(&package.revision_bytes)?;
         let created_at = timestamp();
         let mut incoming_revision = revision(
@@ -511,6 +534,69 @@ impl Store {
         manifest.project.revisions.push(incoming_revision);
         manifest.project.updated_at = created_at;
         manifest.generation = next_generation(manifest.generation)?;
+        self.publish_manifest(&manifest)?;
+        Ok(self.summary(manifest.project))
+    }
+
+    fn verify_package_base(
+        &self,
+        manifest: &ProjectManifest,
+        content_hash: &str,
+        base_bytes: &[u8],
+    ) -> StoreResult<(String, String)> {
+        let base_revision = manifest
+            .project
+            .revisions
+            .iter()
+            .find(|revision| {
+                revision.content_hash == content_hash && revision.byte_length == base_bytes.len()
+            })
+            .ok_or_else(|| message("This package's starting version is not in this project's history. Open the project that already contains the exact shared starting save, then import the package again."))?;
+        let stored_base = self.verify_object(&base_revision.content_hash, base_revision.byte_length)?;
+        if stored_base.as_slice() != base_bytes {
+            return Err(message("The package's starting save does not match the stored version. No changes were imported."));
+        }
+        Ok((base_revision.revision_id.clone(), base_revision.content_hash.clone()))
+    }
+
+    fn import_independent_change_package(
+        &mut self,
+        mut manifest: ProjectManifest,
+        package_bytes: &[u8],
+    ) -> StoreResult<ProjectSummary> {
+        let package = read_independent_change_package(package_bytes)?;
+        let (base_revision_id, base_content_hash) = self.verify_package_base(
+            &manifest,
+            &package.manifest.base.content_hash,
+            &package.base_bytes,
+        )?;
+        let generation = next_generation(manifest.generation)?;
+        let created_at = timestamp();
+        let control_hash = self.store_object(&package.control_bytes)?;
+        let revision_hash = self.store_object(&package.revision_bytes)?;
+        let control_revision = revision(
+            &package.control_bytes,
+            control_hash.clone(),
+            RevisionKind::Incoming,
+            "Untouched import (shared package)",
+            &created_at,
+        );
+        let mut incoming_revision = revision(
+            &package.revision_bytes,
+            revision_hash,
+            RevisionKind::Incoming,
+            &package.manifest.label,
+            &created_at,
+        );
+        incoming_revision.base_revision_id = Some(base_revision_id);
+        incoming_revision.base_content_hash = Some(base_content_hash);
+        incoming_revision.control_revision_id = Some(control_revision.revision_id.clone());
+        incoming_revision.control_content_hash = Some(control_hash);
+        manifest.project.revisions.push(control_revision);
+        manifest.project.revisions.push(incoming_revision);
+        manifest.project.updated_at = created_at;
+        manifest.generation = generation;
+        manifest.schema_version = 2;
         self.publish_manifest(&manifest)?;
         Ok(self.summary(manifest.project))
     }
@@ -572,7 +658,7 @@ impl Store {
         };
         let bytes = read_bounded(&manifest_path, MAXIMUM_MANIFEST_BYTES)?;
         let manifest: ProjectManifest = serde_json::from_slice(&bytes)?;
-        if manifest.schema_version != 1
+        if !matches!(manifest.schema_version, 1 | 2)
             || manifest.generation != generation
             || manifest.project.project_id != project_id
             || manifest.project.revisions.is_empty()
@@ -581,7 +667,7 @@ impl Store {
         }
         validate_hash(&manifest.last_source_hash)?;
         let mut revision_ids: HashMap<&str, &str> = HashMap::new();
-        for revision in &manifest.project.revisions {
+        for (ordinal, revision) in manifest.project.revisions.iter().enumerate() {
             validate_identifier(&revision.revision_id)?;
             validate_hash(&revision.content_hash)?;
             if revision_ids.contains_key(revision.revision_id.as_str())
@@ -604,6 +690,35 @@ impl Store {
                     }
                 }
                 _ => return Err(message("An invalid starting version link was found in project history. Only incoming versions may have a complete base link.")),
+            }
+            match (&revision.control_revision_id, &revision.control_content_hash) {
+                (None, None) => {}
+                (Some(control_revision_id), Some(control_content_hash))
+                    if manifest.schema_version == 2
+                        && revision.kind == RevisionKind::Incoming
+                        && revision.base_revision_id.is_some()
+                        && revision.base_content_hash.is_some() =>
+                {
+                    validate_identifier(control_revision_id)?;
+                    validate_hash(control_content_hash)?;
+                    let control = ordinal.checked_sub(1)
+                        .and_then(|previous| manifest.project.revisions.get(previous));
+                    let valid_control = control.is_some_and(|previous| {
+                        previous.kind == RevisionKind::Incoming
+                            && &previous.revision_id == control_revision_id
+                            && &previous.content_hash == control_content_hash
+                            && previous.created_at == revision.created_at
+                            && previous.base_revision_id.is_none()
+                            && previous.base_content_hash.is_none()
+                            && previous.control_revision_id.is_none()
+                            && previous.control_content_hash.is_none()
+                            && revision.base_revision_id.as_ref() != Some(control_revision_id)
+                    });
+                    if !valid_control {
+                        return Err(message("An incoming version has an invalid untouched import link. Its control must be the separately retained snapshot published immediately before it."));
+                    }
+                }
+                _ => return Err(message("An incomplete or unsupported untouched import link was found in project history.")),
             }
             revision_ids.insert(&revision.revision_id, &revision.content_hash);
         }
@@ -943,6 +1058,8 @@ fn revision(
         byte_length: bytes.len(),
         base_revision_id: None,
         base_content_hash: None,
+        control_revision_id: None,
+        control_content_hash: None,
     }
 }
 
