@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "status": "grouping-helper-and-native-ui-reconstruction-passed",
+  "parentCommit": "c79b9e8049389ce11a2a898674e3112752a71082",
+  "method": "Exact locally tested grouping and detector blobs; independent native wire inspection and direct root replacement. No full project merger executed.",
+  "environment": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "platform": "linux"
+  },
+  "testedBlobs": {
+    "src/core/ui-content-grouping.ts": "e25511f88933408b4546177db39f72c2ee50efd7",
+    "tests/ui-content-grouping.test.ts": "04e62e4cc9fef20e2652ddac7c5379c119e2e105",
+    "scripts/verify-linked-ui-native-corpus.mjs": "d721546c5cadae6e737658746d65ad46ab1ab7f9"
+  },
+  "results": {
+    "groupingTests": {
+      "passed": 8,
+      "failed": 0
+    },
+    "detectorTests": {
+      "passed": 8,
+      "failed": 0
+    },
+    "strictIsolatedGroupingTypecheck": "passed",
+    "nativeInputFiles": 9,
+    "nativeInputFilesUnchanged": true,
+    "reciprocalGroups": 19,
+    "linkedTextGroups": 1,
+    "competingGroupDecisions": 1,
+    "baseLocalIncomingUiRootsExact": true,
+    "complementaryGroupDecisions": 2,
+    "contributorOrders": 2,
+    "acceptedDiagnosticUiRootExact": true,
+    "returnedUiRootExact": true,
+    "partialBranchesRefused": 2
+  },
+  "inputSha256": [
+    "045c286a73fa8fb2f117d901b6f941d6edafe398031fb14973d945356fd48b6c",
+    "99fe229b8342dbb29dff5738be7bf72f5128829c6dea6c5c8b8b58b3c258d92f",
+    "1b59bb9674245acf71cf1f6dfd8e56aa0f772a7dac8506dd257ab3844e3e51e7",
+    "e3ec4b814ef4681cd09f022d51beeafb4a16449f7589c45e2a14930917756e0c",
+    "a49e03a749609c8cd76f0fced01f6d44b07cfb48614f357b08638030b960a23f",
+    "c2b0465d023724a9ae39f2bb3b5640498b259ad5d5c1d9917e153639ce77b6b4",
+    "79bed8b18c76dd207e8371c11a65283c4f3a2e9084849c5db32ed3eb23263aac",
+    "2669a1c229c209f129d7f1e174407b562e6d9b00927a3a0fd251b98af5173c19",
+    "c19e13b02113824f72c96d44c845760b09779a8c00f2bc6d35a32beaa5c2b583"
+  ],
+  "limits": [
+    "Grouping helper only consumes already validated edits. It must receive baseline-derived groups in the production merge planner.",
+    "No writes synthesized for unchanged or missing members. Incomplete or divergent edits are refused for detected groups. Unmatched families remain outside the new profile.",
+    "The native verifier compares exact UI roots, not the full production five-file planner. Local control mismatch remains unresolved.",
+    "Full source, browser, Windows and installed validation not run. Last fully qualified application source remains 969090f."
+  ]
+}

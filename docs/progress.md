@@ -4,6 +4,12 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Linked UI content grouping helper — December 11, 2026
+
+The interrupted read-only detector checkpoint reached GitHub at `c79b9e8`. The new grouping helper accepts only complete, uniform saved text or font edits across the exact reciprocal members. Separate properties remain independent. Missing or divergent member edits are refused rather than propagated. Eight grouping tests and the eight detector tests passed. The [native grouping receipt](../validation/project-preservation/ui-grouped-content-2026-12-11.json) records nine original inputs, exact base/local/incoming UI root reconstruction for the two competing text edits, and both contributor orders reproducing the combined diagnostic and accepted re-export UI roots. No input changed.
+
+This checkpoint saves the tested helper and independent native verifier. Production review and selection integration is a separate step, and the last fully qualified application revision remains `969090f`. No installer or release was built.
+
 ## Linked UI control inventory — December 11, 2026
 
 Read-only linked-control investigation is implemented and checked. The retained native UI has explicit template-related instance GUID lists and reciprocal instance template GUIDs; descendant indices alone are insufficient. The [wire profile and integration boundary](ui-linked-controls.md) and [test receipt](../validation/project-preservation/ui-link-audit-2026-12-11.json) describe nineteen corresponding groups across eleven source templates and twelve instances, 39 physical records, one TextBox pair, and three references to an absent template excluded from the inventory. The eight standalone tests and all nine native inventory checks passed, with isolated strict TypeScript checking and unchanged input hashes. Repeated unrelated TextBox indices must remain distinct. The original accepted combined native diagnostic still establishes the exact observed paired text/font outcome only.
