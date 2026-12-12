@@ -61,5 +61,26 @@
     "Compatible bytes do not prove chronological provenance. Human confirmation and normal five-file merge gates remain required.",
     "Search deduplicates immutable history fingerprints, rejects malformed reads, and returns no candidates if the 32-snapshot or 512-MiB cumulative candidate budget is exceeded.",
     "This is isolated source execution using byte-identical copied repository dependencies. Full application regression, browser and Windows checks remain pending; the last fully qualified application source is 969090f."
-  ]
+  ],
+  "integration": {
+    "sessionBlobs": {
+      "src/control-discovery-session.ts": "9d69e45f4ec0cbca339b601108131b2d7c18d78c",
+      "src/control-discovery-worker.ts": "eab93242fd702942e06bc0acac4c44b35b2746ea",
+      "tests/control-discovery-session.test.ts": "8b9a9385b7acc042f2dfa9f80f288bc1680b57bf"
+    },
+    "loopbackSessionTests": {
+      "passed": 4,
+      "failed": 0
+    },
+    "combinedIsolatedTests": {
+      "passed": 12,
+      "failed": 0
+    },
+    "strictIsolatedSessionWorkerAndTestTypecheck": "passed",
+    "actualBrowserWorker": "not-run",
+    "browserTestsAdded": 2,
+    "browserTestsExecuted": 0,
+    "integratedCorpusAssertion": "not-run",
+    "historyFormatChanged": false
+  }
 }

@@ -4,6 +4,7 @@ import type { ProjectMergePlan } from '../core/project-merge';
 import type { GameplayValueReview } from '../core/gameplay-value-plan';
 import type { GameplayValue } from '../core/gameplay-values';
 import { MergeAnalysisError, MergeSession } from '../merge-session';
+import { discoverHistoryControls } from '../control-discovery-session';
 import type { MergeMode, ProjectChangeReviewEntry } from '../merge-session';
 import { GraphReview } from './GraphReview';
 import { LuaConflictReview, LuaSourceText } from './LuaConflictReview';
@@ -41,25 +42,31 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
   const [localControlRevisionId, setLocalControlRevisionId] = useState('');
   const [incomingControlRevisionId, setIncomingControlRevisionId] = useState('');
   const [controlsConfirmed, setControlsConfirmed] = useState(false);
+  const [controlSearchStatus, setControlSearchStatus] = useState<string | null>(null);
   const [plan, setPlan] = useState<ProjectMergePlan | null>(null);
   const [resolutions, setResolutions] = useState<MergeResolutions>({});
-  const [operation, setOperation] = useState<'analyze' | 'export' | 'import-snapshot' | null>(null);
+  const [operation, setOperation] = useState<'analyze' | 'export' | 'import-snapshot' | 'find-controls' | null>(null);
   const [mergeLabel, setMergeLabel] = useState('Merged changes');
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analysisReports, setAnalysisReports] = useState<ProjectChangeReviewEntry[]>([]);
   const analysisSequence = useRef(0);
   const mergeSession = useRef<MergeSession | null>(null);
+  const controlSearchAbort = useRef<AbortController | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; analysisSequence.current += 1; mergeSession.current?.dispose(); };
+    return () => { mounted.current = false; analysisSequence.current += 1; mergeSession.current?.dispose(); controlSearchAbort.current?.abort(); };
   }, []);
 
   useEffect(() => {
     if (preferredIncomingId) {
       setIncomingRevisionId(preferredIncomingId);
       if (preferredBaseRevisionId) setBaseRevisionId(preferredBaseRevisionId);
+      controlSearchAbort.current?.abort();
+      setLocalControlRevisionId('');
+      setIncomingControlRevisionId('');
+      setControlSearchStatus(null);
       setPlan(null);
       setResolutions({});
       setOriginConfirmed(false);
@@ -93,15 +100,28 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     analysisSequence.current += 1;
     mergeSession.current?.dispose();
     mergeSession.current = null;
-    if (role === 'base') setBaseRevisionId(revisionId);
-    if (role === 'local') setLocalRevisionId(revisionId);
+    controlSearchAbort.current?.abort();
+    setControlSearchStatus(null);
+    if (role === 'base') {
+      setBaseRevisionId(revisionId);
+      setLocalControlRevisionId('');
+      setIncomingControlRevisionId('');
+    }
+    if (role === 'local') {
+      setLocalRevisionId(revisionId);
+      setLocalControlRevisionId('');
+    }
     if (role === 'local-control') setLocalControlRevisionId(revisionId);
     if (role === 'incoming-control') setIncomingControlRevisionId(revisionId);
     if (role === 'incoming') {
       setIncomingRevisionId(revisionId);
+      setIncomingControlRevisionId('');
       const incoming = sortedRevisions.find(revision => revision.revisionId === revisionId);
       const startingVersion = sortedRevisions.find(revision => revision.revisionId === incoming?.baseRevisionId && revision.contentHash === incoming.baseContentHash);
-      if (startingVersion) setBaseRevisionId(startingVersion.revisionId);
+      if (startingVersion && startingVersion.revisionId !== baseRevisionId) {
+        setBaseRevisionId(startingVersion.revisionId);
+        setLocalControlRevisionId('');
+      }
     }
     setPlan(null);
     setResolutions({});
@@ -115,6 +135,8 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     analysisSequence.current += 1;
     mergeSession.current?.dispose();
     mergeSession.current = null;
+    controlSearchAbort.current?.abort();
+    setControlSearchStatus(null);
     setMergeMode(mode);
     setControlsConfirmed(false);
     setPlan(null);
@@ -147,6 +169,54 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     } catch (error) {
       if (mounted.current) setAnalysisError(errorMessage(error));
     } finally {
+      if (mounted.current) setOperation(null);
+      onBusyChange(false);
+    }
+  }
+
+  async function findSavedControls() {
+    if (controlsDisabled || mergeMode !== 'controlled' || !baseRevisionId || !localRevisionId || !incomingRevisionId) return;
+    const sequence = ++analysisSequence.current;
+    const controller = new AbortController();
+    controlSearchAbort.current?.abort();
+    controlSearchAbort.current = controller;
+    mergeSession.current?.dispose();
+    mergeSession.current = null;
+    setOperation('find-controls');
+    onBusyChange(true);
+    setControlsConfirmed(false);
+    setPlan(null);
+    setResolutions({});
+    setAnalysisError(null);
+    setAnalysisReports([]);
+    setControlSearchStatus(null);
+    try {
+      const result = await discoverHistoryControls(sortedRevisions, {
+        baseline: baseRevisionId, local: localRevisionId, incoming: incomingRevisionId,
+      }, identity => bridge.readRevision(project.projectId, identity), controller.signal);
+      if (!mounted.current || sequence !== analysisSequence.current || controller.signal.aborted) return;
+      if (result.status === 'limited') {
+        setControlSearchStatus('History exceeds the automatic search limit. Choose the untouched exports manually; existing selections were kept.');
+        return;
+      }
+      const localMatch = result.local.length === 1 ? result.local[0]! : '';
+      const incomingMatch = result.incoming.length === 1 ? result.incoming[0]! : '';
+      if (localMatch && localMatch === incomingMatch) {
+        setLocalControlRevisionId('');
+        setIncomingControlRevisionId('');
+        setControlSearchStatus('The same saved snapshot matches both copies. Choose each creator’s actual untouched export manually.');
+        return;
+      }
+      setLocalControlRevisionId(localMatch);
+      setIncomingControlRevisionId(incomingMatch);
+      const describe = (matches: readonly string[]) => matches.length === 1 ? 'one compatible control selected'
+        : matches.length === 0 ? 'no compatible saved control found' : matches.length + ' compatible controls; choose manually';
+      setControlSearchStatus('Checked ' + result.checked + ' distinct saved versions. My copy: ' + describe(result.local)
+        + '. Teammate copy: ' + describe(result.incoming) + '. Confirm each selection came from the actual untouched import.');
+    } catch (error) {
+      if (mounted.current && sequence === analysisSequence.current && !controller.signal.aborted) setAnalysisError(errorMessage(error));
+    } finally {
+      if (controlSearchAbort.current === controller) controlSearchAbort.current = null;
       if (mounted.current) setOperation(null);
       onBusyChange(false);
     }
@@ -235,7 +305,8 @@ export function MergeView({ bridge, project, preferredIncomingId, disabled, onIm
     </div>
     {mergeMode !== 'controlled' && !incomingRevisionId && <div className="missing-copy"><Icon name="upload" size={20} /><div><strong>Bring in your teammate’s work</strong><p>Import the .milisync sharing file or GIL copy they exported after making their changes.</p></div><button className="button button-secondary" onClick={onImport} disabled={controlsDisabled}>Import copy</button></div>}
     {mergeMode === 'controlled' && <section className="native-control-panel" aria-label="Untouched control snapshots">
-      <div className="section-heading"><div><h3>Untouched imports</h3><p>Choose each creator’s first export, before they made changes. Imported controls remain in project History.</p></div></div>
+      <div className="section-heading"><div><h3>Untouched imports</h3><p>Import each creator’s first export once. Find compatible saved controls in History, or choose them manually.</p></div><button type="button" className="button button-secondary" onClick={() => void findSavedControls()} disabled={controlsDisabled || !baseRevisionId || !localRevisionId || !incomingRevisionId}>{operation === 'find-controls' ? 'Finding controls…' : 'Find saved controls'}</button></div>
+      {controlSearchStatus && <p className="help-text" role="status">{controlSearchStatus}</p>}
       <div className="merge-source-grid native-control-grid">
         <RevisionSelector role="local-control" label="My untouched import" description="First export from my independently imported project." revisions={sortedRevisions} selectedRevisionId={localControlRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={() => void importSnapshot('local-control')} />
         <RevisionSelector role="incoming-control" label="Teammate untouched import" description="First export from the teammate’s independently imported project." revisions={sortedRevisions} selectedRevisionId={incomingControlRevisionId} disabled={controlsDisabled} onChange={changeRevision} onImport={() => void importSnapshot('incoming-control')} />

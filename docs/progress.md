@@ -4,6 +4,12 @@
 
 Work on `feature/independent-lua-source-merge`. The owner authorized continued implementation and periodic publication to this feature branch. Keep `main`, `develop`, GitHub Actions and release publication outside this batch.
 
+## Control discovery review workflow — December 11, 2026
+
+Saved control discovery is connected to Independent imports. The **Find saved controls** action searches existing History in a dedicated cancellable worker, selects unique compatible snapshots, leaves ambiguous or missing matches manual, and resets the previous comparison and confirmation. Changing the shared or edited revision clears affected stale controls. Read-only suggestions do not replace the genuine untouched export or weaken any merge gate. See [the workflow](saved-control-discovery.md).
+
+The isolated control-search and loopback-session tests passed 12/12, including owned transfers, failed replies, cancellation and worker disposal. Strict isolated TypeScript checking passed for both core helpers, the session, worker and tests. The exact tested session source and test blobs are retained. The eleven-file native replay remains unchanged. Two browser tests and a six-file corpus discovery assertion are added but not executed on the full checkout. Full application, browser and Windows qualification remains pending. No release, installed update or portable three-snapshot package was built.
+
 ## Saved control discovery — December 11, 2026
 
 Read-only history search and native compatibility checks passed eight targeted tests, isolated strict TypeScript checking, and two searches over eleven retained native GIL files. Both older genuine Conquest controls were correctly found; the latest experiment produced the correct incoming control and no local suggestion because the supplied local control belongs to another project. All eleven original fingerprints remained unchanged. See the [targeted receipt](../validation/project-preservation/control-discovery-2026-12-11.json). The inspector uses exact identity/title fields and complete root reconstruction of known descriptor-only changes; unknown changes, including registry rewrites outside the narrower search profile, require manual selection. Matching content does not prove untouched provenance.

@@ -29,3 +29,7 @@ The CLI refuses to overwrite an existing output. Unknown changes and unresolved 
 Obtain two genuine independent no-edit imports of the exact shared baseline and an edited export from each same project. Compare and project them, execute the full planner and test suite in a complete checkout, then import/re-export and playtest the merged result in the native editor. Edits that introduce references to newly generated identifiers, new scripts, object additions/deletions, graphs, UI layouts, variables, or arbitrary registry data are not authorized by this prototype. Full reference closure remains unverified.
 
 Direct Git checkout was unavailable in the isolated environment, so the new CLI and full desktop integration have not been executed there. No release or updater channel has been changed. Private GIL payloads are not committed.
+
+## Finding saved controls
+
+See [Find saved untouched imports](saved-control-discovery.md) for the bounded read-only History search. It can preselect compatible controls without changing this projection's admission or confirmation requirements.

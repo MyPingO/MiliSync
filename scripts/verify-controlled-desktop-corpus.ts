@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { planControlledProjectMerge } from '../src/core/controlled-project-merge.ts';
 import { resolveProjectMerge } from '../src/core/project-merge.ts';
+import { findSavedControlSnapshots } from '../src/core/control-discovery.ts';
+import { createNativeControlInspector } from '../src/core/native-control-discovery.ts';
 
 const [directory, ...extra] = process.argv.slice(2);
 assert.ok(directory && extra.length === 0, 'Usage: node scripts/verify-controlled-desktop-corpus.ts <directory-containing-the-six-Conquest-files>');
@@ -36,6 +38,16 @@ const inputs = {
   incomingControl: load('Control_B'), incomingEdited: load('Edited_B'), confirmedUntouchedControls: true,
 };
 const expected = load('Conquest_Control_Assisted_Merged');
+const history = new Map([
+  ['baseline', inputs.baseline], ['local-edited', inputs.localEdited], ['incoming-edited', inputs.incomingEdited],
+  ['local-control', inputs.localControl], ['incoming-control', inputs.incomingControl], ['prior-merge', expected],
+]);
+const inspectCandidate = createNativeControlInspector(inputs.baseline, inputs.localEdited, inputs.incomingEdited);
+const discovered = await findSavedControlSnapshots([...history].map(([revisionId, bytes]) => ({
+  revisionId, byteLength: bytes.byteLength, contentHash: fingerprint(bytes),
+})), { baseline: 'baseline', local: 'local-edited', incoming: 'incoming-edited' },
+async identity => history.get(identity)!.slice(), async candidate => inspectCandidate(candidate));
+assert.deepEqual(discovered, { status: 'complete', local: ['local-control'], incoming: ['incoming-control'], checked: 3 });
 const requireExact = (actual: Uint8Array, label: string) => {
   assert.equal(fingerprint(actual), receipt.candidate.sha256, label + ': output fingerprint differs');
   assert.equal(Buffer.compare(actual, expected), 0, label + ': output bytes differ');
@@ -59,4 +71,4 @@ assert.throws(() => planControlledProjectMerge({ ...inputs, incomingControl: inp
 for (const name of Object.keys(fingerprints) as (keyof typeof fingerprints)[]) load(name);
 console.log(JSON.stringify({ result: 'passed', inputFingerprintsVerified: 6, inputsUnchanged: true, exactNativeCandidate: true, reverseOrderExact: true, fingerprint: fingerprint(merged),
   controls: plan.controlledProject, transformChanges: plan.changes.length, scriptChanges: plan.luaSourceEdits.length,
-  incorrectPairingRejected: true }, null, 2));
+  incorrectPairingRejected: true, savedControlsDiscovered: true }, null, 2));

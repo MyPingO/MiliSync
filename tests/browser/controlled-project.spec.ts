@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { controlledFixture } from '../fixtures/controlled-project-fixtures.ts';
 import { gameplayFixture, gameplayFixtureInputs } from '../fixtures/gameplay-value-fixtures.ts';
 import { graphFixture, graphFixtureInputs } from '../fixtures/graph-structure-fixtures.ts';
-import { confirmationLabel, prepareControlledMode } from './controlled-project-support.ts';
+import { chooseSave, confirmationLabel, prepareControlledMode } from './controlled-project-support.ts';
 
 test('controlled merge imports into separate history slots and exports the reviewed result', async ({ page }) => {
   await prepareControlledMode(page);
@@ -20,6 +20,39 @@ test('controlled merge imports into separate history slots and exports the revie
   expect(outputPath).toBeTruthy();
   expect(new Uint8Array(await readFile(outputPath!))).toEqual(
     controlledFixture({ position: 8, firstSource: 'return 11\n', secondSource: 'return 22\n' }));
+});
+
+test('saved controls can be discovered from History and still require untouched-import confirmation', async ({ page }) => {
+  await prepareControlledMode(page);
+  const localSelector = page.getByLabel('My untouched import', { exact: true });
+  const incomingSelector = page.getByLabel('Teammate untouched import', { exact: true });
+  await localSelector.selectOption('');
+  await incomingSelector.selectOption('');
+  await page.getByRole('button', { name: 'Find saved controls', exact: true }).click();
+  await expect(localSelector.locator('option:checked')).toContainText('Local-Control.gil');
+  await expect(incomingSelector.locator('option:checked')).toContainText('Incoming-Control.gil');
+  await expect(page.getByLabel(confirmationLabel)).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Compare changes', exact: true })).toBeDisabled();
+  await page.getByLabel(confirmationLabel).check();
+  await page.getByRole('button', { name: 'Compare changes', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Control snapshot verification' })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export merged GIL', exact: true }).click();
+  const outputPath = await (await download).path();
+  expect(outputPath).toBeTruthy();
+  expect(new Uint8Array(await readFile(outputPath!))).toEqual(
+    controlledFixture({ position: 8, firstSource: 'return 11\n', secondSource: 'return 22\n' }));
+});
+
+test('saved-control discovery leaves ambiguous controls unselected rather than guessing', async ({ page }) => {
+  await prepareControlledMode(page);
+  await chooseSave(page, page.getByRole('button', { name: 'My untouched import: import control', exact: true }),
+    'Another-Control.gil', controlledFixture({ projectIdentity: 101n, descriptorValue: 211n }));
+  await page.getByRole('button', { name: 'Find saved controls', exact: true }).click();
+  await expect(page.getByText(/2 compatible controls; choose manually/)).toBeVisible();
+  await expect(page.getByLabel('My untouched import', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Teammate untouched import', { exact: true }).locator('option:checked')).toContainText('Incoming-Control.gil');
+  await expect(page.getByRole('button', { name: 'Compare changes', exact: true })).toBeDisabled();
 });
 
 test('changing a control invalidates the comparison and mismatched snapshots refuse export', async ({ page }) => {
