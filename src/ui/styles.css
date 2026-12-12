@@ -298,7 +298,10 @@ code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font
 .share-field { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
 .share-field > span, .share-field > label { color: #c8dce3; font-size: 12px; font-weight: 550; }
 .share-field > small { color: #849fac; font-size: 10px; line-height: 1.6; }
-.share-field input, .share-field select { width: 100%; font-size: 12px; }
+.share-field input:not([type="checkbox"]), .share-field select { width: 100%; font-size: 12px; }
+.share-control-toggle { margin-bottom: 18px; }
+.share-control-options { padding: 13px; border: 1px solid #36504f; border-radius: 8px; }
+.share-control-options > .checkbox-label { font-size: 11px; font-weight: 400; }
 .share-summary { display: flex; align-items: center; gap: 12px; padding: 14px; margin: 22px 0 10px; background: #19352f; border: 1px solid #2d5448; border-radius: 8px; color: #8fddc5; }
 .share-summary > div { display: flex; flex-direction: column; gap: 6px; }
 .share-summary strong { font-size: 12px; font-weight: 550; }

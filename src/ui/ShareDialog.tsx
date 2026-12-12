@@ -45,7 +45,9 @@ export function ShareDialog({ bridge, project, busy, error, onClose, onExport }:
   function changeVersions(nextBaseRevisionId: string, nextRevisionId: string) {
     setBaseRevisionId(nextBaseRevisionId);
     setRevisionId(nextRevisionId);
-    setControlRevisionId(linkedContributorControlId(project.revisions, nextBaseRevisionId, nextRevisionId));
+    const linkedControl = linkedContributorControlId(project.revisions, nextBaseRevisionId, nextRevisionId);
+    setControlRevisionId(linkedControl);
+    if (linkedControl) setIncludeControl(true);
     setConfirmedControl(false);
     setSearchStatus(null);
   }
@@ -99,8 +101,8 @@ export function ShareDialog({ bridge, project, busy, error, onClose, onExport }:
     <form onSubmit={event => { event.preventDefault(); void submit(); }}>
       <div className="share-field"><label htmlFor="share-starting-version">Starting version</label><select id="share-starting-version" aria-describedby="share-starting-version-help" value={baseRevisionId} onChange={event => changeVersions(event.target.value, revisionId)} disabled={disabled} required>{revisions.map(revision => <option value={revision.revisionId} key={revision.revisionId}>{revision.label} · {formatTimestamp(revision.createdAt)} · {revision.contentHash.slice(0, 8)}</option>)}</select><small id="share-starting-version-help">Choose the version your teammate also has in their project history.</small></div>
       <label className="share-field"><span>Version to share</span><select value={revisionId} onChange={event => changeVersions(baseRevisionId, event.target.value)} disabled={disabled} required>{revisions.map(revision => <option value={revision.revisionId} key={revision.revisionId}>{revision.label} · {formatTimestamp(revision.createdAt)} · {revision.contentHash.slice(0, 8)}</option>)}</select></label>
-      <label className="checkbox-label"><input type="checkbox" checked={includeControl} disabled={disabled} onChange={event => { setIncludeControl(event.target.checked); setConfirmedControl(false); setSearchStatus(null); }} /><span>Include untouched import (independently imported project)</span></label>
-      {includeControl && <div className="share-field">
+      <label className="checkbox-label share-control-toggle"><input type="checkbox" checked={includeControl} disabled={disabled} onChange={event => { setIncludeControl(event.target.checked); setConfirmedControl(false); setSearchStatus(null); }} /><span>Include untouched import (independently imported project)</span></label>
+      {includeControl && <div className="share-field share-control-options">
         <small>Choose the first export from the same imported Miliastra project, before making edits. Its complete GIL will travel with the edited version.</small>
         <label htmlFor="share-control-version">Untouched import</label><select id="share-control-version" value={controlRevisionId} onChange={event => { setControlRevisionId(event.target.value); setConfirmedControl(false); setSearchStatus(null); }} disabled={disabled} required><option value="">Choose the untouched export</option>{revisions.filter(revision => revision.revisionId !== baseRevisionId && revision.revisionId !== revisionId).map(revision => <option key={revision.revisionId} value={revision.revisionId}>{revision.label} · {formatTimestamp(revision.createdAt)} · {revision.contentHash.slice(0, 8)}</option>)}</select>
         <button type="button" className="button button-secondary" disabled={disabled || !startingVersion || !selectedVersion || baseRevisionId === revisionId} onClick={() => void findControl()}>{searching ? 'Finding control…' : 'Find saved control'}</button>

@@ -33,7 +33,7 @@ interface MergeViewProps {
 export function MergeView({ bridge, project, preferredIncomingId, disabled, onImport, onWorkspaceChanged, onBusyChange, onNotice }: MergeViewProps) {
   const sortedRevisions = [...project.revisions].sort((first, second) => first.createdAt.localeCompare(second.createdAt));
   const preferredIncomingRevision = sortedRevisions.find(revision => revision.revisionId === preferredIncomingId)
-    ?? [...sortedRevisions].reverse().find(revision => revision.kind === 'incoming');
+    ?? [...project.revisions].reverse().find(revision => revision.kind === 'incoming');
   const preferredBaseRevisionId = sortedRevisions.find(revision => revision.revisionId === preferredIncomingRevision?.baseRevisionId && revision.contentHash === preferredIncomingRevision.baseContentHash)?.revisionId;
   const initialBaseRevisionId = preferredBaseRevisionId ?? sortedRevisions.find(revision => revision.kind === 'baseline')?.revisionId ?? sortedRevisions[0]?.revisionId ?? '';
   const preferredControlRevisionId = linkedContributorControlId(project.revisions, initialBaseRevisionId, preferredIncomingRevision?.revisionId ?? '');
